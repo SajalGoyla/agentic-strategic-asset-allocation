@@ -1,0 +1,342 @@
+{
+  "$defs": {
+    "DatasetVersion": {
+      "additionalProperties": false,
+      "description": "One entry from ``DataStore.provenance()``.",
+      "properties": {
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "sha256"
+      ],
+      "title": "DatasetVersion",
+      "type": "object"
+    },
+    "Header": {
+      "additionalProperties": false,
+      "description": "Machine-written envelope. Agents never generate this.",
+      "properties": {
+        "agent": {
+          "title": "Agent",
+          "type": "string"
+        },
+        "as_of": {
+          "format": "date",
+          "title": "As Of",
+          "type": "string"
+        },
+        "contract": {
+          "title": "Contract",
+          "type": "string"
+        },
+        "generated_at": {
+          "format": "date-time",
+          "title": "Generated At",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/InputRef"
+          },
+          "title": "Inputs",
+          "type": "array"
+        },
+        "ips_status": {
+          "title": "Ips Status",
+          "type": "string"
+        },
+        "ips_version": {
+          "title": "Ips Version",
+          "type": "number"
+        },
+        "model_calls": {
+          "items": {
+            "$ref": "#/$defs/ModelCall"
+          },
+          "title": "Model Calls",
+          "type": "array"
+        },
+        "pipeline_run_id": {
+          "title": "Pipeline Run Id",
+          "type": "string"
+        },
+        "produced_by": {
+          "$ref": "#/$defs/Producer"
+        },
+        "provenance": {
+          "additionalProperties": {
+            "$ref": "#/$defs/DatasetVersion"
+          },
+          "title": "Provenance",
+          "type": "object"
+        },
+        "report_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Report Path"
+        },
+        "schema_version": {
+          "default": "0.2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
+        }
+      },
+      "required": [
+        "contract",
+        "agent",
+        "pipeline_run_id",
+        "as_of",
+        "generated_at",
+        "produced_by",
+        "ips_version",
+        "ips_status"
+      ],
+      "title": "Header",
+      "type": "object"
+    },
+    "InputRef": {
+      "additionalProperties": false,
+      "description": "An upstream contract file this agent read, so the run DAG can be reconstructed.",
+      "properties": {
+        "contract": {
+          "title": "Contract",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        }
+      },
+      "required": [
+        "contract",
+        "path"
+      ],
+      "title": "InputRef",
+      "type": "object"
+    },
+    "ModelCall": {
+      "additionalProperties": false,
+      "description": "One LLM call, for the \u00a76 budget and for the \u00a75.1 monoculture question.\n\nThe paper flags LLM monoculture as a risk and suggests multiple foundation models as a\nmitigation; that cannot be analysed after the fact unless each output records which model\nproduced it.",
+      "properties": {
+        "cache_read_tokens": {
+          "default": 0,
+          "title": "Cache Read Tokens",
+          "type": "integer"
+        },
+        "cost_usd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Usd"
+        },
+        "effort": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effort"
+        },
+        "input_tokens": {
+          "default": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "output_tokens": {
+          "default": 0,
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "tier": {
+          "$ref": "#/$defs/Tier"
+        }
+      },
+      "required": [
+        "model",
+        "tier"
+      ],
+      "title": "ModelCall",
+      "type": "object"
+    },
+    "Producer": {
+      "description": "Who generated a body: deterministic code, an LLM, or both.",
+      "enum": [
+        "script",
+        "llm",
+        "hybrid"
+      ],
+      "title": "Producer",
+      "type": "string"
+    },
+    "Regime": {
+      "enum": [
+        "expansion",
+        "late_cycle",
+        "recession",
+        "recovery"
+      ],
+      "title": "Regime",
+      "type": "string"
+    },
+    "RegimeHistoryBody": {
+      "additionalProperties": false,
+      "description": "Month-by-month regime labels (\u00a73.3 method 2, and regime-conditional statistics).\n\nWritten by the same deterministic scorer that produces ``macro-view.json``, so the label\nhistory and the current call can never disagree. ``point_in_time`` records whether each\nmonth was scored from data public at the time or from the latest vintage -- a backtest\nconditioning on these labels needs to know which.",
+      "properties": {
+        "lookback_years": {
+          "title": "Lookback Years",
+          "type": "integer"
+        },
+        "months": {
+          "items": {
+            "$ref": "#/$defs/RegimeMonth"
+          },
+          "title": "Months",
+          "type": "array"
+        },
+        "point_in_time": {
+          "title": "Point In Time",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "months",
+        "point_in_time",
+        "lookback_years"
+      ],
+      "title": "RegimeHistoryBody",
+      "type": "object"
+    },
+    "RegimeMonth": {
+      "additionalProperties": false,
+      "description": "One month's regime label and the dimension scores behind it.",
+      "properties": {
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "financial_conditions": {
+          "maximum": 1.0,
+          "minimum": -1.0,
+          "title": "Financial Conditions",
+          "type": "number"
+        },
+        "growth": {
+          "maximum": 1.0,
+          "minimum": -1.0,
+          "title": "Growth",
+          "type": "number"
+        },
+        "inflation": {
+          "maximum": 1.0,
+          "minimum": -1.0,
+          "title": "Inflation",
+          "type": "number"
+        },
+        "monetary_policy": {
+          "maximum": 1.0,
+          "minimum": -1.0,
+          "title": "Monetary Policy",
+          "type": "number"
+        },
+        "regime": {
+          "$ref": "#/$defs/Regime"
+        }
+      },
+      "required": [
+        "date",
+        "regime",
+        "confidence",
+        "growth",
+        "inflation",
+        "monetary_policy",
+        "financial_conditions"
+      ],
+      "title": "RegimeMonth",
+      "type": "object"
+    },
+    "Tier": {
+      "description": "Model routing tier (project plan \u00a76). Recorded so spend is attributable per agent.",
+      "enum": [
+        "flagship",
+        "low_cost"
+      ],
+      "title": "Tier",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "body": {
+      "$ref": "#/$defs/RegimeHistoryBody"
+    },
+    "header": {
+      "$ref": "#/$defs/Header"
+    }
+  },
+  "required": [
+    "header",
+    "body"
+  ],
+  "title": "AgentOutput[RegimeHistoryBody]",
+  "type": "object"
+}
