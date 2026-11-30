@@ -29,7 +29,12 @@ Six stages, each writing JSON contracts plus a markdown narrative that the next 
                              cio_decision.json
 ```
 
-Stages 1-4 exist today: the macro agent; the CMA methods, signals, judge and validation behind stage 2; the covariance skill and the covariance agent that chooses among its validated estimators (decision 63); the 15 PC agents; and stages 5-6 (CRO, review, vote, revision, CIO). Progress is in `docs/status.md`.
+All six stages exist and run from one command, `saa-run` (`src/saa/orchestrate.py`), on Claude
+or free: every LLM judgment has a rule-based stand-in (`--no-llm`), so the pipeline can be run
+at any past date for nothing. After the CIO, Phase 4 adds two script-written stages: `stress`
+(crisis replays and shocks) and `evaluate` (what the recommendation did after its as-of date).
+`saa-backtest` runs the free pipeline across many dates and aggregates the evaluations;
+`src/saa/viz/` is the dashboard over the tracked results. Progress is in `docs/status.md`.
 
 ## Layers
 
@@ -115,6 +120,7 @@ results/runs/<pipeline_run_id>/
   pc/{covariance.json, <agent_id>/pc_proposal.json}
   review/{<agent_id>/{cro_report,vote}.json, vote_tally.json}
   cio/cio_decision.json
+  evaluation/{evaluation,stress}.json
   reports/*.md
 ```
 

@@ -151,8 +151,14 @@ runs/<pipeline_run_id>/
   review/{<agent_id>/{cro_report,vote}.json, <agent_id>/peer_review-<reviewed>.json,
           vote_tally.json}
   cio/cio_decision.json
+  evaluation/{evaluation,stress}.json     Phase 4, written after the run (decision 67)
   reports/*.md
 ```
+
+`evaluation` is the one contract that reads returns after the run's as-of date: what every
+portfolio did over 12, 36 and 60 months, against its own forecast and the IPS. `stress` replays
+historical crises and hypothetical shocks on the same portfolios. Both are written by scripts,
+carry aggregates only, and never feed a decision.
 
 Markdown reports sit alongside and are referenced from `header.report_path`, because §3.2 makes
 the narrative half of the contract, not an optional extra.
