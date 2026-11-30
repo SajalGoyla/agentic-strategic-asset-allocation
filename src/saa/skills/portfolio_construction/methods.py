@@ -33,7 +33,7 @@ once at the boundary and everything the pipeline writes is percent, per the proj
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import pandas as pd
@@ -61,6 +61,9 @@ class PortfolioInputs:
     scenarios: pd.DataFrame | None = None
     cash_id: str | None = None  # the asset volatility targeting de-risks into
     target_volatility: float = 0.10  # annualised decimal; the IPS band's midpoint
+    # Black-Litterman: the CMA judge's confidence in each asset's view, in (0, 1) (Idzorek
+    # 2005). None gives He and Litterman's default, Ω = diag(τΣ).
+    view_confidences: pd.Series | None = None
 
     def __post_init__(self) -> None:
         missing = [a for a in self.asset_ids if a not in self.covariance.index]
@@ -263,9 +266,13 @@ def black_litterman(
 
         μ_bl = [(τΣ)⁻¹ + PᵀΩ⁻¹P]⁻¹ [(τΣ)⁻¹π + PᵀΩ⁻¹q]
 
-    with Ω = diag(τΣ)/``view_confidence``: a view on a volatile asset is held less tightly than
-    one on a stable asset, which is Black and Litterman's own proportional specification. The
-    posterior then goes through the same long-only mean-variance step as ``max_sharpe``.
+    with Ω set by Idzorek's (2005) confidence method: ω_i = α_i τσ_i², α_i = (1 − c_i)/c_i,
+    where c_i is the CMA judge's confidence in asset i's view (``VIEW_CONFIDENCE``; the
+    closed form PyPortfolioOpt uses for absolute views). At 50% confidence α = 1 and Ω is He
+    and Litterman's (1999) diag(τΣ), the standard default and what applies when no confidence
+    is given: a view on a volatile asset is held less tightly than one on a stable asset either
+    way. ``view_confidence`` scales every ω uniformly. The posterior then goes through the same
+    long-only mean-variance step as ``max_sharpe``.
 
     This is why the method sits in the return-optimized family: without views it collapses to
     the market portfolio, and the whole point is that the CMAs move it away from that.
@@ -666,17 +673,30 @@ def black_litterman_posterior(
     pi = implied_equilibrium_returns(inputs, risk_aversion=risk_aversion).to_numpy()
     q = inputs.mu
     tau_sigma = tau * inputs.sigma
-    omega = np.diag(np.maximum(np.diag(tau_sigma), 1e-12) / max(view_confidence, 1e-6))
+    omega = np.diag(
+        view_uncertainty(inputs)
+        * np.maximum(np.diag(tau_sigma), 1e-12)
+        / max(view_confidence, 1e-6)
+    )
     tau_sigma_inv = np.linalg.pinv(tau_sigma)
     omega_inv = np.linalg.pinv(omega)
     posterior_mu = np.linalg.pinv(tau_sigma_inv + omega_inv) @ (tau_sigma_inv @ pi + omega_inv @ q)
-    return PortfolioInputs(
-        asset_ids=inputs.asset_ids,
-        covariance=inputs.covariance,
-        expected_returns=pd.Series(posterior_mu, index=inputs.asset_ids),
-        risk_free=inputs.risk_free,
-        market_weights=inputs.market_weights,
-    )
+    return replace(inputs, expected_returns=pd.Series(posterior_mu, index=inputs.asset_ids))
+
+
+# Idzorek's confidence for each label the CMA judge can give (`Confidence`). Medium is 50%,
+# where Idzorek's Ω equals He and Litterman's, so a run of medium-confidence views reproduces
+# the standard default; each step up or down roughly halves or doubles a view's variance.
+VIEW_CONFIDENCE = {"low": 0.25, "medium": 0.5, "medium_high": 0.65, "high": 0.8}
+
+
+def view_uncertainty(inputs: PortfolioInputs) -> np.ndarray:
+    """Idzorek's α_i = (1 − c_i)/c_i per asset; 1 (He-Litterman) where no confidence is given."""
+    if inputs.view_confidences is None:
+        return np.ones(len(inputs.asset_ids))
+    c = inputs.view_confidences.reindex(inputs.asset_ids).fillna(0.5).clip(0.05, 0.95)
+    c = c.to_numpy(dtype=float)
+    return (1.0 - c) / c
 
 
 @dataclass(frozen=True)
