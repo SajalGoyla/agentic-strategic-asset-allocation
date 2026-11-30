@@ -3,12 +3,14 @@
 Where the project stands against `Agentic_SAA_12Week_Project_Plan.md`. Update this when a phase
 item lands; it is the first thing a new session should read after `CLAUDE.md`.
 
-**As of 2026-11-20.** Phases 1-3 are complete (Phase 3 closed with decisions 61-65, after the
-faculty agreed on 2026-11-19 to move on): every stage runs end to end on Claude, and three
-paid runs (`claude1`, `claude2`, `claude3`) have produced board memos. `claude3` is the first
-with the faculty's cash fix, the reweighting repair and the covariance agent (decisions 61-63). Phase 4 (out-of-sample backtests,
-historical as-of runs, stress tests, visualisation) is next and passes to Shambhawi; see
-"Paid runs" and "Next, in order" below. `main` is the only source of truth.
+**As of 2026-11-29.** All four phases are complete. Every stage runs end to end, on Claude or
+free (`saa-run`, decision 66); three paid runs (`claude1`-`claude3`) have produced board memos;
+Phase 4 added the out-of-sample evaluation and stress tests (decision 67), a 49-date free
+backtest 2001-2025 (decision 68), the regime and sensitivity stress tests (decision 69) and the
+dashboard (decision 70). Results: `docs/final_report.md`, `docs/stress_test_memo.md`,
+`results/backtests/`. **Open: paid historical runs** at 2008-06, 2020-01 and 2022-01 and a
+repeat of `claude3`'s date, blocked on 2026-11-29 because the Anthropic key in `.env` was
+rejected (401); the command is in "Next, in order". `main` is the only source of truth.
 
 ## By pipeline stage
 
@@ -39,7 +41,15 @@ historical as-of runs, stress tests, visualisation) is next and passes to Shambh
 | 5. PC revision step after the reviews (`saa-agent revise`) | Done | Sajal |
 | 5. Borda vote, metric blend, diversity rule (`saa-agent vote`) | Done | Sajal (for Shambhawi) |
 | 6. CIO agent: ensemble engine, IPS-constrained choice, board memo (`saa-agent cio`) | Done | Sajal |
-| Backtest, stress tests, visualisation | Not started (weeks 10-12) | both |
+| 3. Covariance agent and validated estimators (decisions 63-65) | Done | Sajal |
+| Orchestration: `saa-run`, free paths for macro and CMA judge (decision 66) | Done | Sajal (for Shambhawi) |
+| Evaluation and stress skills (decision 67) | Done | Sajal |
+| Backtest: 49 free runs 2001-2025 (`saa-backtest`, decision 68) | Done | Sajal |
+| Regime and sensitivity stress tests (decision 69), stress-test memo | Done | Sajal |
+| Visualisation layer: Streamlit dashboard (decision 70) | Done | Shambhawi's item, built by Sajal |
+| Reproducibility pass: README, `saa-run`, lock file, validation guide | Done | Shambhawi's item, built by Sajal |
+| Final report, presentation deck, demo script | Done (`docs/`) | both |
+| Paid historical runs (2008-06, 2020-01, 2022-01) and a repeat of `claude3` | Blocked: API key rejected | – |
 
 **Milestone M1 (data and macro layer live, week 3): met.**
 **Milestone M2 (CMA layer complete, week 6): met, a week early** — all 18 assets have candidate
@@ -412,15 +422,19 @@ the shortlist for the first time; the backtest drawdown of −23.3% passes the h
 
 ## Next, in order
 
-1. **Phase 4: out of sample.** A free `--no-llm` run at one past as-of date first, to check the
-   as-of handling end to end (never yet tried at a historical date); then paid runs at, say,
-   2008-06, 2020-01 and 2022-01 (about $5 each), and each recommendation's realised 1-3 year
-   return, volatility and drawdown against the 60/30/10 benchmark.
-2. A third run on `claude1`'s stages 1-3 to measure run-to-run variation properly.
-3. Calibrate the `[proposed]` thresholds in `config/method_scoring.yaml` and
-   `config/voting.yaml` against the two runs.
-4. Wiring: a single `saa-run` command that chains the stages.
-5. Stress tests, visualisation, final presentation.
+1. **Replace the Anthropic key** in `.env` (the current one returns 401), check it with
+   `uv run saa-agent llm-check`, then run the paid historical runs and the repeat (about $22):
+   ```bash
+   uv run saa-run --as-of 2008-06-30 --run-id claude-2008-06 --cap-usd 8
+   uv run saa-run --as-of 2020-01-31 --run-id claude-2020-01 --cap-usd 8
+   uv run saa-run --as-of 2022-01-31 --run-id claude-2022-01 --cap-usd 8
+   uv run saa-run --as-of 2026-10-01 --run-id claude4 --cap-usd 8
+   uv run saa-backtest summarize --name paid --runs results/runs/claude-2008-06 results/runs/claude-2020-01 results/runs/claude-2022-01
+   ```
+   then compare each with the free backtest at the same date (`docs/final_report.md` §5).
+2. Real-time macro vintages for more than 8 of the 62 series, so a past regime call sees only
+   what was published then.
+3. Calibrate the remaining `[proposed]` thresholds against more paid runs.
 
 ## Data facts worth not re-deriving
 
