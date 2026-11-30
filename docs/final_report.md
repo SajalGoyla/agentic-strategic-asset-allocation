@@ -262,8 +262,11 @@ Each step lists the command and what to expect. No step needs an API key except 
 
 ## 9. Technical appendix
 
+- **Presentation**: the 14-slide deck for the adviser, https://claude.ai/artifact/3u5rshFcMe1rt3bZU9P6Ni (source:
+  `docs/presentation/professor-deck/`, decision 75); `docs/demo_script.md` for the live demo.
+
 - **Commands**: `CLAUDE.md` (every stage), `README.md` (quickstart, backtests).
-- **Architecture**: `DESIGN.md`; decisions with their evidence: `docs/decisions.md` (74
+- **Architecture**: `DESIGN.md`; decisions with their evidence: `docs/decisions.md` (75
   entries); IPS: `docs/ips.md`; contracts: `docs/contracts.md`, `schemas/`.
 - **Code**: `src/saa/` (agents, skills, contracts, data, orchestration, backtest, viz);
   tests: `tests/` (all offline).
