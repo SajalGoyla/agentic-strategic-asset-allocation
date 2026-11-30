@@ -1,0 +1,181 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-inverse-volatility",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:28:44.015593Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/risk_parity/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/risk_parity/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3788,
+        "output_tokens": 4409,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.052346800000000006,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1195167475
+  },
+  "body": {
+    "reviewer_agent_id": "inverse_volatility",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "risk_parity",
+    "reviewed_category": "risk_structured",
+    "kind": "inter_category",
+    "strengths": [
+      "The proposal states its premise plainly: no return forecasts enter the weights, so CMA error cannot contaminate construction. Its invalidation conditions (positive stock-bond correlation, unstable covariance, reliable CMAs) are the right ones. This is the method's best argument, and it is honestly made.",
+      "The concentration is explained rather than hidden. About 29% in Treasuries follows from low volatility needing more capital for an equal risk share, which is the method working as designed, not a degenerate input. The weights are spread (effective N 13.8, no asset above 18.5%) and the portfolio is long-only and unlevered.",
+      "It does not dispute its two ratified-IPS breaches (volatility 6.82% vs 8-12%, real return 1.26% vs CPI+3%). It also explains why the method cannot fix them without leverage, and it positions itself as a CMA-independent ballast sleeve for an ensemble rather than a standalone candidate. That is a coherent role.",
+      "Ex-ante volatility (6.82%) and backtest volatility (6.81%) agree, and tracking error (5.27%) stays inside the 6% budget. The deviation from the benchmark is deliberate and quantified."
+    ],
+    "weaknesses": [
+      "'No return forecasts' is itself a forecast. Equal risk contributions are mean-variance optimal only if every asset has the same Sharpe ratio (and, in the strict version, equal correlations). The portfolio therefore assumes Treasuries earn the same risk-adjusted return as equities, credit and commodities. The proposal admits Treasuries carry the weakest expected return in the set, yet they take the largest weights. At the 2022-01 starting point, with low yields and late-cycle inflation pressure, the equal-Sharpe assumption is hardest to defend for the long-duration bond sleeve. The method avoids CMA error only by substituting an unexamined and probably wrong implicit view.",
+      "The covariance premise is weaker than the proposal admits. ERC needs the matrix to be stable, and especially the stock-bond correlation, which has been negative for much of the post-2000 sample. Both the ex-ante and backtest volatility are calibrated on the same history, so their agreement is not evidence of robustness. A positive stock-bond correlation or a rise in yields from low levels would turn the diversifier into a source of loss. The case also makes a non sequitur: effective N of 13.8 says nothing about sensitivity to the covariance estimate, because ERC weights depend on the full matrix.",
+      "'Equal risk per asset' depends on how the universe is sliced. Seven of the 16 holdings are rate or credit-sensitive bonds, giving about 64% in fixed income, against four overlapping US equity lines (large, small, value, growth) at about 16%. The CRO's observation that the diversification 'sits on one underlying factor' is right: the equal risk budgets are equal across lines, not across economic factors. Excluding cash and short Treasuries (decision 61) is another universe choice that materially changes the result, so the weights are less method-driven than the proposal implies.",
+      "The Sharpe figures diverge: ex-ante 0.29 against backtest 0.73. The proposal does not address this. The backtest gain mostly reflects the 1993-2021 declining-yield bond environment that the portfolio is overweight. Neither number should be read as the forward-looking risk-adjusted return, and the ex-ante 0.29 is weak.",
+      "The risk score of 0.39 understates the exposure that matters. The volatility component is zeroed by the below-floor rule, while the -18.14% drawdown already uses most of the -25% limit for a 6.8%-volatility portfolio. Tracking error is 5.27% against a 6% budget, leaving little room. The drawdown shows that the 'ballast' loses in risk-off periods through its credit, commodity and EM sleeves, not only through duration.",
+      "Its ensemble contribution is conditional. Blending it into the 8-12% band requires return-seeking sleeves to supply more volatility and return, which dilutes the weight this portfolio can carry. The proposal concedes the breach outweighs the diversification value if the band cannot be reached without leaning on its bonds. It also has about 64% rate-sensitive exposure and only about 14% in inflation hedges, so it is poorly placed for an inflationary late-cycle regime."
+    ],
+    "technical_errors": [],
+    "score": 0.5,
+    "rationale": "I judge the premise, not the method's distance from mine. Risk parity's central claim is that dropping forecasts removes estimation error. Equal risk contributions encode their own view, that all assets offer equal risk-adjusted returns and that the covariance structure, especially negative stock-bond correlation, holds. In a late-cycle regime starting from low yields, that view is shakiest for the largest position, the roughly 29% in Treasuries. The CRO's point that the apparent diversification rests on a single rate/duration factor reinforces this, as does the Sharpe gap between the backtest (0.73) and the ex-ante figure (0.29). The proposal is well executed and unusually candid. The weights are consistent with the method, nothing in the numbers is wrong, and the ensemble-ballast framing is sensible. Against that, it breaches both hard return and volatility limits of a ratified IPS, with no internal route to compliance, and its drawdown and tracking-error budgets are tight. The breaches say it can only be a component of the final portfolio, not the portfolio. It is a thoughtful, honest, but structurally limited proposal, so I score it in the middle of the range."
+  }
+}

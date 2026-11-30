@@ -1,0 +1,88 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:06:27.558556Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/us_small_cap/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/us_small_cap/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/us_small_cap/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3677,
+        "output_tokens": 2659,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.103183,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/us_small_cap/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "us_small_cap",
+    "horizon_years": 3,
+    "expected_return_pct": 8.64,
+    "volatility_pct": 17.8018,
+    "method_range": [
+      7.4644,
+      9.9043
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "historical_erp",
+          "weight": 0.3
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.2
+        },
+        {
+          "method": "inverse_gordon",
+          "weight": 0.4
+        },
+        {
+          "method": "implied_erp_cape",
+          "weight": 0.1
+        }
+      ],
+      "expected_return_pct": 8.64,
+      "confidence": "medium",
+      "dispersion": "tight",
+      "regime_logic": "Stage 1 classifies mid-2008 as recession with stagflationary pressure, at only medium confidence (0.50). Exhibit 4 tilts recessions toward regime-adjusted and Black-Litterman methods. Black-Litterman is unavailable before 2010, so I cannot use the equilibrium anchor. That leaves regime_adjusted as the only regime-aware candidate, but its 9.86% rests on just 14 recession months since 1990. Those months essentially cover the 1990-91 and 2001 episodes, both followed by strong small-cap recoveries. The method already shrinks that premium heavily (credibility 0.19), and it assumes the trough is near, which is not established: financial conditions are scored -0.56 and recession probability is 55-75%. Small caps are the most rate- and credit-sensitive equity sleeve (consideration 3). Fed easing to about 2% helps their floating-rate debt service. Widening credit spreads and tighter bank lending work the other way, and in 2008 they dominate. That argues against leaning on a recovery-bounce estimate. I give regime_adjusted a meaningful but sub-blend weight of 20% (the auto-blend gives it 27%), honouring the Exhibit 4 tilt without staking the estimate on a thin, recovery-biased sample.",
+      "valuation_context": "Consideration 2 is decisive for implied_erp_cape. Its 5.82% earnings yield is the WRDS aggregate for the whole small-cap group, taken from May 2008 trailing earnings. Two problems follow: a large minority of Russell 2000 constituents lose money, and trailing earnings at a cycle peak will be cut in a recession. The aggregate figure therefore mixes an unstable denominator with peak-cycle profits. I hold it at 10% weight instead of the 24% the blend gives it, because it is structurally the least reliable input for this asset. No price/book or EV/sales lens is among the candidates. inverse_gordon is the most cash-flow-grounded candidate. It counts the 1.62% dividend yield net of 0.99% net issuance; for small caps dilution is real and recurring, so including it is appropriate rather than a quirk. It also assumes no valuation drift, which is neutral rather than generous. I weight it most heavily, at 40%. On the relative-value test (consideration 1), high-yield spreads had widened sharply by mid-2008, putting HY yields roughly at or above the high single digits. A small-cap expected return in the 8-9% range therefore does not clearly beat junior corporate debt on a risk-adjusted basis, which also argues for the lower half of the range. I have no CMA-quality large-cap comparator in this input, so the relative-to-large-cap judgement stays qualitative.",
+      "signal_alignment": "The composite signal is bearish at -0.29. Price signals drive it: relative momentum -0.89 (near the bottom of the 18 asset classes) and 12-1 momentum -0.64. The 1-year return is -10.56% with an -18% drawdown in progress. Macro alignment scores are small because measured correlations with the dimension scores are weak. This understates the asset's intuitive Growth (++) exposure, so I do not read the near-zero macro alignment as reassurance. Mean reversion is only mildly positive (+0.10) because the 3-year run was not stretched. The signals therefore confirm a hedge toward the lower, cash-flow-based end of the range rather than the recovery-driven top. They are a timing input over a 3-year horizon, though, and the range is tight, so I let them move the estimate modestly below the auto-blend rather than pinning it at the minimum.",
+      "rationale": "Dispersion is tight (2.44pp), so the choice moves the estimate by at most about a point. The decision is mainly about which inputs deserve trust in a recession with tightening credit. I use a custom blend: inverse_gordon 40%, historical_erp 30%, regime_adjusted 20%, implied_erp_cape 10%. The weighted average is 8.64%, inside [7.46, 9.90] and about 0.4pp below the 9.01% auto-blend. Three reasons drive the departure from confidence weights. First, implied_erp_cape relies on an index-level earnings yield distorted by loss-makers and peak-cycle earnings (consideration 2), so I cut its weight. Second, regime_adjusted rests on 14 recession months that embed recovery bounces, while small caps' floating-rate, credit-dependent balance sheets make them vulnerable to the deepening credit stress (consideration 3). Third, the net-payout Gordon estimate correctly charges small caps for their persistent dilution and needs no earnings figure. historical_erp keeps a substantial weight as a long-run anchor, since 1990-2008 has been a reasonable sample for the small-cap premium. The asset is mostly domestic (consideration 4), so the estimate is a clean bet on the US cycle and offers no dollar hedge. Against high-yield debt at widened spreads, the relative-value case for small caps is weak (consideration 1), consistent with sitting below the blend. The index total-return series underlies historical_erp, which properly reflects June reconstitution effects (consideration 5). Volatility is 17.80% from the covariance matrix. The governing IPS (config/ips.yaml) is ratified. Confidence is medium: the regime call is only 0.50, Black-Litterman and survey anchors are missing, and small-cap earnings inputs are unreliable."
+    }
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-maximum-diversification",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:14:54.091656Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/resampled_efficient_frontier/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/resampled_efficient_frontier/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4009,
+        "output_tokens": 3088,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.039578800000000004,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 2383690419
+  },
+  "body": {
+    "reviewer_agent_id": "maximum_diversification",
+    "reviewer_category": "risk_structured",
+    "reviewed_agent_id": "resampled_efficient_frontier",
+    "reviewed_category": "return_optimized",
+    "kind": "inter_category",
+    "strengths": [
+      "The premise is stated honestly: the CMAs are treated as noisy, not exact. That is a coherent stance in a recession, when point forecasts deserve least trust, and it avoids the corner solutions of a single max-Sharpe solve (11 of 18 assets held, no single-asset 100% bet).",
+      "The proposal is candid about the retune. It says that moving gamma to reach the 8-12% volatility band lowers Sharpe from 1.98 to 0.97, and that this is not comparable with the default. Its named weaknesses (bias is not cured by resampling, calm-period covariance, correlated risk-on cluster) match what the CRO independently found.",
+      "Its stated tracking-error breach of 6.24% against the 6.0% budget is small and attributed correctly to the active tilt, not to a covariance pathology. The arithmetic checks out: equity -26.5% active, real assets +25.2% active, and EM debt plus EM equity about 56% of the book.",
+      "It would add genuinely different exposure (EM debt, EM equity, real assets, value) to an ensemble that is otherwise bond-heavy, and the proposer says plainly that it needs blending to fit the IPS."
+    ],
+    "weaknesses": [
+      "The premise that resampling from N(mu, Sigma) with a 10-year sample captures the uncertainty that matters does not hold. The draws are centred on the judged mu, so they test sampling noise around the CMAs, not the error in the judgment. A 41% EM debt weight is what you get when the input gap in favour of EM debt is large in nearly every draw. That is the CMA view surviving the averaging, not evidence that it is robust. Resampling cannot tell a sound view from a biased one.",
+      "The method must believe that Sigma is stable and that returns are approximately Gaussian. In a 2008 recession the key joint behaviour is regime-dependent: EM debt, EM equity, REITs and commodities converge toward a single risk-on factor. The CRO's backtest shows the cost, with volatility of 12.60% against 8.00% ex-ante, a -30.38% drawdown against the -25% limit, and a tail score of 0.76. The ex-ante 8.00% sits at the floor of the band and is not a reliable guide to risk.",
+      "The 6.1 effective assets overstates diversification. Five related positions (EM debt 40.7%, EM equity 15.1%, REITs 14.2%, US value 9.2%, commodities 8.8%) make up about 88% of the book, and they behave like one credit/liquidity/EM-beta exposure in stress. Entropy-based breadth counts weights, not independent risk sources. hy_corporates at 0.6% means there is almost no diversification inside credit.",
+      "The portfolio takes its largest bet on a bond-labelled asset that behaves as equity beta in a spread-widening recession. us_large_cap is cut to 0.5% (-59.5% active). The portfolio is positioned for the CMAs to be right in the exact regime where they are least testable.",
+      "Moving gamma to reach the volatility band is a tuning step that shifts the portfolio toward the assets with the highest judged returns. The ex-ante Sharpe of 0.97 is therefore partly a function of the targeted band and of the same CMAs, and it is not independent support for the method.",
+      "The description is internally loose. A tangency (max-Sharpe) portfolio has no risk-aversion parameter, yet the 200 per-draw 'tangency portfolios' are said to respond to gamma. This looks like a mean-variance utility solve under a budget constraint, and the label should be corrected so the reader knows what was averaged.",
+      "The IPS standing is ratified and the proposal breaches two limits once the backtest is included (tracking error 6.24% and drawdown -30.38%). The tracking-error breach is small. The drawdown breach is material. A blend that reduces tracking error would not necessarily fix the drawdown, since the large benchmark-displacing position is itself the drawdown source."
+    ],
+    "technical_errors": [],
+    "score": 0.42,
+    "rationale": "As an outside reviewer I judge the premise, not the distance from my own approach. The idea of averaging over forecast uncertainty is reasonable and the proposal is honest about its limits. The problem is what the averaging can and cannot do. It reduces sampling noise around the judged CMAs, but the main risk is systematic: a concentrated bet on EM debt and a risk-on cluster, which would fail together in the recession regime that the as-of date puts us in. The 8.00% ex-ante volatility is not credible next to the 12.60% backtest figure, and the -30.38% drawdown and 6.24% tracking error breach the ratified IPS. The breach is evidence about what the portfolio would contribute (return-seeking exposure far from the benchmark, with a drawdown that other members would need to offset), and does not disqualify it. The method is carefully argued and transparent, but it concentrates the book in the assets most likely to fall together in a credit-stress recession, which is why the score is below the middle."
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cro_report",
+    "agent": "cro",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:11:51.621223Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 2308,
+        "output_tokens": 3337,
+        "cache_read_tokens": 4116,
+        "cost_usd": 0.038809199999999995,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "portfolio_agent_id": "max_sharpe",
+    "method": "Maximum Sharpe ratio",
+    "category": "return_optimized",
+    "ex_ante_volatility_pct": 4.573290190686119,
+    "backtest_volatility_pct": 16.466626088755387,
+    "var_95_pct": 5.399288652958059,
+    "cvar_95_pct": 11.7844241907951,
+    "max_drawdown_pct": -39.569900650625854,
+    "backtest_sharpe": 0.5916072577067446,
+    "ex_ante_tracking_error_pct": 6.019292511674587,
+    "backtest_months": 180,
+    "effective_n": 1.0,
+    "concentration_hhi": 1.0,
+    "factor_tilts": {
+      "active_cash": 0.0,
+      "active_equity": -0.6,
+      "active_fixed_income": 0.6,
+      "active_real_assets": 0.0,
+      "benchmark_beta": 1.052687722378719
+    },
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.volatility",
+          "severity": "hard",
+          "message": "expected volatility 4.57% outside the 8.0-12.0% band",
+          "observed": 4.573290190686119,
+          "limit": 8.0,
+          "entity": null
+        },
+        {
+          "rule": "objectives.max_drawdown",
+          "severity": "hard",
+          "message": "maximum drawdown -39.57% breaches the -25.0% limit",
+          "observed": -39.569900650625854,
+          "limit": -25.0,
+          "entity": null
+        },
+        {
+          "rule": "active_risk.tracking_error",
+          "severity": "hard",
+          "message": "ex-ante tracking error 6.02% exceeds the 6.0% budget vs. 60/40 equity-bond benchmark",
+          "observed": 6.019292511674587,
+          "limit": 6.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": []
+    },
+    "risk_score": 0.6921379100003253,
+    "risk_score_components": {
+      "volatility": 0.0,
+      "concentration": 1.0,
+      "drawdown": 1.0,
+      "tail": 0.9475860666688355,
+      "tracking_error": 1.0
+    },
+    "judgment": {
+      "key_risks": [
+        "USD EM sovereign/credit debt (usd_em_debt) at 100%: a spread-widening or default event in this one asset is the whole portfolio. The backtest shows -39.57% drawdown and a 11.78% monthly CVaR from this exposure alone.",
+        "Hidden equity-like beta: the factor tilts read +60% fixed income / -60% equity versus the 60/40 benchmark, yet realised benchmark beta is 1.05. The asset sits in the fixed-income bucket but behaved in the backtest as a risk asset, so the tilt table overstates how defensive it is. In a recession, when EM spreads widen with equities, it offers no diversification against the benchmark's equity half.",
+        "Estimation error carried at full weight: the Sharpe of ~2 comes from the CMA and covariance, and the 4.57% ex-ante volatility against 16.47% realised is a 3.6x gap. The optimiser has taken a low-variance estimate at face value, and nothing else in the portfolio offsets the error.",
+        "Tracking error of 6.02% ex-ante is likely a floor. It rests on the same covariance that understates this asset's volatility, so realised active risk versus the 60/40 benchmark is probably well above the stated budget.",
+        "Panel truncation: the data ends 2008-06-30 and starts 1993-06. It includes the 1990s EM crises and 2000-02, but not the post-June-2008 credit dislocation that the recession regime points toward. The observed drawdown may understate what this asset does in a systemic credit event."
+      ],
+      "concentration_assessment": "The concentration is the method failing, not working. This is not an inverse-variance load into a low-risk asset. It is a long-only maximum-Sharpe corner solution, and the proposer's own tuning confirms it: pushing gamma to the floor moved the portfolio only from 3.87% to 4.57% volatility and the optimiser still held a single asset. That pattern points to a wide gap between this asset's CMA and every other asset's, combined with a covariance matrix that does not penalise concentration. The ex-ante volatility of 4.57% against the realised 16.47% suggests the covariance entry for this asset is understated. Effective N of 1.0 means any error in that one return forecast or variance estimate passes straight into the portfolio. The weights say nothing about EM debt being a good holding; they show the optimiser has no diversification pressure.",
+      "tail_risk_assessment": "The tail is heavy and probably still understated. Monthly CVaR of 11.78% is more than twice the 5.40% VaR, so losses beyond the 95th percentile are far larger than a normal approximation would suggest, and they cluster in a few crisis months. The -39.57% drawdown is that clustering compounding over a multi-month episode. The panel contains the 1990s EM crises, 2000-02 and the early-2000s spread cycle, which is a fair sample of this asset's worst behaviour. But it ends 2008-06-30, so it excludes the credit-market seizure that followed, and the recession regime makes that scenario relevant. EM sovereign spreads tend to gap wider alongside equities in such episodes, so the backtest tail should be read as a lower bound for a portfolio in one credit-sensitive asset. The 1993 start does not hide a 1970s-style gap here, because EM debt as an asset class has little history before the 1990s. The limited sample is the issue, not a missing inflation episode.",
+      "ips_assessment": "IPS status is ratified, so these limits are binding policy on the CIO's final portfolio, though not an automatic exclusion of this candidate. (1) Volatility 4.57% below the 8-12% band: this is a modelling artifact more than a finding of low risk. The realised backtest volatility of 16.47% would sit above the 12% ceiling, so on the realised path the breach points the other way. The 0.00 volatility component in the score understates risk for the same reason; the drawdown, tail and concentration components capture it. (2) Maximum drawdown -39.57% against the -25% limit: the most substantive breach, about 15 points beyond the limit, and it comes from a realised path rather than a covariance estimate. It means this portfolio could not be held standalone within IPS loss tolerance, and any ensemble use would need the weight small enough that the blended drawdown fits the limit. (3) Tracking error 6.02% against the 6.0% budget: a marginal miss on the stated number, but the figure comes from the same covariance that understated volatility, so realised active risk against the 60/40 benchmark is likely materially higher. Together the three breaches make this a return-forecast tilt that could contribute only at a modest weight in a compliant blend.",
+      "commentary": "The risk that binds is single-asset credit and spread exposure in usd_em_debt, expressed as drawdown and tail loss. Volatility in the band is not the issue, since the ex-ante figure of 4.57% is the least informative number here. A portfolio in one asset has no internal diversification, so the tail and drawdown measures carry the story: a 39.57% peak-to-trough fall and a CVaR more than double the VaR.\n\nOf the ex-ante and backtest figures, the backtest is the one to trust. Ex-ante volatility is 4.57% and the realised path over 180 months gives 16.47%. That gap is a statement about the shrunk covariance: it assigns this asset a risk level that history does not support, probably because shrinkage pulls its variance toward the cross-asset average or the full-sample estimate smooths over crisis episodes. The proposer's Sharpe above 2 depends on that same understated risk. On the backtest the Sharpe is 0.59, which is a more credible reading of reward per unit of risk. Reviewers should not treat the ex-ante Sharpe as evidence.\n\nThe composite risk score of 0.69 understates the position, in my view, because the volatility component scores 0.00 on the strength of the ex-ante estimate being below the floor. On the realised 16.47% that component would sit at or near its ceiling. The score is left as computed; this is the reason it should be read as a lower bound. The realised beta of 1.05 also matters: the portfolio is labelled fixed income, but against a 60/40 benchmark it moved like a risk asset, so the +60% fixed-income tilt does not mean lower exposure to the factor that drives recession losses. Within an ensemble, any weight in this asset adds correlated credit and equity-beta risk rather than diversifying it."
+    }
+  }
+}

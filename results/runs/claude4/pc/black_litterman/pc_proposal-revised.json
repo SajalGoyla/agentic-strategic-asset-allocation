@@ -1,0 +1,189 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_proposal",
+    "agent": "revise-black-litterman",
+    "pipeline_run_id": "claude4",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-11-30T02:45:31.725392Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "vote_tally",
+        "path": "review/vote_tally.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/black_litterman/pc_proposal.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 14061,
+        "output_tokens": 6810,
+        "cache_read_tokens": 2145,
+        "cost_usd": 0.20402700000000001,
+        "attempts": 2
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "black_litterman",
+    "method": "Black-Litterman",
+    "category": "return_optimized",
+    "weights": {
+      "us_large_cap": 0.20458198953095355,
+      "us_small_cap": 0.054278754391037805,
+      "us_value": 0.15265481027345892,
+      "us_growth": 0.012490867040918636,
+      "emerging_markets": 0.027406536450299473,
+      "intermediate_treasuries": 0.3604506598246799,
+      "long_treasuries": 0.13313043038138417,
+      "reits": 0.030509834777418317,
+      "gold": 0.024496117329849354
+    },
+    "expected_return_pct": 6.9667860967818145,
+    "expected_volatility_pct": 8.000274393342215,
+    "sharpe_ratio": 0.4120841279550839,
+    "effective_n": 5.792772478410453,
+    "ex_ante_tracking_error_pct": 3.2990609593211775,
+    "ips_compliance": {
+      "compliant": true,
+      "violations": [],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "I am keeping the original Black-Litterman portfolio unchanged and correcting how it was described. The method is unchanged. The posterior anchors on reverse-optimised equilibrium returns (delta = 2.5) and tilts toward the judged CMAs. The portfolio is the long-only, fully invested mean-variance utility maximiser on that posterior at gamma = 4.076, chosen to reach the 8% volatility floor. The 2.37%-volatility, Sharpe 0.65 portfolio is the posterior's long-only max-Sharpe reference point, not a gamma default. The original is fully IPS-compliant: ex-ante return, 8.00% volatility, 3.30% tracking error, and a CRO backtest drawdown of -21.55% against a -25% limit. My earlier claim that the drawdown test was pending was stale. The active tilt is not toward large cap. It is a -39.5 point us_large_cap underweight, funded by overweights in value, small cap and long Treasuries. Both reviewers rightly said these tilts rest on thin marginal-return differences and an ETF-size-biased prior. The prescribed remedy, a 20% shrink to equal weight, was tested. It gave a return of 6.92%, volatility of 7.98% and 9.2 effective assets, a new hard breach of the 8% floor. Since the portfolio sits exactly on the floor, any shrink breaches it. A weight cap would push the freed weight into equity and spend the 3.5 points of drawdown headroom. A small gain in robustness does not justify filing a non-compliant portfolio, so the compliant original stands, with its fragility stated plainly. For the CIO, the style split and the +13.3% long-duration bet should be read as low-confidence. Tau and the Omega heuristic have not been sensitivity-tested. The volatility margin is essentially zero, and roughly half the book depends on stock-bond diversification holding through an inflation shock. When blending, the CIO can dilute these tilts while keeping the total portfolio within the band. Governing IPS: ratified.",
+    "revision_of": "pc/black_litterman/pc_proposal.json",
+    "notes": "Revision: no change; one-way turnover 0.0%. Responses to reviews -- max_sharpe: I am not revising the weights, but I accept most of your points. I tried shrinking 20% toward equal weight. The measured result was a volatility of 7.98%, a new hard breach of the 8-12% band. I had predicted the shrink would keep volatility at or above the floor, and that was wrong: the equal-weight blend diversifies away more risk than it adds. Every shrink level starts from a portfolio sitting exactly on the floor, so any shrink would breach it. A weight cap would push the freed weight into equity, which would erode the 3.5 points of drawdown headroom. I therefore keep the original, which passes every IPS limit. Responses to each point: (1) Stale compliance sentence: you are right, and I withdraw it. The CRO ran the drawdown test, the result was -21.55% against a -25% limit, and the portfolio is fully compliant. (2) Loosely defined baseline: you are right, and I withdraw 'lowered gamma from a tangency default'. The 8.00% portfolio maximises w'mu_post - (gamma/2) w'Sigma w with gamma = 4.076, long-only and fully invested, on the BL posterior. The 2.37%-volatility portfolio is the posterior's long-only max-Sharpe point. It serves as a reference and is not a gamma setting. The reverse-optimisation delta is still 2.5. (3) Large-cap versus value spread among near-collinear assets: accepted as real estimation-error fragility. I could not remedy it without breaching the IPS. The CIO should treat the style split as low-confidence and can dilute it when blending proposals. (4) Double-counting of nested US equity in the ETF-AUM prior: accepted, and not correctable at this stage. It is a reason to discount the precision of the tilts. (5) Duration and stock-bond correlation risk: accepted. About 49% of the book is in Treasuries, and the inflation-shock tail is probably understated by a backtest starting in 1993. (6) Thin volatility margin: accepted, and the shrink test confirms it. The portfolio sits on the floor, and small changes push it below. (7) No sensitivity analysis for tau, gamma or view confidence: accepted as a gap, and the weights should be read as moderately fragile. risk_parity: I am not revising the weights, but I accept most of your points. I tested a 20% shrink toward equal weight. It produced a volatility of 7.98%, a new hard breach of the 8% floor. A cap would shift weight into equity and erode the 3.5 points of drawdown headroom. The original, which passes every IPS limit, is therefore the better portfolio to file. Responses to each point: (1) Technical error, 'tilt toward large cap and value': correct, and I withdraw the phrasing. Against the benchmark, us_large_cap is a -39.5 point underweight. The active overweights are value (+15.3), small cap (+5.4) and long Treasuries (+13.3), so I had confused a large absolute weight with an active tilt. (2) Stale drawdown sentence: correct, and I withdraw it. The CRO's -21.55% result establishes backtest compliance. (3) The tilts at the tuned point rest on thin marginal-return differences: accepted. The natural remedy, shrinkage, is blocked by the volatility floor, which is the thin-margin problem you identified. (4) Tau is unstated, and Omega = tau x diag(Sigma) ignores correlated view errors: accepted as a stated limitation that has not been tested. (5) Trusting the posterior fully along the frontier undercuts the case against max Sharpe: partly rebutted. The frontier step runs on a posterior already shrunk toward equilibrium, not on raw CMAs. I concede the remaining sensitivity. (6) Dependence on stock-bond correlation: accepted. Gold, REITs and EM are too small to hedge a joint stocks-and-bonds selloff. (7) No drawdown decomposition: I cannot produce one here. I endorse the CRO's request that the CIO see how much of the drawdown comes from the long-Treasury bet and how much from the style shift.",
+    "tuning": null
+  }
+}

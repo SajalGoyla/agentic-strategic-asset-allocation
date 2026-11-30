@@ -1,0 +1,205 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cro_report",
+    "agent": "cro",
+    "pipeline_run_id": "claude4",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-11-30T02:39:38.883010Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 2637,
+        "output_tokens": 3690,
+        "cache_read_tokens": 4116,
+        "cost_usd": 0.0429972,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "portfolio_agent_id": "volatility_targeting",
+    "method": "Volatility targeting",
+    "category": "heuristic",
+    "ex_ante_volatility_pct": 8.903389595833417,
+    "backtest_volatility_pct": 8.909595093710628,
+    "var_95_pct": 3.5234070156867103,
+    "cvar_95_pct": 5.807148998815409,
+    "max_drawdown_pct": -28.140250234459486,
+    "backtest_sharpe": 0.5640420337729777,
+    "ex_ante_tracking_error_pct": 4.398478663768801,
+    "backtest_months": 400,
+    "effective_n": 17.0,
+    "concentration_hhi": 0.058823529411764705,
+    "factor_tilts": {
+      "active_cash": 0.0,
+      "active_equity": -0.24705882352941172,
+      "active_fixed_income": 0.07058823529411762,
+      "active_real_assets": 0.1764705882352941,
+      "benchmark_beta": 0.8572291899373741
+    },
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.max_drawdown",
+          "severity": "hard",
+          "message": "maximum drawdown -28.14% breaches the -25.0% limit",
+          "observed": -28.140250234459486,
+          "limit": -25.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": []
+    },
+    "risk_score": 0.5209899748518383,
+    "risk_score_components": {
+      "volatility": 0.22584739895835426,
+      "concentration": 0.00346020761245675,
+      "drawdown": 1.0,
+      "tail": 0.6183650495216235,
+      "tracking_error": 0.7330797772948001
+    },
+    "judgment": {
+      "key_risks": [
+        "Drawdown: the held portfolio fell 28.14% peak to trough, 3.14 points past the IPS -25% limit. The score's drawdown component is already at its 1.00 cap.",
+        "Equity-like beta spread across overlapping sleeves: us_large_cap, us_value, us_growth and us_small_cap are four overlapping US equity exposures. With intl_developed and emerging_markets that is 35.3% in equity. hy_corporates, reits and commodities (5.9% each) add exposure that falls with equities in a crisis, so the crisis-correlated share is well above the 35% equity label.",
+        "Real-asset overweight of +17.6% from reits, gold and commodities. commodities and reits are volatile, and the 1993 panel contains few sustained commodity drawdowns. This sleeve is where the backtest tail is most likely understated.",
+        "Tracking error of 4.40% against a 6% budget, driven by -24.7% active equity and +17.6% active real assets. A sharp equity rally or a commodity slump moves this portfolio away from the benchmark quickly.",
+        "Fully invested with no cash: the proposal's description of a cash-buffered portfolio is not borne out by the weights, since active_cash is +0.0% and all 17 risky assets are at equal weight. If trailing volatility spikes, there is no buffer to absorb the loss and the portfolio absorbs it in full.",
+        "Duration and credit stress together: long_treasuries, hy_corporates, ig_corporates, usd_em_debt and intl_corporates together are about 29% and would all lose in a rates-up, spreads-wider episode like 2022. The 47% fixed-income sleeve does not reliably offset the 35% equity sleeve in that kind of stress."
+      ],
+      "concentration_assessment": "Weight concentration is not a problem. The Herfindahl of 0.059 and effective N of 17.0 are just what equal weighting produces, so this is the method working as designed and not a degenerate covariance outcome. Risk concentration is a different matter. Equal dollars are not equal risk: the volatile sleeves (EM, small cap, growth, commodities, REITs, high yield) carry most of the variance, while short_treasuries and intl_sovereigns carry little. The method sets the overall level of risk and not where it sits, so the diversification the weights suggest is overstated for the risk. The concentration component of 0.00 is correct for weights but should not be read as an absence of risk concentration.",
+      "tail_risk_assessment": "The CVaR of 5.81% is about 1.65 times the VaR of 3.52%, so losses beyond the 95th percentile are materially fatter than a normal distribution would give. The -28.14% drawdown most plausibly comes from 2008, which the panel contains, and which hits equities, REITs, high yield, EM and commodities together while only the treasury sleeves (about 17.6% of the portfolio) offer cover. The 2022 stock-bond sell-off is also in the panel and would have hit the long_treasuries and credit holdings. The panel starts in 1993, so it excludes 1970s inflation, the 1980-82 rate shock and the 1980 gold collapse. Gold (5.9%), commodities (5.9%) and long_treasuries (5.9%) are exactly the assets whose worst historical episodes fall before the data. A drawdown measured on this panel is therefore a floor for the portfolio's real tail, not a central estimate, and the breach is likely to be larger over a longer sample.",
+      "ips_assessment": "The single violation is the hard limit objectives.max_drawdown: -28.14% against -25.0%, on a ratified IPS. It is a real finding for this candidate, not a technicality: the portfolio is inside the 8-12% volatility band and within the tracking-error budget, so the volatility-targeting mechanism did its job on volatility while the drawdown limit, which the proposal's own notes flagged as the invalidating test, is the one it fails. Volatility targeting controls the average level of risk but says nothing about how bad the worst stretch is. It does not disqualify the candidate, since hard limits bind on the CIO's final portfolio and not on each proposal. In an ensemble, though, this candidate would add breadth across sleeves while adding drawdown that other components would need to offset. Because there is no cash in the portfolio, the drawdown cannot be cut by scaling and would require shifting weight out of the crisis-correlated sleeves.",
+      "commentary": "The binding risk is the drawdown, not volatility, concentration or tracking error. The portfolio sits at 8.9% volatility, in the lower half of the band, and well diversified by count, yet it lost 28% peak to trough in the backtest. Volatility is a poor guide to drawdown here because the portfolio holds six equity-style sleeves plus REITs, high yield and commodities in equal size, and these move together in precisely the episodes that produce drawdowns.\n\nFor volatility, the ex-ante figure and the backtest figure agree almost exactly (8.90% against 8.91%), so the shrunk covariance matrix describes the realised path well, and either number can be trusted for volatility. The ex-ante matrix says nothing about drawdown, though, and the backtest is the number to rely on for tail risk, with the caveat that it is probably optimistic for gold, commodities and long Treasuries given the 1993 start. The proposal explains the gap between 8.90% and its 10% target as forecast error in the trailing-volatility estimate. The weights suggest another reading: with no cash held and everything at equal weight, the scaling appears to have been capped at full investment, so the target was not reached. Either way the portfolio is fully invested and has no cash buffer. The proposal also quotes a Sharpe of 0.36 while the computed backtest figure is 0.56. The computed table is the one to use, and the proposal's own Sharpe claim should not be carried forward.\n\nThe score of 0.52 is held down by a zero concentration component and a low volatility component, while the drawdown component is saturated at 1.00 and so cannot distinguish a 3-point breach from a much larger one. Readers should treat the composite as understating how binding the drawdown is. Reviewers should look at whether the equity-style overlap and the 17.6% real-asset overweight can be reduced without breaking the volatility band, since those are the exposures that decide the result."
+    }
+  }
+}

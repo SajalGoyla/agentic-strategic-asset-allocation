@@ -1,0 +1,186 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-pc-researcher",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:29:13.545513Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/market_cap_weight/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/market_cap_weight/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3719,
+        "output_tokens": 9925,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.1073688,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1786254804
+  },
+  "body": {
+    "reviewer_agent_id": "pc_researcher",
+    "reviewer_category": "pc_researcher",
+    "reviewed_agent_id": "market_cap_weight",
+    "reviewed_category": "heuristic",
+    "kind": "inter_category",
+    "strengths": [
+      "The weights use no return forecast and no covariance estimate, so they carry none of the estimation error that CMA-driven or covariance-driven methods inherit. The construction is transparent and reproducible, and that is a real property when inputs are noisy.",
+      "Ex-ante and realised risk agree: 11.32% expected volatility against 11.42% in the CRO's backtest. The covariance structure is not a hidden source of error, and the backtest Sharpe of 0.60 is above the ex-ante 0.44.",
+      "It passes the ex-ante IPS limits on return, volatility and tracking error. It holds 17 of 18 assets with an effective count of 8.9, so there are no corner solutions or degenerate weights.",
+      "The write-up is candid. It names the ETF-size proxy and the equity concentration as its main weaknesses, states its own invalidation conditions, and says outright that ex-ante compliance is not full compliance.",
+      "For an ensemble it offers a growth-oriented equity exposure that does not depend on the CMAs. It is a useful reference point whose behaviour is not an artefact of any forecast."
+    ],
+    "weaknesses": [
+      "Premise mismatch with this investor. Sharpe's passive-sum argument says the market portfolio is the right holding for the average, unconstrained investor. The IPS investor is not that investor: it has an 8-12% volatility band, a bond-heavy benchmark and a hard -25% drawdown limit. The backtest drawdown is -42.15%, about 1.7 times the limit. Nothing in the market-cap premise speaks to that constraint, so the method has no defence against the limit that binds.",
+      "The weights are ETF AUM, not asset-class capitalisation. The case concedes this, yet still argues from the market portfolio. Gold (5.8%) and REITs (4.9%) are held because their funds are large. Fixed income totals only about 16%, which is not a plausible global cap weighting; the global bond market is of a comparable order of magnitude to global equities. intl_sovereigns at 0.1% and three treasury maturities all at 2.3% suggest either that the proxy is not tracking asset-class size or that a floor or cap operates that the write-up does not describe.",
+      "The sleeves overlap. us_large_cap (40.6%) sits alongside us_small_cap, us_value, us_growth and reits, and the CRO notes these overlap heavily. Cap-weighting overlapping funds as if they were a partition of the market double-counts US equity exposure. The 'market' held is then a feature of how the universe was drawn.",
+      "The equilibrium argument needs the CMAs to be consistent with market-implied returns. Market weights are optimal only if expected returns are the ones those weights imply. The CMAs were never tested for that, so the 6.47% expected return and 0.44 Sharpe are neither supported nor contradicted by the method's logic.",
+      "Defensive ballast is thin. Treasuries are 6.9% and all fixed income about 16%, against a benchmark near 40% bonds. Beta to the benchmark is 1.27. REITs, HY and EM exposures tend to fall with equities in a stress, so the cushion is smaller than the 17-asset count suggests. This bites in an equity bear market, which is exactly when the drawdown limit binds. The 4.06% tracking error understates how different the risk is from the benchmark's.",
+      "The expansion regime does not rescue the case. 'No obvious stress to hedge' describes the present, while the drawdown limit applies in every regime. Cap weights are most concentrated in US large cap after a long run-up, so the portfolio is most exposed to a regime turn when the premise (prices already reflect all information) is hardest to rely on.",
+      "Its own invalidation test has already failed. The case says that evidence of a drawdown breach would remove the claim that this is a compliant default. The CRO's backtest shows exactly that, so the central selling point, a compliant passive default, does not hold. Volatility headroom is also small: 11.3% against a 12% ceiling."
+    ],
+    "technical_errors": [
+      "The case invokes Sharpe's (1964) argument and says the portfolio 'holds what the market holds'. That argument applies to the value-weighted portfolio of all investable assets. An ETF-AUM weighting of 18 overlapping sleeves, with about 16% in fixed income, is not that portfolio, as the proposal's own notes concede. The theoretical justification does not match the construction.",
+      "The Sharpe of 0.44 is described as a 'cleaner out-of-sample comparison'. It is computed from the same CMAs as the optimised portfolios' ex-ante Sharpes. Not fitting to the CMAs avoids fitting bias, but it does not make the figure out-of-sample. The only realised evidence is the CRO's backtest, which shows the breach."
+    ],
+    "score": 0.4,
+    "rationale": "Judged on its own logic, the market-cap method makes a clean point: it adds no estimation error, and its ex-ante and realised volatility agree. The write-up is honest about its limits. But the premise does not fit this mandate. The market portfolio is justified for an average investor with no drawdown constraint, and this IPS has a hard -25% limit that the portfolio breaches at -42.15%. The implementation also weakens the argument it relies on. ETF AUM is a proxy for size, the sleeves overlap, bonds are far below any global-cap share, and the CMAs are never shown to be equilibrium-consistent. The proposal's own invalidation condition (a drawdown breach) has been triggered, which removes its main claim to be a compliant default. The IPS is ratified, so the breach is a real constraint on the final portfolio rather than a draft one. Per the brief it is evidence, not a verdict: this portfolio could not be the CIO's final holding at this weight, but it could contribute as a forecast-free equity sleeve if diluted by defensive assets. One caution for readers: the CRO's commentary cites the COVID crash as an omitted episode, but that postdates the 2020-01-31 as-of date, so I do not rely on it. The -42% figure follows from the 2000 and 2008 episodes alone. The score reflects a coherent baseline whose premise and implementation both fit the investor's constraints poorly."
+  }
+}

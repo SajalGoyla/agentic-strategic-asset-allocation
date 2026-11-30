@@ -1,0 +1,207 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_proposal",
+    "agent": "revise-inverse-volatility",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:16:37.808178Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "vote_tally",
+        "path": "review/vote_tally.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/inverse_volatility/pc_proposal.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 5688,
+        "output_tokens": 2491,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.083317,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "inverse_volatility",
+    "method": "Inverse volatility",
+    "category": "heuristic",
+    "weights": {
+      "us_large_cap": 0.05386674855262456,
+      "us_small_cap": 0.04589618436311682,
+      "us_value": 0.05529290751680486,
+      "us_growth": 0.048981987376223675,
+      "intl_developed": 0.04872474165764456,
+      "emerging_markets": 0.03691798975650318,
+      "short_treasuries": 0.019464927062226665,
+      "intermediate_treasuries": 0.07597959244820283,
+      "long_treasuries": 0.06365596484299522,
+      "ig_corporates": 0.09381456233122956,
+      "hy_corporates": 0.07059396011427463,
+      "intl_sovereigns": 0.0730991196606309,
+      "intl_corporates": 0.07156272133901134,
+      "usd_em_debt": 0.1,
+      "reits": 0.03978007574907391,
+      "gold": 0.03994162023115167,
+      "commodities": 0.04296196993605893,
+      "cash": 0.019464927062226665
+    },
+    "expected_return_pct": 6.8177084044238025,
+    "expected_volatility_pct": 5.310401302167069,
+    "sharpe_ratio": 0.8865070898695889,
+    "effective_n": 16.636113261531968,
+    "ex_ante_tracking_error_pct": 3.984245267529257,
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.volatility",
+          "severity": "hard",
+          "message": "expected volatility 5.31% outside the 8.0-12.0% band",
+          "observed": 5.310401302167069,
+          "limit": 8.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "The IPS is ratified, and the original portfolio's hard breach is volatility below the floor (5.14% ex-ante, 6.73% backtest). Both reviewers and the CRO converged on three points. First, the low risk is partly illusory: about 48% sits in correlated spread debt. Second, the trailing-volatility inputs are procyclical at a regime turn. Third, the narrative contained a miscount and overstated how forecast-free the reported statistics are. I keep the method and apply two levers. A 10% cap trims the two largest credit-carry positions, usd_em_debt and ig_corporates. A 0.35 shrink toward equal weight reduces the weights' dependence on a volatility cross-section that is likely stale. Its side effects are lower spread-debt concentration, a smaller equity underweight and lower tracking error from it, and higher volatility, moving the portfolio toward the IPS floor rather than away from it. The shrink stays below the 0.5 ceiling, so inverse-volatility ordering still governs the weights. I expect the revision to remain below the 8% floor, so the breach still binds on the CIO's recommendation. The portfolio's honest role is unchanged: a broad, low-estimation-error sleeve, sized on backtest volatility. The CIO must net its credit and duration exposure against other components and supply the liquidity buffer that decision 61's cash and short-Treasury exclusion leaves absent.",
+    "revision_of": "pc/inverse_volatility/pc_proposal.json",
+    "notes": "Revision: capped every weight at 10%; shrunk 35% of the way toward equal weight; one-way turnover 8.7%. Responses to reviews -- tail_risk_parity: I accept both technical errors. (1) The miscount: the notes said eight assets and listed seven, and they wrongly grouped Treasuries with spread-sensitive debt. The correct statement, which the key-risks section already gave, is that five assets are spread-sensitive (usd_em_debt, ig_corporates, intl_sovereigns, intl_corporates, hy_corporates), about 48% of the original weight. Treasuries are the hedge, not part of the credit bet. (2) 'Correlation estimation error never reaches it' is true of the weights only. The reported ex-ante volatility and Sharpe come from the shrunk covariance matrix and do carry that error. The CRO's finding (backtest 6.73% against ex-ante 5.14%) shows it, so the backtest figure is the one to size on. On substance, I also accept that 'no forecast error' was overstated. Trailing volatility is itself an estimate, and it is least stable at a regime turn. Your point about the usd_em_debt input is a fair flag: a volatility below intermediate Treasuries may reflect a smoothed series. I cannot verify the vector from here, so I have not excluded the asset on suspicion alone. Instead I respond with two levers. A 10% cap removes the largest credit-carry positions (usd_em_debt, ig_corporates). A 0.35 shrink toward equal weight cuts the portfolio's sensitivity to the volatility estimates the critique targets and lowers the spread-debt share. The shrink also moves weight into equities and real assets, which raises volatility toward the floor and narrows the equity underweight that drives the tracking error. I do not accept that the method should be abandoned for correlation-aware risk parity. That is a different proposal, and the shortlist already has one. The floor breach remains, and the cash/short-Treasury exclusion stays per decision 61, so the CIO still supplies any liquidity buffer. volatility_targeting: I accept the technical error. The 'eight assets' sentence named seven and misclassified Treasuries. The spread-sensitive set is five assets at about 48%, as you reconciled. I also accept the procyclicality critique. Volatility measured in a tight-spread window gives the largest weights to the assets most exposed to a blowout, and the 31% gap between backtest and ex-ante volatility is evidence of it. In response I shrink 35% toward equal weight and cap single positions at 10%. Both directly reduce reliance on the stale volatility cross-section and trim the largest spread positions. On the unusual fixed-income and real-asset ordering: the volatility vector should be published with the revised proposal. If those volatilities are CMA-derived or shrunk rather than purely trailing, then 'never reads the CMAs' needs that qualification, and I make it here. I agree any ensemble use must be sized on backtest volatility, and on combined credit and duration exposure. I have not demonstrated that the blend works, and that check falls to the CIO. The revision moves volatility up but will not reach the 8% floor; the breach remains structural and is disclosed as such.",
+    "tuning": null
+  }
+}

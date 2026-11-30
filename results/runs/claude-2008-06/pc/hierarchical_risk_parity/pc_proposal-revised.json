@@ -1,0 +1,205 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_proposal",
+    "agent": "revise-hierarchical-risk-parity",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:16:37.802444Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "vote_tally",
+        "path": "review/vote_tally.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/hierarchical_risk_parity/pc_proposal.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 5366,
+        "output_tokens": 2579,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.083779,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "hierarchical_risk_parity",
+    "method": "Hierarchical risk parity",
+    "category": "risk_structured",
+    "weights": {
+      "us_large_cap": 0.03909590918168519,
+      "us_small_cap": 0.034039327421217305,
+      "us_value": 0.04753721790813198,
+      "us_growth": 0.03350950692148442,
+      "intl_developed": 0.035584297044854156,
+      "emerging_markets": 0.0242054853127759,
+      "intermediate_treasuries": 0.08006143326251024,
+      "long_treasuries": 0.05591544772874985,
+      "ig_corporates": 0.12,
+      "hy_corporates": 0.08649032420349186,
+      "intl_sovereigns": 0.12,
+      "intl_corporates": 0.0882079608592491,
+      "usd_em_debt": 0.12,
+      "reits": 0.037349987066396195,
+      "gold": 0.03611929380903006,
+      "commodities": 0.041883809280423775
+    },
+    "expected_return_pct": 6.759109950362328,
+    "expected_volatility_pct": 4.989854557896996,
+    "sharpe_ratio": 0.9317125171523484,
+    "effective_n": 13.97666139316886,
+    "ex_ante_tracking_error_pct": 4.399775727921586,
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.volatility",
+          "severity": "hard",
+          "message": "expected volatility 4.99% outside the 8.0-12.0% band",
+          "observed": 4.989854557896996,
+          "limit": 8.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "The original HRP book was diversified by weight but concentrated by factor. About 69% sat in credit and EM spread exposure, with USD EM debt the largest position, in a mid-2008 recession regime. Its ex-ante volatility of 4.40% likely understated realised risk (6.44% in the backtest). Both reviewers and the CRO converged on that critique, and I accept it. The revision keeps HRP's correlation-clustered, forecast-free allocation as its core and applies three levers. A 12% per-asset cap trims USD EM debt, IG corporates and intl sovereigns, the positions whose weights depend most on a covariance estimate I can no longer defend as stable. A 25% shrink toward equal weight across the 16 held assets limits sensitivity to estimation error in the full-history covariance. It also lifts the equity sleeve and government duration, which reduces the hidden credit beta and narrows tracking error and the equity-rally lag. Cash and short Treasuries remain excluded per decision 61, so the shrink cannot dilute risk with cash. The shrink is capped well below half-way, so the result remains an HRP portfolio, not an equal-weight one. Under the ratified IPS, the volatility shortfall against the 8-12% band remains a hard breach. The levers move the portfolio toward the floor but are not expected to reach it, and leverage is forbidden. The revised portfolio is offered as a less spread-concentrated, more robust low-risk anchor for the CIO's blend. Its weight in the final recommendation must be sized so that the higher-volatility partners bring the total into the band.",
+    "revision_of": "pc/hierarchical_risk_parity/pc_proposal.json",
+    "notes": "Revision: excluded cash, short_treasuries; capped every weight at 12%; shrunk 25% of the way toward equal weight; one-way turnover 16.7%. Responses to reviews -- inverse_variance: Neither reviewer found a technical error, and I accept the substance of this review. My statement that covariance is the 'better-measured input' in a recession was an assertion. In credit stress, correlations among HY, USD EM debt, intl corporates and IG converge. A full-history Ledoit-Wolf matrix averages over mostly benign spread history, so it understates that convergence. The 4.40% ex-ante against 6.44% backtest volatility gap supports this. I also accept that 10.8 effective assets measures weight dispersion, not factor diversification. About 69% of the book loads on one credit/EM spread factor, and 'no single-asset bet' understated that. I have changed the proposal in three ways. First, a 12% per-asset cap pulls USD EM debt (20.3%), IG corporates (16.6%) and intl sovereigns (15.7%) down, which directly cuts the largest spread positions. Second, a 25% shrink toward equal weight across the 16 held assets reduces dependence on the trailing covariance and moves weight back into equities and government duration. Third, cash and short Treasuries stay explicitly excluded, so the shrink cannot reintroduce them. Together these cut the spread concentration, lift the equity sleeve from about 12% to the high teens, and narrow the benchmark beta and tracking-error gap. Volatility should move up toward the floor, though I expect it to remain below 8%. I do not claim the revision cures the breach; that still has to come from the CIO's blend. On your note about the CRO's equity figure: the six equity lines sum to 12.4% in my original, and that is the figure I use. maximum_diversification: Neither reviewer found a technical error. Your strongest point is right: 'the method working as designed' was unverified as written. USD EM debt at 20.3% and intl sovereigns at 15.7% sit well above intermediate Treasuries at 7.2%. Plain inverse-variance logic would not produce that ordering. It can arise from HRP's bisection of the quasi-diagonalised order, where Treasuries share a split with long Treasuries and gold and are assigned a smaller budget. It can also come from short or shrinkage-distorted histories for the EM and international series. I cannot show the dendrogram, linkage and leaf order here, so I will not lean on the defence. Instead I treat these top weights as estimates I do not fully trust. The 12% cap and the 25% shrink to equal are the remedies for exactly that: they bound what any one possibly mis-estimated branch can claim, without abandoning the hierarchical allocation. I accept your other points as well. The full-history covariance is regime-blind, and the ex-ante volatility should not be relied on; the backtest's 6.44% is the better guide. The 48-point equity underweight is an implicit regime view, and the shrink reduces it. Excluding cash and short Treasuries (decision 61) was a universe edit made before HRP ran, not method behaviour. I keep that edit, now as an explicit lever, so the low risk is not a cash artefact. On blend guidance: as an anchor, this candidate should be a minority share of the CIO's portfolio. That share needs partners well above 8% volatility, and the right size depends on their volatility and correlation to this book.",
+    "tuning": null
+  }
+}

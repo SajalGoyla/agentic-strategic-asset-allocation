@@ -31,6 +31,7 @@ from datetime import date
 from pathlib import Path
 
 from saa.config import load_config
+from saa.console import utf8_output
 
 log = logging.getLogger(__name__)
 
@@ -216,6 +217,7 @@ def run_pipeline(
 
 
 def main(argv: list[str] | None = None) -> int:
+    utf8_output()
     parser = argparse.ArgumentParser(
         prog="saa-run", description="Run the whole agentic SAA pipeline, stage 1 to 6"
     )

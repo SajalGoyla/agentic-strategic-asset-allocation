@@ -1,0 +1,76 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:07:50.791672Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/usd_em_debt/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/usd_em_debt/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/usd_em_debt/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3509,
+        "output_tokens": 1885,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0545596,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/usd_em_debt/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "usd_em_debt",
+    "horizon_years": 3,
+    "expected_return_pct": 11.31,
+    "volatility_pct": 16.4208,
+    "method_range": [
+      11.3143,
+      13.0154
+    ],
+    "judgment": {
+      "selection": "single_method",
+      "method_weights": [
+        {
+          "method": "historical_erp",
+          "weight": 1.0
+        }
+      ],
+      "expected_return_pct": 11.31,
+      "confidence": "low",
+      "dispersion": "tight",
+      "regime_logic": "The stage-1 call is recession with stagflationary pressure (confidence 0.50, recession probability 55-75%), so the Exhibit 4 default would tilt toward regime-adjusted. Consideration 4 overrides that here. EMBI history starts in 1993, and the regime candidate rests on only 14 recession-labelled months, essentially the 2001 episode, with a credibility weight of 0.19. The 13.31% forward excess return after those months reflects 2002-2005, when EM sovereign spreads compressed from distressed levels toward record tights. That is a one-off repricing, not a recession pattern that can be repeated from mid-2008. The two legs of a recession pull in opposite directions (consideration 3). On the rate leg, a duration near seven years gains if Treasury yields fall as the Fed eases, though energy-driven inflation limits how far easing can go. On the spread leg, a growth shock and tighter dollar funding for EM issuers widen spreads (consideration 1). Sovereign stress is also political, not statistical, so restructuring risk does not fall neatly out of a default-times-recovery calculation (consideration 2). The spread leg dominates the downside, which argues against the higher regime-conditioned figure.",
+      "valuation_context": "No forward-looking valuation candidate exists. yield_building_block is unavailable because the EM corporate yield (BAMLEMCBPIEY) has no observations by 2008-06-30, and the equity-valuation methods do not apply. The only valuation evidence is the signal layer, and its yield_level score (-0.57) uses DGS10, the US Treasury leg, not an EM spread. Its spread inputs are also proxied by US IG (consideration 5), so I relied on neither an EM spread nor the EM yield method. Roughly, a ~4% 10-year Treasury plus a mid-2008 EMBI spread of a few hundred bp implies a starting yield well below both candidates. Both backward-looking figures embed 1993-2008 spread compression and a secular fall in Treasury yields, so the headline numbers overstate the return a starting yield would support. I cannot go below the 11.31% floor, so I take the floor.",
+      "signal_alignment": "The composite signal is -0.24, bearish, which supports the low end of the range. Momentum (-0.26) and trend (-0.17) are negative as spreads started to widen into the 2008 credit stress. Low Treasury yields against their history (-0.57) leave limited rate-leg cushion. The positive mean-reversion score (+0.58) mainly reflects the strong 36-month run (9.2% a year at about 5% volatility), not cheapness. The macro alignment signals are near zero because measured correlations with the dimension scores are weak. The signals do not support the regime-adjusted upside, so I hedge toward the historical floor rather than the 12.38% blend.",
+      "rationale": "Dispersion is tight (1.70pp), but both available candidates look backward and share the same bias. The 1993-2008 sample captured the post-Brady repricing and falling US yields, neither of which can repeat from mid-2008 starting levels. The regime-adjusted candidate is thin, with 14 recession months, credibility 0.19 and the shortest history in the universe, and its figure is driven by the 2002-05 spread rally. Under consideration 4 I give it zero weight rather than the 62% the auto-blend assigns. With the yield building block unavailable (no EM spread observation yet), the floor of the permissible range, historical_erp at 11.31%, is the closest available approximation to a yield-anchored estimate. Even so, it likely overstates a carry-based return, so confidence is low. Volatility stays at the covariance figure of 16.42%, which includes the 1998 Russia episode. That is far above the trailing 5-year 6.5% and appropriate for a recession with dollar-funding stress. Governing IPS status: ratified."
+    }
+  }
+}

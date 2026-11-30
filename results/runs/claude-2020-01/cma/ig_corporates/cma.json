@@ -1,0 +1,84 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:20:39.977558Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/ig_corporates/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/ig_corporates/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/ig_corporates/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3777,
+        "output_tokens": 2400,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0659316,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/ig_corporates/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "ig_corporates",
+    "horizon_years": 3,
+    "expected_return_pct": 3.0,
+    "volatility_pct": 6.3855,
+    "method_range": [
+      2.1855,
+      5.2962
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.8
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.1
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.1
+        }
+      ],
+      "expected_return_pct": 3.0,
+      "confidence": "medium",
+      "dispersion": "moderate",
+      "regime_logic": "Stage 1 calls a mature expansion extended by the 2019 easing, with a flat curve and a goods soft patch keeping late-cycle risk live (confidence 0.50, recession probability 20-30%). For IG corporates that mix is two-sided. Continued expansion keeps defaults negligible but gives the spread little room to tighten further. A late-cycle turn would widen spreads, while Treasury yields would probably fall, and with about eight years of duration the Treasury rally would largely offset the spread widening. Exhibit 4 tilts late-cycle judgments toward valuation and regime-adjusted methods. For a bond, the valuation method is the starting yield, so yield_building_block anchors the estimate. I gave regime_adjusted a small 10% weight because it is forward-looking: it uses the 3-year returns after past expansion months. Its +2.34% regime excess return still comes from 1990-2019, a period of falling yields, so it overstates what a 2.8% starting yield can deliver. The regime_fit signal (-0.06) agrees that expansion has historically been only modestly below average for this asset.",
+      "valuation_context": "Valuation is stretched on both legs. The BAA yield-level signal is -0.69, so the starting yield is low against its own history. Decomposing the 2.84% proxy yield: roughly 1.9% is the Treasury leg at matching duration, and roughly 0.9-1.0pp is the spread leg. Expected credit loss is only 0.10pp, so the spread is mostly compensation for illiquidity and mark-to-market risk (consideration 2), and the yield is a sound starting point. My view is mainly about the Treasury leg. At sub-2% Treasury yields, the capital gains from falling rates that built the 5-6% trailing returns cannot repeat at scale over three years. On the spread leg, spreads near cycle tights cap the upside and leave the widening risk intact (consideration 4). That argues against any premium over the yield, not for one. The index is also now about half BBB (consideration 3), so the historical excess return was earned by a higher-quality index under falling yields. The building block already nets the 0.10pp loss, so I did not deduct credit loss a second time.",
+      "signal_alignment": "The composite is -0.16, and the signals split by category. The technical signals are positive (momentum +0.74, trend +0.31, relative momentum +0.22). They reflect the 17.4% trailing 1-year return produced by the 2019 rate rally, and mean reversion (-0.18) already flags that run as stretched. The valuation signal, yield level at -0.69, is the dominant predictor of bond returns at a horizon near duration, and it points to returns well below the trailing 5-10y figures of 4.9-5.9%. The macro alignment signals are essentially zero. Momentum is a weak guide to a 3-year bond return, so I side with the valuation signal: the estimate sits near the starting yield and excludes the backward-looking historical premium. I did not shade below the yield, because carry and roll-down plus the modest regime contribution roughly balance the spread-widening risk.",
+      "rationale": "Final 3.00% = 0.80 x yield_building_block (2.94) + 0.10 x regime_adjusted (4.26) + 0.10 x bl_equilibrium (2.19). This is inside the [2.19, 5.30] range and close to the 2.94% building block.\n\nWhy the building block anchors it. The shared framework says the starting yield is the strongest candidate at a horizon near duration. The asset's considerations reinforce this for IG, where losses are small and the spread is mostly a liquidity and mark-to-market premium. Its 0.56 confidence understates its suitability here; its main weakness is that the yield is a proxy series.\n\nWhat I excluded. I gave historical_erp (5.30) zero weight, departing from its 20% share of the auto-blend. Its +3.76% excess return comes from a 1990-2019 secular fall in Treasury yields that cannot recur from a sub-2% base. It was also earned by a higher-quality index than today's half-BBB market, so it overstates the forward return (considerations 1 and 3).\n\nWhy the small weights elsewhere.\n- regime_adjusted is kept at 10% as the late-cycle regime input, though it shares the falling-yield bias.\n- bl_equilibrium is kept at 10% as a low-side check. It is a CAPM artefact of ETF weights and the 0.58 equity correlation, and that correlation rises in stress (consideration 5). This is also why the asset should not be treated as an equity hedge in construction.\n\nOutcome. The auto-blend's 3.43% would add about 0.4pp mainly through the historical premium I am rejecting.\n- Bull case near 4%: a recession-driven Treasury rally that outweighs spread widening.\n- Bear case near 2%: rising Treasury yields combined with spread widening from tight levels.\n\nThe governing IPS (config/ips.yaml) is ratified."
+    }
+  }
+}

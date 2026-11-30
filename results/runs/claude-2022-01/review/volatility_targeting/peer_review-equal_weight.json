@@ -1,0 +1,183 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-volatility-targeting",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:28:43.955486Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/equal_weight/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/equal_weight/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3942,
+        "output_tokens": 2816,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0367248,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1195167475
+  },
+  "body": {
+    "reviewer_agent_id": "volatility_targeting",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "equal_weight",
+    "reviewed_category": "heuristic",
+    "kind": "intra_category",
+    "strengths": [
+      "Execution is correct. 1/18 = 5.556% in every asset, and the reported 18.0 effective assets and Herfindahl of 0.056 follow from that. I recomputed the derived figures and they reconcile: 33.3% in six equity sleeves, +16.7% real assets, 11.1% in cash and short Treasuries, and a net equity tilt of about -26.7%.",
+      "The implied benchmark (60% US large cap, 30% intermediate Treasuries, 10% IG corporates) is consistent with the active weights, which sum to zero. The 4.43% tracking error is plausible for that equal split.",
+      "The case is candid. It states that the 3.71% return and 0.32 Sharpe come from CMAs the method never used, and that these are an external grade, not something the method optimised. It treats the breach as a real finding under a ratified IPS and does not argue it away.",
+      "Ex-ante volatility (8.12%) and backtest volatility (8.14%) agree. So the method's lack of a covariance input does not hide a gross risk mismatch, and the volatility band is met without any fitting.",
+      "The proposal says plainly what it is for: a no-forecast anchor to blend with return-seeking sleeves. That is a modest, defensible claim and is not oversold."
+    ],
+    "weaknesses": [
+      "It misses the hard return objective: expected real return is 1.81% against CPI + 3.0%, a gap of about 1.2 points. The shortfall is built in, because 11% sits in cash and short Treasuries and a further 5.6% in low-yield gold, so it cannot be closed without changing the method. The gap is largest if the CMAs are right.",
+      "The drawdown is -26.65%, which breaches the -25% limit. The 18.0 effective assets measure weight dispersion, not independent risk. US large cap, value, growth, small cap, international developed and EM are highly correlated in stress, and so are HY, EM debt, REITs and commodities. The result is diversified by weight and still exposed to joint stress. The CRO's own concentration score of zero ignores this.",
+      "The portfolio is not risk-balanced. Equal capital is given to cash (near-zero risk) and to commodities, EM and REITs (high risk), so risk contributions are very uneven. Realised risk is set by how the universe happens to be composed, not by a deliberate allocation.",
+      "The proposal says the method is 'on the cautious side' of the §4.3 preference for covariance-structure methods in late-cycle regimes. That is a stretch. Equal weight uses no covariance information and so cannot benefit from that finding. Avoiding forecast error is a different thing from exploiting correlation structure.",
+      "Hitting the 8-12% volatility band is luck of the universe, not a property of the method. A different universe, or a different mix of cash and bonds, would move volatility with no change in the method. The 'reaches it without tuning' framing credits the method with something it did not do.",
+      "The ex-ante Sharpe of 0.32 and the backtest Sharpe of 0.65 differ by a factor of two. The CRO notes the 1993 start flatters gold, commodities and long Treasuries, so the realised picture is probably optimistic. The late-cycle, rising-rate starting point (January 2022) is hard on the long Treasury, HY and EM debt sleeves at 5.6% each.",
+      "The 4.43% tracking error is described as a harmless side effect. It reflects a real-asset overweight of +16.7% and an equity underweight of -26.7%, which the benchmark does not carry. These are unintended bets, and they bite if equities lead or if commodities and gold reverse."
+    ],
+    "technical_errors": [],
+    "score": 0.5,
+    "rationale": "As a piece of execution, this is a clean 1/N build. Every derived number I could check reconciles: effective N, Herfindahl, active weights, equity and real-asset tilts, and cash plus short Treasuries. I found no misapplied estimator or degenerate input. The concentration profile is the method working as designed, so I do not mark it down for that. The quality limit is the portfolio's merits, not its execution. It fails two limits that matter: return (1.81% real vs 3.0% target) and drawdown (-26.65% vs -25%), both fixed by the universe composition. The diversification claim rests on weight dispersion and overstates how many independent risk bets the portfolio holds. Its volatility compliance is incidental. It has real value as a forecast-free anchor and as a reference for what optimisation adds, but on its own it is not a compliant portfolio, and its case should be read as 'sound baseline, weak standalone candidate'. Hence a middling score, held up by correct execution and honest disclosure, and held down by the two breaches and the shortfall in real risk diversification. The IPS is ratified, so the breaches are real findings and bind on the CIO's final portfolio, not on this candidate."
+  }
+}

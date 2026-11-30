@@ -1,0 +1,92 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:20:39.940556Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/us_value/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/us_value/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/us_value/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3800,
+        "output_tokens": 2322,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.096935,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/us_value/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "us_value",
+    "horizon_years": 3,
+    "expected_return_pct": 8.31,
+    "volatility_pct": 14.2208,
+    "method_range": [
+      5.2081,
+      9.8933
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "inverse_gordon",
+          "weight": 0.3
+        },
+        {
+          "method": "implied_erp_cape",
+          "weight": 0.3
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.1
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.05
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.25
+        }
+      ],
+      "expected_return_pct": 8.31,
+      "confidence": "medium",
+      "dispersion": "moderate",
+      "regime_logic": "Stage 1 calls a mature expansion extended by 2019 Fed easing, with a flat curve and a goods-sector soft patch keeping late-cycle risk live (confidence 0.50, recession odds 20-30%). Under Exhibit 4 that tilts toward valuation-based methods and away from backward-looking ones. For value this matters for two reasons. Financials, energy and industrials dominate the index, so a late-cycle slowdown hits bank net interest margins through a flat curve and hits energy through oil, and these are the sleeve's main exposures. The regime_adjusted candidate (9.25%) rests on 132 expansion months and is shrunk heavily toward the unconditional premium. It cannot tell early-cycle from late-cycle expansions, so I give it only 5%. As a short-duration equity, value would benefit if rates normalise upward, which partly offsets the late-cycle risk. The estimate therefore stays in the upper-middle of the range rather than at the floor.",
+      "valuation_context": "Value is not stretched in absolute terms. The aggregate earnings yield of 5.67% implies a P/E near 18, and the Gordon build carries a 2.23% dividend yield, both well above the broad-market equivalents. Per key consideration 4, the income-heavy return makes inverse_gordon more reliable here than for growth, so it gets a full 30%. Two cautions keep me from weighting it further. First, its 2.47% net buyback yield is a late-cycle peak figure, funded by strong 2019 cash flow and cheap debt, and may not persist through a slowdown. Second, it pairs aggregate GDP growth with a payout yield that is already elevated. The CAPE-style earnings-yield candidate (8.88%) is the cleaner valuation anchor and also gets 30%. On the value-growth spread: book-based spreads look historically wide in early 2020. Following consideration 3, I read part of that width as an artefact of intangible capital that book value does not measure, not as a mean-reversion opportunity. I therefore add no valuation-rerating uplift; both methods carry zero valuation drift, and I leave it there. Over a 3-year horizon, style reversion is too slow and uncertain to bank on.",
+      "signal_alignment": "The composite signal is +0.28. It is driven almost entirely by technicals: relative momentum +0.67, 12-1 momentum +0.45, trend +0.33, after a 26% trailing year. The macro alignment signals are essentially zero. The measured correlations with growth, inflation and policy are negligible, despite the file's expected Growth/Rates/Inflation (+) orientation. Only regime_fit (+0.19) adds anything. Mean reversion (-0.11) flags the stretched 3-year run. Short-horizon momentum says little about a 3-year arithmetic mean. I take the signals as confirming that the estimate should not be pushed to the bottom of the range, but not as justifying a tilt above the auto-blend. I hedge modestly below the blend instead.",
+      "rationale": "I use a custom blend at 8.31%, slightly below the 8.52% auto-blend and inside the [5.21, 9.89] range.\n\nThe weights reflect how much I trust each candidate's assumptions in early 2020:\n- **Valuation methods, 60% combined.** Inverse_gordon and implied_erp_cape take 30% each, because value's income-heavy return makes cash-flow builds the most reliable guide (consideration 4) and the late-cycle regime favours valuation anchors.\n- **historical_erp, 10%.** It is down-weighted because its +7.62% excess return comes from a 1990-2019 sample of unusually strong equity returns. Adding that premium to today's 1.54% T-bill overstates it.\n- **regime_adjusted, 5%.** Its expansion conditioning ignores late-cycle features.\n- **bl_equilibrium, 25%.** It is the low anchor (5.21%), but it is computed from ETF-size weights rather than true market size. It is a CAPM figure that ignores the value tilt, so it is useful as a conservative counterweight, not a central estimate.\n\nI added no uplift for a wide book-based value spread, reading it partly as an intangibles artefact (consideration 3). The estimate is consistent with value as short-duration equity that does not suffer from higher rates (consideration 1). Users should remember it is partly a sector bet on banks and energy (consideration 2). Because the Russell style indices overlap (consideration 5), combined value and growth weights double-count shared names; that is for portfolio construction to handle.\n\nConfidence is medium given moderate dispersion and a balanced late-cycle macro view. The governing IPS (config/ips.yaml) is ratified."
+    }
+  }
+}

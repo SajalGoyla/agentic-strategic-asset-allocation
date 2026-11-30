@@ -1,0 +1,185 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-max-sharpe",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:28:43.966374Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/resampled_efficient_frontier/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/resampled_efficient_frontier/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4367,
+        "output_tokens": 3782,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0472348,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1195167475
+  },
+  "body": {
+    "reviewer_agent_id": "max_sharpe",
+    "reviewer_category": "return_optimized",
+    "reviewed_agent_id": "resampled_efficient_frontier",
+    "reviewed_category": "return_optimized",
+    "kind": "intra_category",
+    "strengths": [
+      "The method is applied in the spirit of its design. The weights are broad (effective N 14.2 of 18, largest position about 14%) and no corner solutions appear. That is what averaging over many return draws should do. It does not look like a near-singular covariance matrix feeding a single-draw optimiser.",
+      "The risk-aversion setting is applied consistently inside every draw before averaging, not to the averaged portfolio afterwards. This keeps the output a genuine resampled-frontier point. Ex-ante volatility (8.00%) and backtest volatility (7.98%) agree, so the calibration to the volatility target is faithful.",
+      "The numbers are internally coherent. The weights sum to about 100%. The active weights imply a 60/30/10 benchmark. The 20.5-point active real-asset tilt and the 26-point equity underweight both check out. The statement that the US large-cap underweight drives most of the 4.33% tracking error is plausible.",
+      "The write-up is candid about its limits. It names the return shortfall, the inherited CMA error, the unconditional draws and the tiny positions. It states what would invalidate it (uninformative CMAs, a positive Treasury-equity correlation) and does not argue away the IPS breach.",
+      "Calibrating to the volatility band by adjusting gamma in each draw is a sensible way to put a method with no natural risk level inside an IPS band."
+    ],
+    "weaknesses": [
+      "The portfolio is knowingly parked on the volatility floor while the binding objective is return (2.25% real against a CPI+3.0% target). The proposer treats the floor as a given, but the band runs to 12%. The proposal does not show a lower-gamma point at higher volatility, so it does not show that the return shortfall is a feature of the CMAs rather than of where on the frontier it chose to sit. Given the frontier slope (Sharpe about 0.38), a point nearer 10-12% volatility would plausibly close much of the gap, though at the cost of the drawdown. The proposal leaves the CIO with one point, not a trade-off.",
+      "Drawdown is -26.19% against a -25% limit even at the volatility floor. Diversification is across names, not drivers. Long Treasuries (14%), REITs (11%), value (13.7%), EM, small cap, HY and commodities share rate and growth sensitivities. Averaging over return draws diversifies estimation error, not factor exposure. The breach bites in a growth shock or a rate-driven selloff that turns the Treasury-equity correlation positive, and the backtest contains no such episode.",
+      "The stated invalidation condition (a positive Treasury-equity correlation) is the portfolio's main live exposure in a late-cycle, inflation-sensitive regime. The 14% long Treasury position plus 11% REITs is a concentrated duration bet in disguise, and the draws use an unconditional covariance that cannot capture it.",
+      "The backtest Sharpe (0.75) is nearly double the ex-ante Sharpe (0.38). The 1993-2022 sample is a falling-rate era that flatters Treasuries and REITs. This gap is evidence that the CMAs are far more conservative than history, not that the portfolio is good. The backtest volatility match validates the covariance only, not the return view.",
+      "The draw distribution is unspecified in a way that matters. Resampling from N(mu, Sigma) is only appropriate if Sigma is scaled for estimation error (for example Sigma/T), or if each draw re-estimates mu and Sigma from a simulated history of length T. Otherwise the dispersion across draws is far too large and the averaging is over-diversifying. The case does not say which was done.",
+      "There is a 0.2% international sovereign position and several 1.5% positions. These are residue from averaging and add holdings without any risk-budget purpose. The 18-of-18 holding would also be costly to implement."
+    ],
+    "technical_errors": [
+      "The proposal says the portfolio 'cannot be repaired without moving to higher gamma'. This has the direction backwards. Gamma was lowered from the default to raise risk and return, so reaching the return target requires an even lower gamma (more risk), not a higher one. Higher gamma would cut return further.",
+      "The case says the default is the average of long-only tangency portfolios and that setting gamma 'left the method unchanged'. A tangency portfolio has no risk-aversion parameter. Introducing gamma = 5.851 switches each draw's objective from maximum Sharpe to mean-variance utility maximisation. The result is a legitimate resampled frontier point, but it is a different per-draw objective from the default, not merely a re-tuning of it. The comparison of 0.37 against 0.38 Sharpe across the two objectives is therefore not a like-for-like change."
+    ],
+    "score": 0.55,
+    "rationale": "The execution is competent. The weights are broad and stable, gamma is applied inside each draw, the volatility target is hit, and the arithmetic reconciles. The concentration is averaging behaving as designed, not a degenerate input. The proposal is held back by three things. First, it contains a conceptual slip on gamma's direction and a loose claim that the per-draw objective is unchanged. Second, it stops at the volatility floor even though the binding failure is return, and does not show the higher-volatility point that would test whether the return target is reachable. Third, it is a name-level diversification that does not diversify the rate and growth factors behind the -26.19% drawdown breach, which is the exposure most likely to bite in this late-cycle regime. The IPS breaches (real return, drawdown) are evidence of what it contributes: robustness to CMA noise, but not return and not tail protection. The CIO should treat it as a useful stabilising component, not a candidate to hold on its own. The score reflects sound mechanics undermined by a self-selected, non-compliant operating point and an unspecified draw distribution."
+  }
+}

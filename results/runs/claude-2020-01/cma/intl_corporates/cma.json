@@ -1,0 +1,84 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:20:39.991897Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/intl_corporates/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/intl_corporates/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/intl_corporates/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3583,
+        "output_tokens": 2014,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.057435599999999996,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/intl_corporates/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "intl_corporates",
+    "horizon_years": 3,
+    "expected_return_pct": 2.7,
+    "volatility_pct": 8.463,
+    "method_range": [
+      2.3523,
+      4.7622
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "historical_erp",
+          "weight": 0.1
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.4
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.5
+        }
+      ],
+      "expected_return_pct": 2.7,
+      "confidence": "low",
+      "dispersion": "tight",
+      "regime_logic": "The stage-1 regime is a mature expansion, extended by 2019 easing, with late-cycle risk still live (medium confidence 0.50, recession probability 20-30%). For this asset the forward-looking regime evidence is weak. The regime_adjusted candidate shows that after past expansion months, PICB's excess return over the next three years averaged only +0.10% a year, against +2.38% unconditionally. That pattern fits an unhedged EUR-heavy bond position: expansions tend to coincide with a firm dollar, which erodes the currency leg, and credit spreads have little room left to tighten. Late-cycle logic favours regime and valuation-anchored methods, so I put 40% on regime_adjusted. I do not take it alone: the credibility weight is 0.69 and the regime-fit signal is only mildly negative (-0.11).",
+      "valuation_context": "The yield_building_block candidate, which would normally be the anchor at a horizon near duration, is unavailable. Its credit input, BAMLC0A0CM, has no observation by 2020-01-31. That looks like a data gap, not a judgement about the asset, and the input was only ever a proxy: the US IG spread standing in for European corporate credit (Key consideration 2). Without it, valuation enters through the yield_level signal at -0.69. The German 10-year yield is near the bottom of its own history, roughly negative to flat, and UK gilts are under 1%, so local starting yields on mostly EUR-denominated corporate issuance (consideration 3) are well under 1%. The historical_erp figure of 4.76% is built on a 1990-2020 sample of secular falling yields and spread compression that cannot repeat from these levels, so I hold it to 10%. In USD terms, an unhedged holder's expected return is roughly the local yield plus the expected currency drift. Interest parity puts that in the low 2s, which supports the lower half of the range.",
+      "signal_alignment": "The composite signal is -0.29, and the valuation signal (yield_level -0.69) dominates it. Relative momentum is weak at -0.44 against the other 17 classes. Absolute momentum and trend are modestly positive (+0.19 each), reflecting the strong 9.4% trailing-year return from falling yields. That recent strength is the mechanism that has used up future return, not evidence of more to come. The macro alignment scores sit near zero, consistent with the dollar, not growth or inflation, being the first driver (consideration 1). The signals confirm the direction of the lower-end methods, so I lean toward regime_adjusted and bl_equilibrium rather than hedging toward the historical premium.",
+      "rationale": "The governing IPS is ratified. Final estimate: 2.70%, from a custom blend of bl_equilibrium 50%, regime_adjusted 40% and historical_erp 10%, held at low confidence. Dispersion is tight (2.41pp), but all three available candidates are second-best for a bond, because the yield building block is missing for a data reason. BL gets the largest weight because it is forward-consistent with the covariance structure. Its 0.0% market weight means the premium comes entirely from covariance with the equity-heavy ETF portfolio, mostly the currency leg, not from asset-class size, which is one more reason not to rely on it alone. I placed the estimate below the 3.20% auto-blend because the auto-blend gives the stale historical premium 32% despite record-low local yields. The result is an implied Sharpe of about 0.14 at 8.46% volatility, most of it currency risk. That deliberately does not make this asset look clearly better than intl_sovereigns or ig_corporates (consideration 5). US IG starting yields were higher in January 2020, and this asset's currency leg duplicates intl_sovereigns. Its index is also the thinnest in the fixed-income sleeve (consideration 4), so the history behind every candidate is noisier than for LQD. Once the credit input is restored, a rerun should re-anchor on yield_building_block."
+    }
+  }
+}

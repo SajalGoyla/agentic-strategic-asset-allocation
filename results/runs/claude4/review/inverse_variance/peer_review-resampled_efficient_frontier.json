@@ -1,0 +1,182 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-inverse-variance",
+    "pipeline_run_id": "claude4",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-11-30T02:43:36.941115Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/resampled_efficient_frontier/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/resampled_efficient_frontier/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4014,
+        "output_tokens": 4031,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0490188,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 3020730856
+  },
+  "body": {
+    "reviewer_agent_id": "inverse_variance",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "resampled_efficient_frontier",
+    "reviewed_category": "return_optimized",
+    "kind": "inter_category",
+    "strengths": [
+      "The premise is stated and defensible: the judged CMAs carry information about ranking and rough size but are too noisy to optimise against directly, so averaging over draws from N(mu, Sigma) damps the sensitivity. That is a coherent middle position between equal weight and plain max Sharpe.",
+      "The proposer is candid that the tuning is a risk-level choice. The method's default output (2.44% vol, Sharpe 0.62) sat well below the 8-12% band, and the proposer moved the portfolio to 8.00% instead of presenting the tuned portfolio as a better find. It also says it does not claim full compliance, since drawdown is a backtest check.",
+      "The reported figures are internally consistent. Sum of squared weights is about 0.089 and matches the stated Herfindahl. An entropy-based effective N of 13.0 is above 1/HHI (about 11.2), as expected. The Sharpe of 0.42 implies a risk-free rate near 3.65%, which is consistent with the 0.62 default-Sharpe figure. Active weights reconcile to a 60/30/10 benchmark.",
+      "Concentration is low at asset level, with 16 assets held and no single weight above 14.8%. The diversification comes out of the estimator rather than an imposed cap. The CRO's backtest volatility (7.96%) matches the ex-ante 8.00%, and the portfolio is inside every IPS limit including drawdown.",
+      "The proposal names its own failure conditions: systematic CMA bias, covariance understating tilted-asset risk, and the case where a covariance-only portfolio does equally well. A reader can test the method against those conditions."
+    ],
+    "weaknesses": [
+      "The core premise is that the CMA errors are noise around an unbiased mu. Every draw is centred on the same judged mu, so resampling only damps variance. The portfolio's largest bets (value +11.1%, REITs +8.8%, long Treasuries +14.8%, gold and commodities, US large cap at 0.2%) all inherit any systematic bias in the judge process. The method gives no protection against the more likely failure mode, a consistent error in how the CMAs are produced.",
+      "The damping strength is set by choices the proposal does not justify: the 10-year draw length, the number of draws, and the fixed seed. A shorter draw length would imply more uncertainty and more averaging, and a longer one the opposite. The proposal rests on resampling for its claim of robustness, but the amount of robustness is effectively arbitrary and shown from one seed realisation.",
+      "Gamma was tuned to land on the 8.00% volatility floor, and backtest volatility of 7.96% is just under the band. The in-band position therefore rests on covariance error not moving it by even a few bps. The cost of the move is a Sharpe drop from 0.62 to 0.42. The resulting portfolio is the method scaled to a constraint, not the portfolio the method itself favours.",
+      "The covariance premise is that history is stable. The long-Treasury (14.8%) and short-Treasury (14.8%) barbell, plus equity, REITs, HY and EM debt, relies on the stock-bond correlation estimated from a 33-year sample that includes long negative-correlation periods. A 2022-style episode in which rates and risk assets fall together hits both sleeves, and Gaussian draws do not generate that joint tail. The backtest drawdown of -24.47% against a -25% limit, about 53 bps of slack at 8% volatility, suggests the tails are already heavier than N(mu, Sigma) implies.",
+      "Regime fit is weak. In an expansion, a large underweight of US large cap (-59.8% vs benchmark, 4.49% tracking error against a 6% budget) and a 14.8% long-duration position are bets the CMAs must justify. The proposal argues regime is neutral, so the case rests entirely on forecast quality. Nothing in the proposal shows that this quality has been checked.",
+      "The identical 14.8% weights on short and long Treasuries look like a binding constraint or a cap rather than an independent output of averaging. This conflicts with the claim that diversification is from the method's treatment of uncertainty and not a position cap. The proposal should say whether a bound is active."
+    ],
+    "technical_errors": [],
+    "score": 0.62,
+    "rationale": "I judged the premise, not the distance from my own method. The method requires the CMAs to be informative and unbiased, so that the noise that resampling can damp is the dominant error. It also requires a covariance matrix and stock-bond correlation stable enough to trust a Treasury barbell alongside risk assets. An expansion regime neither supports nor undermines this. The proposal is well executed and honest: the figures reconcile, the tuning is disclosed as a risk setting, and the weaknesses it names are the real ones. It is compliant ex-ante and in the backtest, with healthy asset-level diversification. The score is held to the mid-range because the most important risk, CMA bias in the large tilts, is untouched by the method. The damping strength is arbitrary, the volatility floor placement and the 53 bps drawdown headroom leave almost no slack, and Gaussian draws understate the joint rate-and-equity tail that the CRO flags. I found no misapplied estimator or number that cannot follow from the stated method, so technical_errors is empty. Its main value is as a diversified, lower-equity-beta, real-asset-tilted input whose active bets are only as good as the CMA judgments behind them."
+  }
+}
