@@ -410,15 +410,21 @@ the shortlist for the first time; the backtest drawdown of −23.3% passes the h
   decision 53's prompt labels; no call needed a retry in either run.
 - **Spend to date:** about $12-14 of the project's API budget, including the failed attempt.
 
-### Open questions for the faculty adviser
+### Questions for the faculty adviser — settled by the owner, 2026-11-30
 
-1. Is a revision that moves a third to a half of the portfolio still its method?
-2. Should Black-Litterman's Ω carry the CMA judge's per-asset confidence? Now
-   Ω = diag(τΣ) / view_confidence with view_confidence = 1.
-3. The regime call differs by model (expansion vs late-cycle): which do we report?
+1. ~~Is a revision that moves a third to a half of the portfolio still its method?~~ Accepted
+   without a limit: no principled threshold exists, and every revision goes through the CRO,
+   review and vote (decision 72).
+2. ~~Should Black-Litterman's Ω carry the CMA judge's per-asset confidence?~~ Yes, by
+   Idzorek's (2005) method; medium confidence reproduces He-Litterman (decision 73).
+3. ~~The regime call differs by model: which do we report?~~ The flagship (Claude Opus 5.5)
+   call, which is what `macro` already uses (`AGENT_TIERS`); free-model dry runs (Gemini's
+   late-cycle at 0.42) are tests of the plumbing, not results.
 4. ~~Keep the strict IPS projection?~~ Superseded: the band is hard on both sides (faculty,
    2026-09-25), and the CIO now reaches it by reweighting candidates (decision 62).
-5. Is the CIO's run-to-run sensitivity acceptable, or should revisions be held to fewer moves?
+5. ~~Is the CIO's run-to-run sensitivity acceptable?~~ Yes, when every run is compliant,
+   reasoned and grounded; checked by `skills/grounding` and `saa-backtest compare`
+   (decision 72).
 
 ## Next, in order
 

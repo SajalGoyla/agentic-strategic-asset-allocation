@@ -824,7 +824,7 @@ wrote, but five trace to what the prompts showed them:
 
 Schema 5.1.0, additive. Not changed here, and taken to the professor: whether a revision that
 moves 55% of a portfolio (the researcher's) is still its method; whether Black-Litterman's Ω
-should carry the CMA judge's per-asset confidence; and the regime call itself. Claude read
+should carry the CMA judge's per-asset confidence; and the regime call itself (all three settled 2026-11-30: decisions 72-74). Claude read
 expansion at 0.36, Gemini late-cycle at 0.42, and the paper late-cycle in March 2026.
 
 
@@ -1290,4 +1290,49 @@ decimals, so it cannot be more precise than half a displayed unit; `CmaBody` now
 (`tests/test_contracts.py`). The same run's rejudge exposed a second fault: printing "Δ" to a
 piped Windows console (cp1252) raised after the files were written. Every CLI now writes UTF-8
 (`saa.console.utf8_output`).
+
+### 72. Run-to-run variation is accepted when every run is reasoned and grounded — settled, 2026-11-30
+The owner's ruling on the adviser question "is the CIO's run-to-run sensitivity acceptable?":
+yes, as long as each run is well reasoned and the model is not hallucinating. Both are now
+checked rather than assumed. The CIO's allocation could never be invented (it may only choose an
+ensemble that passed the IPS, and every figure in `cio_decision.json` is computed), so the risk
+is in its prose. `skills/grounding` extracts every figure in the rationale, dissents,
+invalidation conditions and memo and accepts it only if a number in the CIO's prompt rounds to
+it; more than `cio.max_unsupported_figures` (3) sends the judgment back once with the list. The
+decision records the result (`grounding`) and the ensemble the deterministic rule would have
+chosen (`rule_choice`), and the memo states both. Calibration, free, on the CIO prompts
+rebuilt from tracked runs made by the current CIO code: `claude4` 1 of 100 figures untraced,
+`claude-2008-06` 0 of 76, `claude-2020-01` 0 of 95; the untraced one is derived correctly
+(25 − 23.3 = 1.7 points of drawdown headroom). A live rerun of `claude4`'s CIO ($0.21) passed on
+the first attempt with 101 of 103 traced, both exceptions that same derived figure, and chose
+the same ensemble. `saa-backtest compare` reports repeats of one date against the rule
+(compliant, reasoned, grounded) and how far they differ, which is reported, not limited:
+`claude3`, `claude4` and the rerun chose the same ensemble with 3.4% of holdings different
+(`results/backtests/repeat-2026-10/compare.md`). Also settled: revisions are not limited in
+how much they move a portfolio (the owner: no principled threshold exists; the CRO, review and
+vote see every revision). Schema 5.5.0, additive.
+
+### 73. Black-Litterman's Ω uses Idzorek's confidence method — settled, 2026-11-30
+The adviser question was whether Ω should carry the CMA judge's per-asset confidence; the owner
+asked for the industry-standard approach. With no stated confidence that is He and Litterman
+(1999), Ω = diag(τΣ), which we had. With one, it is Idzorek (2005), the method the standard
+open-source implementation (PyPortfolioOpt) uses for absolute views: ω_i = α_i τσ_i²,
+α_i = (1 − c_i)/c_i. The judge labels each CMA low / medium / medium-high / high; these map to
+25 / 50 / 65 / 80% (`VIEW_CONFIDENCE`), anchored so that medium reproduces He-Litterman exactly
+(α = 1) and each step roughly halves or doubles a view's variance. On `claude4`'s inputs (5
+low, 10 medium, 2 medium-high, 1 high) the posterior moves by at most 0.60pp and the
+Black-Litterman portfolio by 8.1%. Tests: medium everywhere equals He-Litterman; a high-
+confidence view pulls the posterior toward itself more than a low one.
+
+### 74. The orchestrator stays plain Python; LangGraph was not adopted — settled, 2026-11-30
+The project plan named LangGraph or AutoGen. The pipeline is a fixed sequence of six stages
+whose fan-outs (18 judges, 15 agents, 30 reviews) are independent calls, and every hand-off is
+a validated JSON contract on disk. That is a DAG with checkpoints, which `saa-run`
+(`orchestrate.py`, about 250 lines) gives directly: resume from any stage, one spend cap, a
+free path, and runs a reader can inspect file by file. What LangGraph adds is cyclic graphs
+with in-memory state, conversational tool loops and human-in-the-loop interrupts; this
+pipeline needs none of them (its only loop, a contract retry, lives in `LlmClient.judge`), and
+adopting one would move state out of the files the audit trail depends on, add a dependency to
+every run, and cost a rewrite of tested code for no change in results. Revisit if agents need
+open-ended tool use or multi-turn negotiation (paper §6).
 

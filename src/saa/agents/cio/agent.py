@@ -40,7 +40,7 @@ from saa.contracts import (
     Producer,
     read,
 )
-from saa.contracts.cio import DECISION_CONTRACT, MethodScore
+from saa.contracts.cio import DECISION_CONTRACT, Grounding, MethodScore
 from saa.contracts.review import TALLY_CONTRACT, VoteTallyBody
 from saa.data.store import DataStore
 from saa.ips import real_return_pct
@@ -53,6 +53,7 @@ from saa.skills.ensemble import (
     default_choice,
     offerable,
 )
+from saa.skills.grounding import check_grounding, evidence_values
 from saa.skills.method_scoring import (
     ScoringResult,
     ScoringSettings,
@@ -509,17 +510,33 @@ def fallback_judgment(
     )
 
 
-def run_cio(
+@dataclass
+class CioContext:
+    """Everything the CIO decides from, computed before any model is called."""
+
+    tally: VoteTallyBody
+    tally_path: Path
+    candidates: dict[str, PcProposalBody]
+    stage: StageInputs
+    scoring: object
+    ensembles: dict[EnsembleMethod, Ensemble]
+    failed: dict[EnsembleMethod, str]
+    eligible: list[EnsembleMethod]
+    dissents: list[str]
+    confidence: float | None
+    scores: dict
+    composites: dict[EnsembleMethod, float]
+
+
+def prepare_cio(
     run: RunContext,
     store: DataStore | None,
     *,
-    config: Config | None = None,
-    llm: LlmClient | None = None,
+    config: Config,
     stage: StageInputs | None = None,
     regime_labels: pd.Series | None = None,
-) -> CioResult:
-    """Build the ensembles, choose one, and write ``cio/cio_decision.json`` and the memo."""
-    config = config or load_config()
+) -> CioContext:
+    """Build and score the ensembles; raise the IPS escalation if none may be offered."""
     tally_path = run.path(TALLY_CONTRACT)
     if not tally_path.exists():
         raise FileNotFoundError(
@@ -551,24 +568,96 @@ def run_cio(
             "no ensemble of the candidates satisfies the IPS; the CIO cannot recommend an "
             "allocation (escalate: config/ips.yaml `hard_violation_unresolved`)"
         )
-    dissents = dissent(run, tally)
-    confidence = regime_confidence(run)
     scores = score_ensembles(ensembles, scoring, stage, settings, regime_labels)
-    composites = {m: s.composite for m, s in scores.items()}
+    return CioContext(
+        tally=tally,
+        tally_path=tally_path,
+        candidates=candidates,
+        stage=stage,
+        scoring=scoring,
+        ensembles=ensembles,
+        failed=failed,
+        eligible=eligible,
+        dissents=dissent(run, tally),
+        confidence=regime_confidence(run),
+        scores=scores,
+        composites={m: s.composite for m, s in scores.items()},
+    )
+
+
+def cio_prompt(ctx: CioContext, run: RunContext, config: Config) -> str:
+    return build_prompt(
+        ctx.ensembles,
+        ctx.scores,
+        ctx.tally,
+        ctx.dissents,
+        candidate_digest(
+            ctx.candidates, load_cro_reports(run), load_reviews(run), ctx.tally, load_proposals(run)
+        ),
+        config=config,
+        regime=ctx.scoring.regime,
+        ips_status=run.ips_status,
+        confidence=ctx.confidence,
+        offered=ctx.eligible,
+    )
+
+
+def judgment_text(judgment: CioJudgment) -> str:
+    """Every sentence of the CIO's judgment a reader sees, for the grounding check."""
+    memo = judgment.board_memo
+    parts = [
+        judgment.rationale,
+        *judgment.dissenting_views,
+        *judgment.invalidation_conditions,
+        memo.recommendation,
+        memo.expected_performance_vs_benchmark,
+        memo.macro_rationale,
+        memo.largest_positions,
+        memo.changes_since_last_review,
+        *memo.key_risks,
+        memo.rebalancing_plan,
+        memo.ips_compliance_statement,
+    ]
+    return "\n".join(parts)
+
+
+def grounding(judgment: CioJudgment, prompt: str, system: str) -> Grounding:
+    checked, unsupported = check_grounding(judgment_text(judgment), evidence_values(prompt, system))
+    return Grounding(checked=checked, unsupported=[q.text for q in unsupported])
+
+
+def run_cio(
+    run: RunContext,
+    store: DataStore | None,
+    *,
+    config: Config | None = None,
+    llm: LlmClient | None = None,
+    stage: StageInputs | None = None,
+    regime_labels: pd.Series | None = None,
+) -> CioResult:
+    """Build the ensembles, choose one, and write ``cio/cio_decision.json`` and the memo."""
+    config = config or load_config()
+    ctx = prepare_cio(run, store, config=config, stage=stage, regime_labels=regime_labels)
+    stage, ensembles, composites = ctx.stage, ctx.ensembles, ctx.composites
+    settings = load_scoring_settings(config)
 
     call = None
+    checked = None
     if llm is None:
-        chosen = ensembles[default_choice(ensembles, composites, eligible)]
+        chosen = ensembles[default_choice(ensembles, composites, ctx.eligible)]
         judgment = fallback_judgment(
             chosen,
             stage,
             config,
-            dissents,
-            regime=scoring.regime,
-            n_candidates=len(candidates),
+            ctx.dissents,
+            regime=ctx.scoring.regime,
+            n_candidates=len(ctx.candidates),
             score=composites[chosen.method],
         )
     else:
+        system = system_prompt()
+        prompt = cio_prompt(ctx, run, config)
+        limit = settings.cio.max_unsupported_figures
 
         def check(judgment) -> None:
             if len(judgment.rationale) < MIN_RATIONALE_CHARS:
@@ -576,38 +665,40 @@ def run_cio(
                     f"CIO rationale is {len(judgment.rationale)} characters, too thin to put "
                     f"before a board (minimum {MIN_RATIONALE_CHARS})"
                 )
+            g = grounding(judgment, prompt, system)
+            if len(g.unsupported) > limit:
+                listed = "; ".join(f"'{t}'" for t in g.unsupported[:12])
+                raise ValueError(
+                    f"{len(g.unsupported)} of {g.checked} figures in the rationale and memo "
+                    f"appear nowhere in the evidence you were given (at most {limit} allowed): "
+                    f"{listed}. Quote figures from the evidence as given, or say it in words; "
+                    "do not estimate numbers the evidence does not contain"
+                )
 
         result = llm.judge(
-            judgment_model(eligible),
-            system=system_prompt(),
-            prompt=build_prompt(
-                ensembles,
-                scores,
-                tally,
-                dissents,
-                candidate_digest(
-                    candidates, reports, load_reviews(run), tally, load_proposals(run)
-                ),
-                config=config,
-                regime=scoring.regime,
-                ips_status=run.ips_status,
-                confidence=confidence,
-                offered=eligible,
-            ),
+            judgment_model(ctx.eligible),
+            system=system,
+            prompt=prompt,
             tier=tier_for("cio"),
             check=check,
         )
         judgment, call = result.value, result.call
         chosen = ensembles[EnsembleMethod(str(judgment.ensemble_method))]
+        checked = grounding(judgment, prompt, system)
 
-    body = decision_body(chosen, judgment, scoring.scores).model_copy(
+    rule = default_choice(ensembles, composites, ctx.eligible)
+    body = decision_body(chosen, judgment, ctx.scoring.scores).model_copy(
         update={
             "escalations": escalations(
-                config, confidence=confidence, composite=composites[chosen.method]
-            )
+                config, confidence=ctx.confidence, composite=composites[chosen.method]
+            ),
+            "grounding": checked,
+            "rule_choice": rule,
         }
     )
-    run.write_report(render_ensembles(ensembles, failed, chosen.method, scores), ENSEMBLE_REPORT)
+    run.write_report(
+        render_ensembles(ensembles, ctx.failed, chosen.method, ctx.scores), ENSEMBLE_REPORT
+    )
     memo = run.write_report(render_memo(body, run), MEMO_REPORT)
     run.write(
         DECISION_CONTRACT,
@@ -615,18 +706,21 @@ def run_cio(
         body,
         produced_by=Producer.HYBRID if call else Producer.SCRIPT,
         provenance=stage.provenance,
-        inputs=[run.input_ref(TALLY_CONTRACT, tally_path), *stage.inputs],
+        inputs=[run.input_ref(TALLY_CONTRACT, ctx.tally_path), *stage.inputs],
         report_path=memo,
         model_calls=[call] if call else [],
     )
     log.info(
-        "cio: %s ensemble, %d of %d eligible", chosen.method.value, len(eligible), len(ensembles)
+        "cio: %s ensemble, %d of %d eligible",
+        chosen.method.value,
+        len(ctx.eligible),
+        len(ensembles),
     )
     return CioResult(
         as_of=run.as_of,
         body=body,
         ensembles=ensembles,
-        failed=failed,
+        failed=ctx.failed,
         chosen=chosen.method,
         call=call,
     )
@@ -742,11 +836,40 @@ Run `{run.run_id}`, as of {run.as_of}. Recommended by the CIO agent; ensemble
 ## Dissenting views
 {chr(10).join("- " + d for d in body.dissenting_views) or "None recorded."}
 
+## How this memo was checked
+{checks(body)}
+
 ## The allocation
 | asset | weight |
 |---|---|
 {holdings}
 """
+
+
+def checks(body: CioDecisionBody) -> str:
+    """Decision 72, stated for the reader: the grounding screen and the rule's own choice."""
+    lines = []
+    if body.grounding is not None:
+        g = body.grounding
+        lines.append(
+            f"- {g.checked - len(g.unsupported)} of {g.checked} figures quoted above trace to "
+            "the computed evidence the CIO was given"
+            + (
+                "; not traced: " + "; ".join(f'"{t}"' for t in g.unsupported)
+                if g.unsupported
+                else "."
+            )
+        )
+    if body.rule_choice is not None:
+        same = body.rule_choice is body.ensemble_method
+        lines.append(
+            f"- The deterministic rule (best composite score) would also choose "
+            f"`{body.rule_choice.value}`."
+            if same
+            else f"- The deterministic rule would choose `{body.rule_choice.value}`; the CIO "
+            "departed from it for the reasons given in the recommendation."
+        )
+    return "\n".join(lines) or "Rule-based path: the text is written from the computed figures."
 
 
 def render_summary(result: CioResult) -> str:

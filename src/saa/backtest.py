@@ -519,6 +519,103 @@ def sensitivity(name: str, base_run: Path, as_of: str, workers: int = 3) -> Path
     return out
 
 
+# ------------------------------------------------------------------ run-to-run variation
+EQUITY_GROUP = "equity"
+
+
+def _decision(root: Path):
+    from saa.contracts import read
+
+    path = root / "cio" / "cio_decision.json"
+    return read("cio_decision", path) if path.exists() else None
+
+
+def repeat_row(root: Path, config) -> dict:
+    """One run's decision, with the decision-72 acceptance checks."""
+    from saa.agents.cio.agent import MIN_RATIONALE_CHARS
+    from saa.skills.method_scoring import load_scoring_settings
+
+    decision = _decision(root)
+    if decision is None:
+        return {"run": root.name, "ensemble": "escalated (no compliant ensemble)"}
+    b = decision.body
+    groups = {a.id: a.group for a in config.universe.assets}
+    equity = sum(w for a, w in b.final_weights.items() if groups.get(a) == EQUITY_GROUP)
+    limit = load_scoring_settings(config).cio.max_unsupported_figures
+    g = b.grounding
+    grounded = None if g is None else len(g.unsupported) <= limit
+    checks = {
+        "ips_compliant": b.ips_compliance.compliant,
+        "reasoned": len(b.rationale) >= MIN_RATIONALE_CHARS and bool(b.invalidation_conditions),
+        "grounded": grounded,
+    }
+    return {
+        "run": root.name,
+        "as_of": decision.header.as_of.isoformat(),
+        "ensemble": b.ensemble_method.value,
+        "rule_choice": b.rule_choice.value if b.rule_choice else None,
+        "return_pct": round(b.expected_return_pct, 2),
+        "vol_pct": round(b.expected_volatility_pct, 2),
+        "sharpe": round(b.sharpe_ratio, 2),
+        "effective_n": round(b.effective_n, 1) if b.effective_n else None,
+        "equity_pct": round(100 * equity, 1),
+        "figures_checked": g.checked if g else None,
+        "figures_unsupported": len(g.unsupported) if g else None,
+        **checks,
+        "acceptable": all(v is not False for v in checks.values()),
+        "weights": b.final_weights,
+    }
+
+
+def compare(name: str, roots: list[Path]) -> Path:
+    """Run-to-run variation among runs of the same date (decision 72).
+
+    Variation is accepted when every run is IPS-compliant, reasoned (a rationale long enough to
+    review and stated invalidation conditions) and grounded (its prose quotes figures its
+    evidence contains); how far the allocations differ is reported, not limited.
+    """
+    config = load_config()
+    rows = [repeat_row(r, config) for r in roots]
+    decided = [r for r in rows if "weights" in r]
+    pairs = []
+    for i, a in enumerate(decided):
+        for b in decided[i + 1 :]:
+            assets = set(a["weights"]) | set(b["weights"])
+            turnover = 0.5 * sum(
+                abs(a["weights"].get(k, 0.0) - b["weights"].get(k, 0.0)) for k in assets
+            )
+            pairs.append(
+                {
+                    "runs": f"{a['run']} vs {b['run']}",
+                    "same_ensemble": a["ensemble"] == b["ensemble"],
+                    "holdings_different_pct": round(100 * turnover, 1),
+                    "return_diff_pp": round(b["return_pct"] - a["return_pct"], 2),
+                    "equity_diff_pp": round(b["equity_pct"] - a["equity_pct"], 1),
+                }
+            )
+    out = results_dir(name)
+    out.mkdir(parents=True, exist_ok=True)
+    table = [{k: v for k, v in r.items() if k != "weights"} for r in rows]
+    (out / "compare.json").write_text(
+        json.dumps({"runs": table, "pairs": pairs}, indent=2), encoding="utf-8"
+    )
+    md = [
+        f"# Run-to-run variation: `{name}`",
+        "",
+        "Decision 72: repeated runs may choose differently; the variation is acceptable when "
+        "every run is IPS-compliant, reasoned and grounded (its rationale and memo quote only "
+        "figures its evidence contains). `grounded` is blank for runs made before the check.",
+        "",
+        _fmt(pd.DataFrame(table)),
+        "",
+        "## Pairs",
+        "",
+        _fmt(pd.DataFrame(pairs)) if pairs else "Fewer than two runs with a decision.",
+    ]
+    (out / "compare.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     utf8_output()
     parser = argparse.ArgumentParser(prog="saa-backtest", description="Historical backtests")
@@ -538,6 +635,9 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--name", required=True)
     g.add_argument("--as-of", required=True)
     g.add_argument("--workers", type=int, default=5)
+    c = sub.add_parser("compare", help="run-to-run variation among runs of one date")
+    c.add_argument("--name", required=True)
+    c.add_argument("--runs", nargs="+", required=True, help="run folders")
     s = sub.add_parser("summarize", help="aggregate finished runs' evaluations")
     s.add_argument("--name", required=True)
     s.add_argument("--runs", nargs="*", help="run folders (default: data/backtests/<name>/*)")
@@ -556,6 +656,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "sensitivity":
         out = sensitivity(args.name, Path(args.base_run), args.as_of, args.workers)
         print((out / "sensitivity.md").read_text(encoding="utf-8"))
+        return 0
+
+    if args.command == "compare":
+        out = compare(args.name, [Path(p) for p in args.runs])
+        print((out / "compare.md").read_text(encoding="utf-8"))
         return 0
 
     if args.command == "regimes":

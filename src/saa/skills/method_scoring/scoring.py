@@ -66,6 +66,9 @@ class CmaUtilizationSettings(_Model):
 class CioSettings(_Model):
     # One-way turnover, as a fraction, beyond which a repaired ensemble is not offered.
     max_repair_turnover: float = Field(default=0.20, gt=0.0, le=1.0)
+    # Figures in the CIO's rationale and memo that trace to nothing in its evidence, beyond
+    # which the judgment is sent back once (decision 72).
+    max_unsupported_figures: int = Field(default=3, ge=0)
 
 
 class ScoringSettings(_Model):

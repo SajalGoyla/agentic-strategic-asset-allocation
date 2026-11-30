@@ -115,6 +115,17 @@ class BoardMemo(Contract):
     ips_compliance_statement: str
 
 
+class Grounding(Contract):
+    """Decision 72: the figures in the CIO's prose checked against its evidence."""
+
+    checked: int  # figures quoted in the rationale, dissents, invalidation list and memo
+    unsupported: list[str] = Field(default_factory=list)  # each with a little context
+
+    @property
+    def supported_share(self) -> float:
+        return 1.0 if self.checked == 0 else 1 - len(self.unsupported) / self.checked
+
+
 class CioJudgment(Contract):
     """The CIO's LLM half: which compliant ensemble, and the case to the board.
 
@@ -165,6 +176,11 @@ class CioDecisionBody(Contract):
     escalations: list[str] = Field(default_factory=list)
     # How the ensemble was brought inside the IPS, if it was not compliant as built.
     policy_repair: PolicyRepair | None = None
+    # Decision 72: how well the prose is grounded (None on the rule-based path, which writes
+    # its text from the numbers), and the ensemble the deterministic rule would have chosen, so
+    # a reader sees at once whether the model departed from it.
+    grounding: Grounding | None = None
+    rule_choice: EnsembleMethod | None = None
 
     @model_validator(mode="after")
     def _weights_and_compliance(self) -> CioDecisionBody:
