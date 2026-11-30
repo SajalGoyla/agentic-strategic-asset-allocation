@@ -1,155 +1,117 @@
 # Agentic Strategic Asset Allocation
 
 A scaled replication of Ang, Azimbayev & Kim (2026), *The Self-Driving Portfolio*: LLM agents
-for macro regime classification, capital market assumptions, portfolio construction, peer
-review, and a CIO ensemble. See `Agentic_SAA_12Week_Project_Plan.md` for scope and milestones.
+classify the macro regime, build capital market assumptions (CMAs) for 18 asset classes,
+choose a covariance estimate, construct 15 candidate portfolios, risk-report, peer-review and
+vote on them, and a CIO agent blends them into one IPS-compliant allocation with a board memo.
+Phase 4 adds historical backtests, stress tests and a dashboard.
 
-**Current status:** Phase 1 complete. The data layer (ingestion, validation, point-in-time
-access), the IPS that governs every downstream agent (`docs/ips.md`), the output contracts
-every agent reads and writes (`docs/contracts.md`), and the macro regime agent -- stage 1 of
-the pipeline (`docs/macro_agent.md`).
+**Status:** all four phases complete (`docs/status.md`). Results and the write-up:
+`docs/final_report.md`; the stress-test memo: `docs/stress_test_memo.md`; the presentation:
+`docs/presentation/`.
 
-## Setup
-
-```bash
-uv sync                      # Python >= 3.11; creates .venv with runtime + dev dependencies
-cp .env.example .env         # add FRED_API_KEY (free) for revision vintages and metadata
-uv run saa-data ingest       # fetch all sources, build asset return history, validate
-uv run saa-data status       # dataset versions, row counts, date ranges
-uv run saa-data validate     # re-run data-quality checks
-uv run saa-data build-history  # rebuild spliced monthly returns without re-downloading
-uv run saa-skill historical-analysis [--as-of YYYY-MM-DD]  # per-asset stats and correlations
-uv run saa-contracts        # regenerate schemas/ after changing a contract model
-uv run saa-skill signals                  # asset-level signals for the CMA judge
-uv run saa-agent macro --no-llm           # macro regime scoring, deterministic (no API key)
-uv run saa-agent cma-judge --run-id <run> # stage 2: select the final CMA per asset
-uv run saa-agent pc --run-id <run>        # stage 4: portfolio-construction agents
-uv run pytest
-```
-
-Ingest a subset with `uv run saa-data ingest --sources fred yahoo`. Available sources are
-`fred`, `yahoo`, `french`, `treasury`, `shiller`, `spf`, `worldbank` and `wrds`. All are public
-except `wrds` (licensed CRSP data), which is skipped without WRDS credentials.
-
-## WRDS (licensed, optional)
-
-The pipeline runs on public data alone. With a WRDS account, do a one-time login so later
-connections are non-interactive (approve the Duo prompt if one appears):
+## Quickstart
 
 ```bash
-# 1. add WRDS_USERNAME=<your username> to .env
-# 2. in your own terminal: prompts for the password, tests it, and saves it to
-#    %APPDATA%\postgresql\pgpass.conf (~/.pgpass on macOS/Linux), never to the repo
-uv run saa-data wrds-login
-# 3. see which relevant WRDS tables your subscription can read
-uv run saa-data wrds-check
+uv sync --extra viz                    # Python >= 3.11; runtime, dev and dashboard dependencies
+cp .env.example .env                   # FRED_API_KEY (free); ANTHROPIC_API_KEY for paid runs
+uv run saa-data ingest                 # fetch every public source, build history, validate
+uv run pytest -n 8 --dist loadfile     # the full test suite (~5 min)
+
+# the whole pipeline, free: rule-based macro call, auto-blend CMAs, deterministic vote and CIO
+uv run saa-run --as-of 2026-10-01 --run-id demo --run-dir data/demo --no-llm
+
+# the same with the LLM agents (about $5-6 on Claude; --cap-usd bounds the whole run)
+uv run saa-run --as-of 2026-10-01 --run-id claude5 --cap-usd 8
+
+uv run saa-dashboard                   # the dashboard on the tracked results
 ```
 
-Queries use `psycopg2` directly. The official `wrds` package is not used because it pins
-SQLAlchemy < 2, which pandas 3 cannot use.
+`saa-run` chains every stage below and writes `results/runs/<run-id>/` (tracked) unless
+`--run-dir` says otherwise. It resumes with `--from <stage>` and stops early with `--to`.
 
-WRDS data is licensed to you: it stays in the git-ignored `data/` folder and must never be
-committed, published, or put in shared dashboards.
+## The pipeline, stage by stage
+
+| Stage | Command | What it writes |
+|---|---|---|
+| 1. Macro regime | `saa-agent macro` | `macro/macro-view.json`, `regime_history.json` |
+| 2. Asset classes | `saa-skill historical-analysis`, `cma-methods`, `signals`; `saa-agent cma-judge`; `saa-skill scenarios`, `asset-class-report`, `cma-validate` | `cma/<asset>/*.json`, the 13-section case per asset |
+| 3. Covariance | `saa-agent covariance` | `pc/covariance.json`, with the estimator's out-of-sample record |
+| 4. Portfolio construction | `saa-agent pc` | `pc/<agent>/pc_proposal.json` (15 candidates) |
+| 5. Review | `saa-agent cro`, `peer-review`, `vote`, `revise` | `review/...`, revised proposals |
+| 6. CIO | `saa-agent cio` | `cio/cio_decision.json`, `reports/board_memo.md` |
+| Phase 4 | `saa-skill stress`, `saa-skill evaluate` | `evaluation/stress.json`, `evaluation/evaluation.json` |
+
+Every agent command takes `--run-id`, `--as-of`, `--run-dir` and `--no-llm` (no API key, no
+spend). `CLAUDE.md` lists every command; `DESIGN.md` explains the architecture.
+
+## Backtests, stress tests and sensitivity
+
+```bash
+# free pipeline runs every 6 months, each evaluated on what happened afterwards
+uv run saa-backtest run --name semiannual-free --start 2001-06-30 --end 2025-06-30 --every 6
+# aggregate paid runs (or any runs) the same way
+uv run saa-backtest summarize --name paid --runs results/runs/claude-2008-06 results/runs/claude-2020-01
+# one date under each forced macro regime
+uv run saa-backtest regimes --name regimes-2026-10 --as-of 2026-10-01
+```
+
+Runs go to `data/backtests/` (git-ignored); summaries to `results/backtests/` (tracked).
+
+## Reproducing and validating
+
+1. **Environment.** `uv sync --extra viz` installs the locked versions in `uv.lock`.
+2. **Data.** `uv run saa-data ingest`, then `uv run saa-data validate` (expect every check to
+   pass, with one warning: USD EM debt history starts 1993-06). Without WRDS credentials the
+   licensed links fall back to public proxies; the pipeline runs either way.
+3. **Tests.** `uv run pytest -n 8 --dist loadfile`. No API key and no network: LLM calls are
+   faked. Integration tests skip without a data lake.
+4. **A free end-to-end run.** `uv run saa-run --as-of 2026-10-01 --run-id check --run-dir
+   data/check --no-llm`, then read `data/check/reports/board_memo.md` and
+   `data/check/reports/stress.md`.
+5. **The backtest.** `uv run saa-backtest run --name check --start 2016-06-30 --end
+   2022-06-30 --every 12` (about 10 minutes), then compare `results/backtests/check/summary.md`
+   with `results/backtests/semiannual-free/summary.md` for the overlapping dates.
+6. **The paid runs.** Every tracked run under `results/runs/` records its data versions
+   (`header.provenance`) and every model call with its cost (`header.model_calls`).
+   `DataStore(run_ids=...)` reloads the exact data versions a run used.
+
+`docs/final_report.md` §"How to validate" walks through each check and what to expect.
 
 ## Layout
 
 ```
-config/
-  universe.yaml        the 18 asset classes: ETF, pre-ETF history chain, CMA series
-  macro_series.yaml    FRED series by macro dimension, release lags, vintage flags
-  cma_inputs.yaml      data inputs for the 6 CMA methods (+ auto-blend), with known gaps
-  data_sources.yaml    source endpoints, rate limits, validation thresholds
-  ips.yaml             Investment Policy Statement: universe, objectives, risk budget
-  macro_scoring.yaml   macro indicators, transforms, weights and classification rules
+config/          universe (18 assets), macro series, IPS, scoring, stress scenarios ...
 src/saa/
-  config.py            typed config loading and cross-validation
-  ips.py               IPS model and check_compliance(), shared by the CRO and CIO agents
-  contracts/           agent output contracts: one model per JSON file the pipeline writes
-  llm.py               Anthropic client: model routing, structured outputs, retries, cost
-  agents/macro/        the macro regime agent (AGENT.md + agent.py)
-  skills/macro_regime/ the four-dimension scoring framework (SKILL.md + scoring.py)
-  cli.py               `saa-data` command
-  data/
-    sources/           one connector per source (FRED, Yahoo, French, Treasury, Shiller, SPF, World Bank, WRDS)
-    wrds_client.py     psycopg2 WRDS client and password-file login
-    wrds_access.py     `saa-data wrds-check`: which WRDS tables the account can read
-    datasets.py        canonical dataset schemas (the contract with the agents)
-    lake.py            versioned parquet lake + catalog
-    history.py         18-asset monthly returns: ETF spliced with public proxies, with diagnostics
-    pipeline.py        fetch -> archive raw -> merge -> write -> build history -> validate
-    validation.py      freshness, coverage, outlier and key checks
-    store.py           DataStore: point-in-time read API for agents and skills
-  skills/              deterministic skills agents call (SKILL.md methodology + Python, no LLM)
-    historical_analysis/  returns, risk, drawdowns, correlations -> historical_stats.json
-docs/data_sources.md   source rationale, point-in-time rules, gaps and alternatives
-docs/ips.md            the IPS in narrative form, and the provenance of every figure
-docs/contracts.md      the output contracts, and the paper rules they validate
-docs/macro_agent.md    the macro agent, and its validation against NBER recession dates
-docs/status.md         progress against the 12-week plan, open decisions, what is next
-docs/decisions.md      the decision log: what was chosen, why, and what it costs
-schemas/               generated JSON Schemas (`uv run saa-contracts`)
-data/                  (git-ignored) raw payloads, curated versions, run logs, reports
-CLAUDE.md              working rules and repo map (read first)
-DESIGN.md              architecture: layers, point-in-time model, contracts, runs
+  orchestrate.py `saa-run`: the whole pipeline
+  backtest.py    `saa-backtest`: historical backtests and the regime stress test
+  agents/        LLM agents (macro, cma_judge, covariance, pc, pc_researcher, cro,
+                 peer_review, vote, revision, cio): AGENT.md + agent.py each
+  skills/        deterministic skills (no LLM): SKILL.md + Python each, including
+                 evaluation/ and stress/ (Phase 4)
+  contracts/     one model per JSON file the pipeline writes; registry.py is the index
+  data/          connectors, versioned parquet lake, DataStore (point-in-time reads)
+  viz/           the dashboard: loaders, Plotly figures, Streamlit app
+results/runs/    tracked pipeline runs (agent outputs, reports, board memos)
+results/backtests/  tracked backtest and stress summaries (aggregates only)
+docs/            status, decisions, IPS, contracts, data sources, final report, memo, deck
+schemas/         generated JSON Schemas (`uv run saa-contracts`)
+data/            git-ignored: raw payloads, curated parquet, throwaway runs
 ```
 
-## Using the data from agents and skills
+## Data
 
-Agents never read files directly. They use `DataStore`, which pins dataset versions and can
-serve point-in-time views:
+Public sources (FRED, Yahoo Finance, Ken French, Treasury, Shiller, the Philadelphia Fed's SPF,
+World Bank) plus optional licensed WRDS/CRSP data. WRDS data stays in the git-ignored `data/`
+folder and is never committed; results computed from it may be published (owner's ruling,
+2026-10-01). Agents read data only through `DataStore`, which filters on each row's
+`available_from` date, so a run as of a past date sees only what was public then. See
+`docs/data_sources.md` and `docs/asset_data_map.md`.
 
-```python
-from saa.data import DataStore
+### WRDS (licensed, optional)
 
-store = DataStore()
-history = store.asset_returns(start="1990-01-31")              # 18 assets, monthly, ETF + proxies
-sources = store.asset_returns(field="source")                  # which source each month used
-links = store.history_links()                                  # proxy tracking error vs. ETF
-monthly = store.returns(freq="M")                              # ETF-only returns (from inception)
-growth = store.macro(dimension="growth", as_of="2020-03-31", freq="M")  # only data public then
-curve = store.yield_curve("nominal", as_of="2026-03-31")
-cape = store.shiller()["cape"]
-stock10 = store.survey("STOCK10", horizon="point")             # SPF 10y S&P 500 return forecast
-
-store.provenance()   # {"market/prices_daily": {"run_id": ..., "sha256": ...}, ...}
+```bash
+# add WRDS_USERNAME to .env, then in your own terminal:
+uv run saa-data wrds-login     # prompts for the password, saves it to the PostgreSQL password file
+uv run saa-data wrds-check     # which WRDS tables your subscription can read
 ```
-
-Record `provenance()` in each agent's JSON output. To reproduce a past pipeline run, pass
-the recorded versions to `DataStore(run_ids={...})`.
-
-## Checking a portfolio against the IPS
-
-Every agent reads the IPS; the CRO agent checks each candidate portfolio against it and the
-CIO agent is bound by it. Both call one function, so the rules cannot drift apart:
-
-```python
-from saa.config import load_config
-from saa.ips import PortfolioMetrics, check_compliance
-
-config = load_config()
-metrics = PortfolioMetrics(expected_volatility_pct=9.8, ex_ante_tracking_error_pct=3.1)
-report = check_compliance(weights, metrics, config.ips, config.universe)
-
-report.compliant      # False if any hard violation -- the CIO may not select it
-report.hard           # disqualifying violations
-report.soft           # flag in the board memo, do not disqualify (none in force today)
-report.not_evaluated  # rules no metric was supplied for; not the same as passing
-report.to_dict()      # embed in risk_report.json / cio_decision.json
-```
-
-`config.ips.is_draft` is true until the policy is ratified; agents should say so in their
-output. See `docs/ips.md` for the three layers, the benchmark choice, and the open questions.
-
-## Data layer design
-
-- **Config-driven.** Tickers and series IDs live only in `config/`.
-- **Versioned and reproducible.** Each ingestion run writes immutable curated parquet files
-  (`data/curated/<dataset>/<run_id>.parquet`), archives raw payloads, and logs to
-  `data/ingestion_runs/`. Pipeline runs (agent outputs) live in the tracked `results/runs/<pipeline_run_id>/`.
-- **Resilient.** Per-item failures are recorded as warnings. Entities a source fails to deliver
-  are carried forward from the previous version instead of disappearing.
-- **Point-in-time.** Every look-ahead-sensitive row has an `available_from` date, and revised
-  macro series keep ALFRED vintages.
-- **Validated.** Each run writes `data/reports/validation_<run_id>.json`, covering freshness,
-  history start vs. fund inception, return outliers, gaps, key uniqueness and the common
-  sample start across all 18 ETFs.
