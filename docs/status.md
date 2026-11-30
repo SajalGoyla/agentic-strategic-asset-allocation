@@ -3,13 +3,21 @@
 Where the project stands against `Agentic_SAA_12Week_Project_Plan.md`. Update this when a phase
 item lands; it is the first thing a new session should read after `CLAUDE.md`.
 
-**As of 2026-11-29.** All four phases are complete. Every stage runs end to end, on Claude or
-free (`saa-run`, decision 66); three paid runs (`claude1`-`claude3`) have produced board memos;
-Phase 4 added the out-of-sample evaluation and stress tests (decision 67), a 49-date free
-backtest 2001-2025 (decision 68), the regime and sensitivity stress tests (decision 69) and the
-dashboard (decision 70). Results: `docs/final_report.md`, `docs/stress_test_memo.md`,
-`results/backtests/`. The four paid Phase 4 runs (2008-06, 2020-01, 2022-01 and `claude4`, a
-repeat of `claude3`'s date) ran on 2026-11-29 for $20.8; results in `docs/final_report.md` §5.3.
+**As of 2026-11-30: the project is complete (milestone M4 delivered).** Every item of
+`Agentic_SAA_12Week_Project_Plan.md` is done, and every question raised along the way is settled
+in `docs/decisions.md` (75 entries). Do not reopen a settled decision without new evidence; add
+a new numbered decision that supersedes it instead.
+
+- **Pipeline:** every stage runs end to end, on Claude or free (`saa-run`, decision 66).
+- **Paid runs:** `claude1`-`claude4` at 2026-10-01, plus 2008-06, 2020-01 and 2022-01
+  (decisions 66-71); about $39 of the $210-290 budget in all.
+- **Phase 4:** evaluation and stress tests (67), a 49-date free backtest (68), regime and
+  sensitivity tests (69), the dashboard (70), the adviser questions settled (72-74).
+- **Deliverables:** `docs/final_report.md`, `docs/stress_test_memo.md`, `docs/demo_script.md`,
+  and the presentation (decision 75): the 14-slide deck for Prof. Glasserman at https://claude.ai/artifact/3u5rshFcMe1rt3bZU9P6Ni
+  (source in `docs/presentation/professor-deck/`), with `docs/presentation/deck.md` as the
+  outline for a longer class version.
+
 `main` is the only source of truth.
 
 ## By pipeline stage
@@ -426,15 +434,24 @@ the shortlist for the first time; the backtest drawdown of −23.3% passes the h
    reasoned and grounded; checked by `skills/grounding` and `saa-backtest compare`
    (decision 72).
 
-## Next, in order
+## Nothing is open in the code
 
-1. Decide what the 2008 and 2022 paid runs say about the IPS (`docs/final_report.md` §5.3):
-   the hard 8% volatility floor adds risk after calm periods, and the CPI + 3% floor is
-   infeasible on the LLM judges' CMAs when real yields are low. Both are policy questions for
-   the adviser, not code changes.
-2. Real-time macro vintages for more than 8 of the 62 series, so a past regime call sees only
-   what was published then.
-3. Calibrate the remaining `[proposed]` thresholds against more paid runs.
+Settled, with the decision to read before raising them again: regime call reported from Opus
+(status questions, 2026-11-30); revision size unlimited (72); Black-Litterman Ω by Idzorek
+(73); CIO run-to-run variation accepted when compliant, reasoned and grounded (72);
+orchestration stays plain Python, not LangGraph (74); the CMA range check's rounding (71);
+the repair limit (64); cash-like assets out of risk-only methods (61).
+
+Left for the adviser, as policy and research questions rather than work (deck slide 13,
+`docs/final_report.md` §5.2-5.3 and §7):
+
+1. Should the 8% volatility floor stay hard? Measured on calm data it added risk before 2008.
+2. What should the CIO do when CPI + 3% is unreachable (2011, 2021, 2022)? Today it escalates.
+3. How should a class test LLM agents given look-ahead? Free rules are clean tests; paid runs
+   are reasoning case studies.
+
+Future work, if the project continues (final report §7): real-time vintages for more than 8 of
+the 62 macro series; calibrating the `[proposed]` thresholds on more paid runs; costs and taxes.
 
 ## Data facts worth not re-deriving
 

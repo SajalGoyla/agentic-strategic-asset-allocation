@@ -1,6 +1,6 @@
 # Live demo script (about 10 minutes)
 
-For the final presentation. Everything shown runs from the tracked repository; nothing needs
+For the final presentation (the deck: https://claude.ai/artifact/3u5rshFcMe1rt3bZU9P6Ni; the demo follows its slide 12). Everything shown runs from the tracked repository; nothing needs
 an API key except step 6, which is optional and costs about $5.50.
 
 ## Before the session
