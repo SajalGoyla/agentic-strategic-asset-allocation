@@ -358,3 +358,19 @@ def test_downstream_stages_read_the_runs_own_regime_history(tmp_config, macro_st
     run = RunContext.create(tmp_config, run_id="r", root=tmp_path / "run")
     labels = _regime_labels(macro_store, tmp_config, run.as_of, run)
     assert labels.iloc[-1] == "recovery"
+
+
+def test_compare_reports_run_to_run_variation_on_tracked_runs(tmp_path, monkeypatch):
+    """Decision 72: claude3 and claude4 share a date; both pass the acceptance checks."""
+    from saa import backtest
+    from saa.config import PROJECT_ROOT
+
+    runs = [PROJECT_ROOT / "results" / "runs" / r for r in ("claude3", "claude4")]
+    if not all((r / "cio" / "cio_decision.json").exists() for r in runs):
+        pytest.skip("tracked runs not present")
+    monkeypatch.setattr(backtest, "results_dir", lambda name: tmp_path / name)
+    out = backtest.compare("repeat", runs)
+    data = json.loads((out / "compare.json").read_text(encoding="utf-8"))
+    assert all(r["acceptable"] for r in data["runs"])
+    pair = data["pairs"][0]
+    assert pair["same_ensemble"] and pair["holdings_different_pct"] < 10

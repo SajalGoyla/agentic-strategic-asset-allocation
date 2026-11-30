@@ -36,6 +36,7 @@ from saa.ips import PortfolioMetrics, check_compliance
 from saa.run import RunContext
 from saa.skills.portfolio_construction.methods import (
     METHODS,
+    VIEW_CONFIDENCE,
     Method,
     PortfolioInputs,
     Tuning,
@@ -136,6 +137,8 @@ class StageInputs:
     scenario_returns: pd.DataFrame | None = None
     cash_id: str | None = None
     target_volatility: float = 0.10  # decimal: the IPS volatility band's midpoint
+    # The CMA judge's confidence per asset as an Idzorek percentage (Black-Litterman's Ω).
+    view_confidences: pd.Series | None = None
 
 
 def expected_inflation_pct(store: DataStore, config: Config, as_of: pd.Timestamp) -> float | None:
@@ -200,10 +203,13 @@ def gather_inputs(
     # CMAs are a stage input, not an optional extra -- without them there is nothing honest to
     # put in those fields.
     cmas: dict[str, float] = {}
+    confidences: dict[str, float] = {}
     for asset_id in asset_ids:
         path = run.path("cma", asset_id=asset_id)
         if path.exists():
-            cmas[asset_id] = read("cma", path).body.expected_return_pct
+            body = read("cma", path).body
+            cmas[asset_id] = body.expected_return_pct
+            confidences[asset_id] = VIEW_CONFIDENCE[body.judgment.confidence.value]
             refs.append(run.input_ref("cma", path))
     missing = [a for a in asset_ids if a not in cmas]
     if missing:
@@ -258,6 +264,7 @@ def gather_inputs(
             config.ips.objectives.volatility.min_pct + config.ips.objectives.volatility.max_pct
         )
         / 200.0,
+        view_confidences=pd.Series(confidences, dtype="float64"),
     )
 
 
@@ -358,6 +365,7 @@ def portfolio_inputs(stage: StageInputs) -> PortfolioInputs:
         scenarios=stage.scenario_returns,
         cash_id=stage.cash_id,
         target_volatility=stage.target_volatility,
+        view_confidences=stage.view_confidences,
     )
 
 

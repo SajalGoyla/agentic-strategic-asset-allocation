@@ -33,7 +33,11 @@ from saa.skills.portfolio_construction import (
     tail_risk_parity,
     volatility_targeting,
 )
-from saa.skills.portfolio_construction.methods import downside_covariance
+from saa.skills.portfolio_construction.methods import (
+    VIEW_CONFIDENCE,
+    black_litterman_posterior,
+    downside_covariance,
+)
 
 IDS = ["equity", "credit", "bills"]
 
@@ -233,6 +237,30 @@ def test_black_litterman_sits_between_the_market_and_the_views():
     default = black_litterman(inputs())
     assert market_like["equity"] > default["equity"] > view_like["equity"] - 1e-9
     pd.testing.assert_series_equal(view_like, max_sharpe(inputs()), atol=0.02, check_exact=False)
+
+
+def test_medium_confidence_views_reproduce_he_litterman():
+    """Idzorek (2005) at 50% confidence gives Omega = diag(tau Sigma), He and Litterman's default."""
+    medium = pd.Series(VIEW_CONFIDENCE["medium"], index=IDS)
+    with_conf = black_litterman_posterior(inputs(view_confidences=medium)).mu
+    default = black_litterman_posterior(inputs()).mu
+    np.testing.assert_allclose(with_conf, default, atol=1e-12)
+
+
+def test_a_confident_view_pulls_the_posterior_toward_it():
+    """The judge's confidence moves each asset's posterior between equilibrium and its view."""
+    base = inputs()
+    q = base.mu
+    pi = implied_equilibrium_returns(base, risk_aversion=2.5).to_numpy()
+
+    def gap(label):
+        conf = pd.Series(VIEW_CONFIDENCE["medium"], index=IDS)
+        conf["equity"] = VIEW_CONFIDENCE[label]
+        post = black_litterman_posterior(inputs(view_confidences=conf)).mu
+        i = IDS.index("equity")
+        return abs(post[i] - q[i]) / abs(pi[i] - q[i])
+
+    assert gap("high") < gap("medium") < gap("low")
 
 
 def test_black_litterman_needs_market_weights():

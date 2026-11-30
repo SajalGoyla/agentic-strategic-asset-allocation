@@ -122,6 +122,17 @@
           "title": "Final Weights",
           "type": "object"
         },
+        "grounding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Grounding"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "invalidation_conditions": {
           "items": {
             "type": "string"
@@ -153,6 +164,17 @@
         "rationale": {
           "title": "Rationale",
           "type": "string"
+        },
+        "rule_choice": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EnsembleMethod"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "sharpe_ratio": {
           "title": "Sharpe Ratio",
@@ -209,6 +231,28 @@
       ],
       "title": "EnsembleMethod",
       "type": "string"
+    },
+    "Grounding": {
+      "additionalProperties": false,
+      "description": "Decision 72: the figures in the CIO's prose checked against its evidence.",
+      "properties": {
+        "checked": {
+          "title": "Checked",
+          "type": "integer"
+        },
+        "unsupported": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unsupported",
+          "type": "array"
+        }
+      },
+      "required": [
+        "checked"
+      ],
+      "title": "Grounding",
+      "type": "object"
     },
     "Header": {
       "additionalProperties": false,
@@ -281,7 +325,7 @@
           "title": "Report Path"
         },
         "schema_version": {
-          "default": "5.4.0",
+          "default": "5.5.0",
           "title": "Schema Version",
           "type": "string"
         },

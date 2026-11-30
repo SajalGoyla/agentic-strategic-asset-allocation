@@ -55,6 +55,7 @@ uv run saa-skill evaluate --run-id <run>  # Phase 4: what the recommendation did
 uv run saa-run --as-of <d> --run-id <run> [--no-llm] [--cap-usd 8] [--from <stage>]  # everything
 uv run saa-backtest run --name <n> --start <d> --end <d> --every 6   # free runs at many dates
 uv run saa-backtest regimes|sensitivity ...  # regime stress test | policy-setting sensitivity
+uv run saa-backtest compare --name <n> --runs <run> <run>  # run-to-run variation (decision 72)
 uv run saa-dashboard                      # Streamlit dashboard (`uv sync --extra viz`)
 uv run saa-contracts                      # regenerate schemas/ after changing a contract
 ```
@@ -76,7 +77,7 @@ src/saa/
   skills/     deterministic, no LLM: historical_analysis/ · macro_regime/ · covariance/
               cma_methods/ · signals/ · scenarios/ · asset_class_report/ ·
               portfolio_construction/ · risk/ · peer_review/ · method_scoring/ · voting/ ·
-              ensemble/ · evaluation/ · stress/
+              ensemble/ · evaluation/ · stress/ · grounding/
   orchestrate.py  `saa-run`: every stage in order, resumable, one spend cap
   backtest.py     `saa-backtest`: free runs at many dates, regime and sensitivity tests
   viz/            dashboard: loaders, Plotly figures, Streamlit app
