@@ -1,0 +1,159 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "vote",
+    "agent": "vote-pc-researcher",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:30:15.540496Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 328,
+        "output_tokens": 2037,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.053921,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "pc_researcher",
+    "top_five": [
+      "cvar_minimization",
+      "resampled_efficient_frontier",
+      "risk_parity",
+      "tail_risk_parity",
+      "volatility_targeting"
+    ],
+    "bottom_flag": "adversarial_diversifier",
+    "rationale": "IPS status: I was told the IPS is ratified. I could not check this against header.ips_status, so I treat it as ratified but unverified here. My own method, global minimum variance, is excluded from the ballot. Order: (1) cvar_minimization is the only candidate with no hard IPS breach. Its backtest Sharpe is 0.82, its max drawdown is -19.8% against the -25% limit, and its CRO risk score is a low 0.43. Reviewers called it a candid, tuned variant. The main criticism, from inter-category reviewers, is that the 1993-2020 sample was a bond bull market. That is a real caveat, but it is a premise risk and not a technical error. It is tail- and covariance-based, which fits the paper's late-cycle finding that agents preferred covariance structure over return forecasts. (2) resampled_efficient_frontier holds all 18 assets, with effective N of 14.7 and tracking error of 4.01%. It is the only return-optimised method that avoids the corner-solution, error-maximisation problem the reviewers flagged for max_sharpe and black_litterman. It still carries the CMA information the CIO may want. Its one breach is a -28.3% drawdown, which is moderate, and its reviewer found a technical slip only in how the method is described, not in the portfolio itself. (3) risk_parity has a clean, reconciled execution. Its weaknesses are the vol and return shortfalls and a reliance on the 1993-2020 stock-bond correlation. The reviews' technical errors are about wording ('80% risk weight in bonds', per-asset versus per-sleeve) and not about the weights. It is a good diversified core for the CIO to add return to. (4) tail_risk_parity has the same breaches as risk_parity. Its numbers reconcile and its drawdown is -19.5%. The criticism that its tail-awareness is asserted and not shown is fair, but it still adds a non-traditional tail view with a comparable benchmark profile. (5) volatility_targeting is the heuristic-family entry. It is effectively 1/N over 17 assets, with 8.36% volatility inside the band and a -28.1% drawdown. Its reviewers showed that the targeting mechanism never bound, so its value is mainly diversification, not targeting. It beats other heuristics because it is the only one that lands inside the volatility band. My first choice beats my fifth because cvar_minimization has zero hard breaches and a backtest drawdown about 8 points shallower, with a mechanism that operated as described. volatility_targeting breaches the drawdown limit and its stated mechanism did not run. Bottom flag: adversarial_diversifier. I am not flagging it reflexively for being orthogonal to consensus. It breaches three hard limits (vol 17.1%, drawdown -65.6%, TE 13.6%). It has an effective N of 1.6 and a CRO risk score of 0.95. Reviewers noted that the CMA error is fully exploited at two assets and that the objective rewards raw volatility as much as difference. It is useful as a probe, but the CIO should not lean on it."
+  }
+}

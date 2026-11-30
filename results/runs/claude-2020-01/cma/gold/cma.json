@@ -1,0 +1,84 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:20:40.006230Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/gold/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/gold/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/gold/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3609,
+        "output_tokens": 2498,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0672196,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/gold/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "gold",
+    "horizon_years": 3,
+    "expected_return_pct": 3.38,
+    "volatility_pct": 18.0584,
+    "method_range": [
+      2.581,
+      4.5319
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "historical_erp",
+          "weight": 0.3
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.4
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.3
+        }
+      ],
+      "expected_return_pct": 3.38,
+      "confidence": "low",
+      "dispersion": "tight",
+      "regime_logic": "Stage 1 calls a mature expansion extended by 2019 easing, with live late-cycle risk, at only medium confidence (0.50). Exhibit 4 would default an expansion toward the auto-blend. Late-cycle risk argues for keeping the regime-adjusted method prominent. For gold, the post-expansion record is the relevant one: past expansion months were followed by roughly zero excess return over the next 3 years (-0.05%). Credibility shrinkage toward the unconditional +5.16% lifts that to a 3.12% candidate. The regime_fit signal (-0.17) agrees that gold has historically lagged in expansions. Gold's hedge value is concentrated in the recession tail, which sits at 20-30% here, so the estimate should not be cut much below the blend either. I therefore raise regime_adjusted to the largest weight (40%) and make it the anchor. I do not take the uncredibility-weighted ~1.5% figure, which would fall outside the range anyway.",
+      "valuation_context": "Gold has no cash flow, so inverse_gordon and implied_erp_cape are structurally inapplicable. They are correctly unavailable and I discard them, as Key consideration 1 requires. survey_consensus and yield_building_block also do not apply. The valuation lens is real yields, inflation expectations and the dollar, which I judge from the asset brief rather than from any candidate number. In January 2020 the 10-year TIPS yield had fallen from about 1% in late 2018 to roughly 0.1-0.2%, after the 2019 Fed cuts. That cut the opportunity cost of holding gold and largely explains the +17.9% trailing year. It also means much of the real-yield tailwind is already priced. A further leg needs real yields to go negative, which is a recession or easing scenario rather than the base case. Long-run inflation expectations near 1.7-2% and a still-firm broad dollar give no extra lift. Central-bank reserve buying is a price-insensitive support absent from pre-2010 history, so it argues against a sub-zero real estimate (Key consideration 3). Sanity check against Key consideration 5: 3.38% arithmetic, less the roughly 1.6pp variance add-back at 18% volatility, implies about 1.75% compound nominal. Net of about 1.8% inflation and a small storage carry, that is a real return of about zero. This is consistent with gold preserving rather than compounding purchasing power, and it embeds no regime-change claim.",
+      "signal_alignment": "The composite is +0.05, essentially neutral, and it splits. Technicals are positive: trend +0.26, 12-1 momentum +0.20, relative momentum +0.11. These reflect the 2019 real-yield-driven rally. The macro alignment signals sit at or near zero because gold's measured correlation with the growth, inflation, policy and financial-conditions scores is close to nil. regime_fit is negative at -0.17, and mean reversion is mildly negative after a strong 3-year run. Momentum is a short-horizon effect that decays well within a 3-year horizon. It confirms that the estimate need not sit at the bottom of the range, but it does not justify weighting the trend-driven historical candidate up. No fund-flow or positioning view is claimed, because the pipeline does not source one.",
+      "rationale": "Only three candidates apply, and they span a tight 2.58-4.53% range. I use a custom blend: 40% regime_adjusted, 30% bl_equilibrium, 30% historical_erp, giving 3.38%. This is slightly below the 3.50% auto-blend. I cut historical_erp from its 38% auto-weight to 30%. For a non-yielding asset it measures a price trend, not a premium (Key consideration 1). Its 1990-2020 sample is dominated by the 2001-2011 bull market, driven by falling real yields, which a 3-year horizon starting near zero real yields cannot repeat. I raise regime_adjusted to 40% because its forward-looking construction suits a mature, late-cycle expansion. I keep bl_equilibrium at 30%. Its low implied premium follows from gold's near-zero correlation with an equity-heavy ETF market (Key consideration 4): in a CAPM equilibrium, a diversifier earns little. That is the honest return expectation, and gold's portfolio case rests on diversification. Expect risk-based PC methods to weight gold more than this return estimate supports; that disagreement is by design. The result implies about zero real compound return after the variance add-back, inflation and storage carry, matching gold's long-run behaviour. Confidence is low because none of the remaining candidates is a fundamental anchor for an asset without cash flow. The governing IPS (config/ips.yaml) is ratified for this run."
+    }
+  }
+}

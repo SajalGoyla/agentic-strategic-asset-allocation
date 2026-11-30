@@ -1,0 +1,96 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:20:39.931435Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/us_large_cap/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/us_large_cap/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/us_large_cap/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3991,
+        "output_tokens": 2430,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.099859,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/us_large_cap/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "us_large_cap",
+    "horizon_years": 3,
+    "expected_return_pct": 7.61,
+    "volatility_pct": 14.2003,
+    "method_range": [
+      5.4016,
+      9.4179
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "inverse_gordon",
+          "weight": 0.35
+        },
+        {
+          "method": "implied_erp_cape",
+          "weight": 0.2
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.15
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.1
+        },
+        {
+          "method": "survey_consensus",
+          "weight": 0.1
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.1
+        }
+      ],
+      "expected_return_pct": 7.61,
+      "confidence": "medium",
+      "dispersion": "moderate",
+      "regime_logic": "Stage 1 calls this a mature expansion at only 0.50 confidence. 2019 policy easing prolonged it, but the goods-sector soft patch and a flat curve keep late-cycle risk live, with a 20-30% recession probability. Exhibit 4 says late-cycle conditions tilt toward valuation and regime-adjusted methods, and plain expansion tilts toward the auto-blend. Given that ambiguity, I give the most weight to the valuation builds (inverse_gordon, implied_erp_cape) and keep a modest 10% on regime_adjusted. The regime_adjusted figure (9.42%) averages forward returns after every expansion month, early and late alike. Its 132-month sample does not separate a mature, 11th-year expansion from an early one, so it likely overstates what follows this point in the cycle. On a 3-year horizon, a recession arriving inside the window is a real possibility that a generic expansion premium does not price.",
+      "valuation_context": "CAPE of 29.8 is above the post-1990 anchor of 25.4, and the cape signal is bearish (-0.32). The Gordon build already charges a -1.59pp a year valuation drag from reversion over 10 years. Mean reversion is slow, and only part of it lands in a 3-year window, which is why I do not lean further toward the CAPE yield alone. Key consideration 4 matters here. The inverse_gordon candidate uses WRDS net payout: a 1.69% dividend yield plus 2.69% net buybacks, for 4.38% shareholder yield. A dividend-only build would understate income by roughly 2.7pp, so this candidate is the most structurally complete and gets the largest weight. implied_erp_cape (1/CAPE) is a cleaner, slower valuation read and gets 20%. historical_erp (9.23%) embeds a 1990-2019 sample that included a large multiple expansion. With valuations starting stretched, that back-test tailwind should not be extrapolated, so it gets only 15%. Concentration (key consideration 2) and the heavy tech/long-duration tilt (key consideration 3) mean index valuations rest on a few mega-caps priced off very low real yields. A rise in real yields would compress multiples faster than CAPE-based reversion assumes. That is another reason not to sit at the top of the range.",
+      "signal_alignment": "The composite is near neutral (+0.06), but it splits sharply by horizon. Technicals are strongly positive: momentum +0.55, trend +0.41, relative momentum +0.78 against the other 17 classes, after a 31% trailing year. Valuation (cape -0.32) and 36-month mean reversion (-0.38) point the other way. Macro alignment signals are essentially zero, so they neither confirm nor contradict the methods. Momentum is a short-horizon signal and fades well inside 3 years, while the mean-reversion and valuation signals line up with the valuation-based candidates that carry most of my weight. I therefore treat the signals as a hedge against cutting the estimate too far toward the CAPE and survey floor, not as a reason to move toward the historical or regime figures. On key consideration 5: the dollar was firm into 2020, a headwind to the roughly 40% of earnings earned abroad. The index return has a positive dollar sensitivity, though, so I do not apply a separate earnings haircut beyond what the payout and earnings yields already reflect.",
+      "rationale": "Final estimate 7.61%, roughly the confidence-weighted auto-blend (7.51%) and well inside [5.40, 9.42]. Dispersion is moderate (4.02pp). The disagreement is informative: the backward-looking candidates (historical 9.23%, regime 9.42%) carry the 1990-2019 multiple expansion, while the valuation and consensus candidates (Gordon 7.98%, CAPE 6.56%, SPF survey 6.36%) start from a 29.8 CAPE and a 1.54% T-bill. I weight inverse_gordon most (35%) because it uses net payout including buybacks, as key consideration 4 requires, and because it explicitly prices partial valuation reversion. implied_erp_cape takes 20% as the second valuation anchor, and historical_erp 15% as a check against excessive pessimism given slow reversion over 3 years. regime_adjusted takes 10% because its expansion sample mixes early and late cycle. survey_consensus takes 10% because it is a 10-year SPF median with a horizon mismatch. bl_equilibrium takes 10% because its weights are ETF sizes, with SPY dominating, not true market capitalisation. That leaves its 3.86% premium a CAPM equilibrium relative to what ETF investors hold. Because the S&P 500 is 60% of the IPS benchmark (key consideration 1), I deliberately stay near the blend rather than make a large discretionary tilt: an error here propagates into every tracking-error figure downstream. The implied Sharpe is about (7.61 - 1.54) / 14.2, roughly 0.43, consistent with long-run equity norms. Governing policy is config/ips.yaml, which the run header reports as ratified."
+    }
+  }
+}

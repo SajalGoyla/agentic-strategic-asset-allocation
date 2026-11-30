@@ -1,0 +1,80 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude4",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-11-30T02:35:19.746069Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/intermediate_treasuries/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/intermediate_treasuries/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/intermediate_treasuries/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3794,
+        "output_tokens": 2423,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.06645960000000001,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/intermediate_treasuries/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "intermediate_treasuries",
+    "horizon_years": 3,
+    "expected_return_pct": 5.26,
+    "volatility_pct": 6.4558,
+    "method_range": [
+      4.1253,
+      6.5445
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.85
+        },
+        {
+          "method": "survey_consensus",
+          "weight": 0.15
+        }
+      ],
+      "expected_return_pct": 5.26,
+      "confidence": "medium_high",
+      "dispersion": "tight",
+      "regime_logic": "The stage-1 call is a low-confidence (0.35) marginal expansion at the late-cycle boundary, with sticky above-trend inflation and a 20-30% recession probability. For a 7-10 year Treasury, that pulls the yield path both ways. A late-cycle turn or recession would pull yields down and add price gains on roughly 7.5 years of duration. Sticky inflation and restrictive policy (inflation -0.27, monetary policy -0.22) argue for yields holding or rising. With the regime this uncertain, I do not tilt toward a directional yield path. Late-cycle logic normally favours valuation-anchored methods, and for a bond the valuation anchor is the starting yield. regime_adjusted (6.54) is excluded. Its 'expansion' months come from a 1990-2026 sample dominated by secularly falling yields, so its forward excess return embeds a rate tailwind that cannot repeat from today's level. The regime_fit signal (-0.02) shows expansion carries no real return edge for this asset anyway.",
+      "valuation_context": "Starting yield is the dominant predictor (key consideration 1). The DGS7/DGS10 average of 5.24% is high against its own history (yield_level +0.80), so the entry point is attractive and carry does most of the work. yield_building_block (5.45, including a 0.21pp variance add-back and zero credit loss for Treasuries) is the anchor. The 3-year horizon is shorter than the ~7.5-year duration, so the path of yields matters (consideration 4). A 100bp rise spread over the horizon would cost roughly 2-2.5pp a year of price, partly offset by higher reinvestment carry. Inflation is the asymmetric risk for a nominal bond (consideration 5): the downside from an inflation surprise is larger than the upside from a growth scare. For that reason I give a modest weight to the SPF BOND10 consensus (4.21). It sits well below the current yield, which implies forecasters expect some yield normalisation. It is a quarterly survey and possibly a quarter stale, which is why its weight is limited to 15%. historical_erp (6.41) is excluded for the same falling-yield sample bias as regime_adjusted. bl_equilibrium (4.13) is excluded because its near-zero premium is a CAPM hedging artefact: it rewards a negative stock-bond correlation that broke in 2022 (consideration 2), and it is built on ETF AUM weights rather than market size.",
+      "signal_alignment": "Signals are split along a clear line. Valuation is strongly bullish (yield_level +0.80). Price action is bearish: trend -0.67, relative momentum -0.56, 12-1 momentum -0.28, and the 1-year return was -3.75%, which is how yields rose to 5.24%. Macro alignment is essentially neutral (all within ±0.04), and the composite is +0.18. For a bond over a multi-year horizon, the yield signal dominates momentum, because the selloff is what raised the forward return. The negative momentum is still a warning that the rate move may not have finished. That supports the small haircut from the survey weight rather than taking the full building-block figure or adding the higher historical candidates.",
+      "rationale": "Final estimate 5.26%: 85% yield_building_block (5.45) and 15% survey_consensus (4.21). It sits inside the candidate range [4.13, 6.54], is just above the 5.24% starting yield, and is about 7bp above the confidence-weighted auto-blend (5.19). The fixed-income guidance says to depart from the yield building block only for a specific reason. The reason here is the asymmetric inflation and rising-yield risk for a ~7.5-duration nominal bond over a 3-year horizon, expressed through the forward-looking survey and the negative momentum. Three candidates carry zero weight. historical_erp and regime_adjusted both draw on 1990-2026 returns, which embed a secular fall in yields that cannot repeat from 5%+. bl_equilibrium is a CAPM artefact of a stock-bond hedge that failed in 2022, measured with ETF-size weights. inverse_gordon and implied_erp_cape do not apply to fixed income. Because this sleeve is 30% of the IPS benchmark (consideration 3), I kept the estimate close to the most defensible building block rather than making a large judgmental adjustment; an error here moves tracking error for every candidate portfolio. Downstream risk users should treat the 6.46% covariance volatility as a floor in an inflationary state (considerations 2 and 5). Governing policy is config/ips.yaml, which the run header lists as ratified."
+    }
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-maximum-diversification",
+    "pipeline_run_id": "claude4",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-11-30T02:43:36.935115Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/equal_weight/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/equal_weight/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3937,
+        "output_tokens": 3635,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0449048,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 3020730856
+  },
+  "body": {
+    "reviewer_agent_id": "maximum_diversification",
+    "reviewer_category": "risk_structured",
+    "reviewed_agent_id": "equal_weight",
+    "reviewed_category": "heuristic",
+    "kind": "inter_category",
+    "strengths": [
+      "The weights need no estimated inputs. This is the one real advantage of 1/N: no CMA or covariance error can distort the allocation. It also makes the portfolio easy to explain and cheap to hold, with near-zero turnover.",
+      "The proposal is candid about its limits. It says equal capital is not equal risk, calls the tracking error unintended, and does not claim full IPS compliance because the drawdown test was still pending.",
+      "The ex-ante limits for return, volatility and tracking error pass without tuning. Ex-ante and backtest volatility agree at 8.41%, so the covariance estimate is not the weak point.",
+      "The drawdown breach is small: -26.65% against a -25% limit. The composite risk score is a moderate 0.48. As a diversified, fully invested sleeve, the portfolio could still be useful as a blending component for the CIO.",
+      "It is a clean null model. Any more complex candidate should have to show it beats naive diversification after estimation error."
+    ],
+    "weaknesses": [
+      "The premise is that expected returns, volatilities and correlations are too noisy to use, so assets can be treated as interchangeable. That is false for this universe. Cash and short Treasuries have near-zero volatility and near-zero risk premium, while commodities, EM and equities carry most of the variance. Equal weight therefore implies a view that cash is as attractive per dollar as equities. Giving up all information is a stance, not a neutral choice.",
+      "The DeMiguel-Garlappi-Uppal argument is about sample-mean estimation error in mean-variance optimisation. It is much weaker for covariance-only or shrunk-covariance approaches. Here the shrunk covariance reproduces realised volatility exactly (8.41% ex-ante vs 8.41% backtest). The 'estimation error beats optimisation' case therefore does not cover the whole space of estimated-input methods, only the return-forecast part of it.",
+      "1/N is not input-free in the sense claimed, because the weights depend on how the universe is sliced. Four overlapping US equity sleeves, three Treasury maturities and three real-asset or cash-like sleeves each get 5.6%. This produces an implicit allocation of about 33% equity, 17% real assets and 17% government bonds, plus a large cash and short-Treasury share, that nobody chose. A different but equally defensible sleeve list would give a materially different portfolio.",
+      "Weight diversification is not risk diversification. Effective N of 18.0 describes capital, not variance. The CRO shows the drawdown comes from clustered crises (2000-02, 2008) when equities, credit, REITs and commodities fall together. In those months the 18 assets behave like a handful of risk exposures, and the portfolio is least protected when it matters.",
+      "The regime argument is weak. The case that an expansion makes CMA dispersion small and optimisation risky does not address the main failure, which is path-dependent drawdown from stress episodes. That risk does not depend on the current regime label. An expansion is also when a -54.4% underweight in US large cap costs the most in forgone return, because beta is only 0.81.",
+      "The proposal fails its own invalidation test. It says it fails if the CRO's backtest finds a drawdown breach, and it does. The breach is on the one limit that matters in a crisis, and the CRO's composite score is carried by the saturated drawdown component (1.00), tracking error (0.73) and tail (0.58).",
+      "The 4.36% tracking error and the -26.7% active equity and +16.7% active real-asset positions are accidental byproducts of the sleeve count rather than choices. A reviewer cannot tell which of these bets the committee would endorse. A pure weight-based argument gives no handle for improving them without abandoning the method.",
+      "The blending claims are unsupported and untestable from this single proposal. It says blending dilutes the risk-structured methods' bond and cash concentration, and that it is the only candidate whose compliance is not optimiser-driven. The proposal was not shown the other candidates, and nothing here supports either claim."
+    ],
+    "technical_errors": [
+      "The claim that with effective N of 18.0 'no one assumption can dominate the outcome' conflates capital weights with risk. The proposal itself later concedes that risk is concentrated in a few assets, so the statement is internally inconsistent as a robustness argument.",
+      "The claim that the proposal carries no estimation error from any upstream stage holds for the weights only. The reported ex-ante return (6.71%), volatility (8.41%), Sharpe (0.36) and tracking error (4.36%) are computed from the CMAs and the covariance matrix. The compliance verdicts therefore depend on those estimates even though the weights do not."
+    ],
+    "score": 0.5,
+    "rationale": "The method has real merits for a heuristic: weights free of estimated inputs, transparency, and a plausible null model for the ensemble. The proposal is also honest about its main weakness. Its premise is that assets are close enough to interchangeable that any tilt is noise. That is clearly wrong for a universe mixing cash, 5-year bonds, equities and commodities, whose risk contributions differ by an order of magnitude. The estimation-error evidence it cites mostly concerns expected-return estimation, not the shrunk covariance, which the CRO shows is accurate. The regime argument does not touch the real exposure, which is crisis co-movement. The result is an incidental tilt toward real assets and cash, an equity underweight, and a realised drawdown of -26.65% that breaches the IPS limit and, by the proposal's own invalidation condition, undermines its case. The breach is modest and the portfolio could still be a useful ensemble component, but it should be read as an unintended rather than a reasoned allocation. The tracking error and real-asset tilt would need to be offset elsewhere. I score it as a mid-quality proposal: robust in construction, weak in risk control and in the logic of its premise."
+  }
+}

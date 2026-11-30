@@ -1,0 +1,159 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "vote",
+    "agent": "vote-inverse-variance",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:29:43.286714Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 325,
+        "output_tokens": 1781,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.047725,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "inverse_variance",
+    "top_five": [
+      "cvar_minimization",
+      "resampled_efficient_frontier",
+      "risk_parity",
+      "max_sharpe",
+      "tail_risk_parity"
+    ],
+    "bottom_flag": "adversarial_diversifier",
+    "rationale": "IPS status: ratified, so the return and drawdown breaches are real findings, as the reviewers note. I rank on the late-cycle logic that covariance and tail structure beat return forecasts, tempered by IPS compliance and the reviews.\n\n1) cvar_minimization has only one hard breach (return). Its backtest Sharpe is the best in the field (0.87), max drawdown is -17.5%, volatility is 8.0% and CRO risk is 0.42. Its reviewers praise the candour about the return floor driving the result. The flagged weakness is that the 1993-2021 tail sample is a disinflationary bond bull market. It still passes the most hard limits among the tail-aware methods.\n\n2) resampled_efficient_frontier is broad (effective N 14.2, largest weight about 14%) and has no corner solutions. It has a high Sharpe (0.38) and a respectable backtest Sharpe (0.75), and it uses the CMAs in a noise-robust way. Reviewers flagged gamma-description errors, but those are documentation issues and not errors in the weights.\n\n3) risk_parity is a covariance-only method with a -18.1% drawdown. Its reviewers found no technical error. It breaches return and volatility, but that is the usual cost of the risk-structured family.\n\n4) max_sharpe has a high ex-ante Sharpe (0.44) and the highest backtest Sharpe among the return-optimised methods (0.78). Its only hard breach is max drawdown. It is concentrated (effective N 3.3) and fragile to CMA error, as the black_litterman review says. That limits it to a component role and puts it fourth.\n\n5) tail_risk_parity adds a distinct non-traditional tail-aware view and a broad book (effective N 14.0). It has a modest -19.1% drawdown. Its reviewer notes that equal risk per asset leaves about 65% in correlated fixed income, and it breaches return and volatility.\n\nWhy first beats fifth: cvar_minimization meets the volatility band, has one breach instead of two, a better backtest Sharpe (0.87 against 0.71) and a shallower drawdown. tail_risk_parity breaches both return and volatility and has a lower backtest Sharpe.\n\nBottom flag: adversarial_diversifier breaches volatility, drawdown and tracking error. It holds two assets (effective N 1.9) with a -57.8% backtest drawdown and CRO risk of 0.93. Its Sharpe of 0.33 undercuts its own pitch, as the pc_researcher review shows. Its reviewers also found a narrative that does not match the holdings. The portfolio is orthogonal by construction, but the CIO should not lean on it."
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:06:27.583021Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/intermediate_treasuries/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/intermediate_treasuries/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/intermediate_treasuries/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3623,
+        "output_tokens": 2329,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0638956,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/intermediate_treasuries/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "intermediate_treasuries",
+    "horizon_years": 3,
+    "expected_return_pct": 4.21,
+    "volatility_pct": 6.0962,
+    "method_range": [
+      3.9908,
+      5.1858
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.8
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.2
+        }
+      ],
+      "expected_return_pct": 4.21,
+      "confidence": "medium_high",
+      "dispersion": "tight",
+      "regime_logic": "Stage 1 calls a recession with stagflationary pressure at only medium confidence (0.50), with a 55-75% recession probability. For a 7-10 year Treasury with about 7.5 years of duration, these two halves pull in opposite directions. Recession and weak financial conditions (-0.56) favour falling yields and capital gains: a 50bp decline spread over three years adds roughly 1.2pp a year. Energy-driven headline inflation caps how far the Fed can ease, and a nominal bond has no protection against an inflation surprise. The regime_adjusted candidate captures the recession tilt, since after past recession months Treasuries earned +5.13% excess. That evidence rests on 14 months and carries only a 0.19 credibility weight. Because the 3-year horizon is shorter than the duration, the yield path matters as well as the level. I give the regime view a modest 20% weight rather than letting it dominate.",
+      "valuation_context": "Starting yield is the dominant predictor here. The mean of DGS7 and DGS10 is 3.81%, which gives a 3.99% building-block estimate with no credit loss. The yield_level signal (-0.57) shows yields are low against their own history, so there is little income cushion and the valuation lens argues against leaning toward the higher candidates. I excluded historical_erp (5.01%): the 1990-2008 sample is one long secular fall in yields, and its 3.37% excess return mostly reflects capital gains that cannot repeat from a 3.8% starting yield. I excluded survey_consensus (5.19%) for three reasons. It is a 10-year horizon figure rather than a 3-year one. The SPF reading is roughly a quarter old. Its 5% sits about 120bp above today's entry yield with no stated mechanism for that gap.",
+      "signal_alignment": "The composite signal is mildly bearish (-0.12). The positive technicals (momentum +0.47, relative momentum +0.44) reflect the flight-to-quality rally of the past year, when the 1-year return was 11.4%. That run has pulled yields down and is partly reversing: trend is -0.28 as yields rose in Q2 2008, and mean reversion's +0.53 says the 3-year run is not stretched. The macro alignment scores are close to zero (+0.06 to +0.11), so they add little directional conviction. Overall the signals do not support departing materially above the starting yield. They are consistent with an estimate anchored on the yield plus a small allowance for recession-driven yield declines.",
+      "rationale": "The final CMA is 4.21%, a custom blend of 80% yield_building_block (3.99%) and 20% regime_adjusted (5.07%). Dispersion is tight at 1.2pp, so the choice is about anchoring rather than resolving disagreement. Consideration 1 says starting yield predicts the return over a horizon near duration, and nothing here justifies moving far from 3.8-4.0%. The 3-year horizon is shorter than the roughly 7.5-year duration, and recession odds are high, so a small tilt toward the regime evidence is warranted: falling yields would add price return. That evidence is thin (14 months, 0.19 credibility), which is why the tilt is capped at 20%. Historical_erp and survey_consensus get zero weight. The historical figure embeds the 1990-2008 secular yield decline. The survey is a stale, 10-year, above-yield view. On inflation (consideration 5), the asymmetric risk from energy prices argues against the higher candidates. The 6.1% volatility should be treated as a floor in an inflationary state, and the stock-bond hedge is not guaranteed (consideration 2). This sleeve is 30% of the IPS benchmark (consideration 3), so I deliberately kept the estimate conservative and close to the yield anchor. The result sits about 40bp below the auto-blend of 4.60%, which overweights the backward-looking and survey methods. The governing IPS is ratified."
+    }
+  }
+}

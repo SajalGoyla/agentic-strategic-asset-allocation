@@ -1,0 +1,92 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:20:47.832651Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/us_growth/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/us_growth/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/us_growth/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3915,
+        "output_tokens": 2922,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.07692360000000001,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/us_growth/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "us_growth",
+    "horizon_years": 3,
+    "expected_return_pct": 6.02,
+    "volatility_pct": 16.4769,
+    "method_range": [
+      4.6596,
+      9.6817
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "implied_erp_cape",
+          "weight": 0.5
+        },
+        {
+          "method": "inverse_gordon",
+          "weight": 0.1
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.25
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.1
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.05
+        }
+      ],
+      "expected_return_pct": 6.02,
+      "confidence": "medium",
+      "dispersion": "moderate",
+      "regime_logic": "Late cycle with an inflation squeeze and imminent Fed tightening, at medium confidence (0.50). Exhibit 4 tilts this regime toward valuation and regime-adjusted methods. For US Growth the regime matters more than for any other equity sleeve. It is the longest-duration equity in the universe, so a tightening cycle that starts from a 0.19% T-bill hits it through the discount-rate channel first. That channel is distinct from US Small Cap's coverage-ratio channel and acts before any earnings slowdown. The regime-adjusted candidate (7.28%) already conditions on late-cycle history. It is still a credibility-weighted backward estimate drawn from 88 months that mostly began at far lower multiples, so I give it only 10%. The 15-25% recession probability is not high enough to make Black-Litterman the anchor on recession grounds. I weight it for a different reason: it is the only forward-neutral, valuation-free view.",
+      "valuation_context": "This is the most expensive sleeve in the universe, and the lens confirms it. The aggregate earnings yield is 1.85% and the payout yield is 1.43% (dividends plus net buybacks). The inverse-Gordon candidate (7.59%) overstates the return. Its valuation_change term is zero only because there is no long valuation history outside US Large Cap, not because no derating is expected. At these multiples a zero-drift Gordon build carries an implicit assumption that the multiple holds, so I cut it to 10% despite its 0.42 confidence. The implied-ERP/CAPE build (5.76%) is the cleanest valuation read and takes the largest weight, 50%. Valuation methods together carry 60%, matching Exhibit 8's emphasis. The historical ERP (9.68%) is built on a 1990-2021 sample that rode a secular multiple expansion and falling rates for exactly this sleeve, so it gets the paper's 5%. Mean reversion is slow and the horizon is 3 years. I therefore do not push to the 4.66% floor; the earnings yield is still well above the near-zero T-bill, so the implied premium is compressed but not negative.",
+      "signal_alignment": "Signals point both ways and argue against chasing price. Relative momentum (+0.78), 12-1 momentum (+0.39) and trend (+0.37) are all positive, after 3-year returns of 33.8% a year against a since-1990 average of 11.2%. Mean reversion is strongly negative (-0.76), flagging a stretched 36-month run, and the macro alignment signals are essentially zero. The +0.19 composite is driven by momentum, which works over months, not over a 3-year CMA horizon. The 36-month reversion reading is the signal that matches the horizon, and it confirms the valuation methods' direction. I hedge momentum only by not taking the estimate below the CAPE build. I do not raise the estimate on trend.",
+      "rationale": "Final estimate: 6.02%. This is 1.14pp below the 7.16% auto-blend.\n\nWeights:\n- implied ERP/CAPE: 50%\n- inverse Gordon: 10%\n- Black-Litterman: 25%\n- regime-adjusted: 10%\n- historical ERP: 5%\n\nThe auto-blend weights each method by its own confidence, which takes no view on whether its assumptions hold. Here the historical ERP's sample and the Gordon build's zero valuation drift both quietly assume today's extreme multiple persists.\n\nKey considerations:\n- (1) Markdown size. Mine is smaller than the paper's -2.0pp, for three reasons. Our candidate range is narrower (5.0pp, moderate dispersion). No candidate is near zero, since the CAPE build sits at 5.76% and not around 4%. Reaching -2.0pp would require putting most of the weight on the single 4.66% BL figure, an ETF-size CAPM proxy and not a valuation method. The markdown should still be at least as large as the other equity sleeves'. If PC agents find otherwise, this estimate should be treated as an upper bound.\n- (2) Duration. The imminent tightening from a 0.19% T-bill is the main near-term risk, and it argues for the low half of the range.\n- (3) Concentration. The top ten names can exceed half the index, so effective breadth is low and realised dispersion around 6% will be wider than the 16.48% covariance volatility suggests.\n- (4) No single extreme candidate drives the blend. The 9.68% historical figure is held to 5%, and the 7.59% Gordon figure is cut because its drift is zero by construction.\n- (5) Overlap with US Large Cap. US Growth correlates above 0.9 with US Large Cap and is a tilt on top of it, not a separate holding. With a lower expected return and higher duration than large cap, it should not earn optimiser weight as a diversifier.\n\nGoverning IPS (config/ips.yaml) status: ratified."
+    }
+  }
+}

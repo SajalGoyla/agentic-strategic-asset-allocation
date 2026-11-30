@@ -1,0 +1,80 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:20:47.885328Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/cash/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/cash/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/cash/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3880,
+        "output_tokens": 2590,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0701436,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/cash/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "cash",
+    "horizon_years": 3,
+    "expected_return_pct": 1.13,
+    "volatility_pct": 0.6191,
+    "method_range": [
+      0.0963,
+      1.7519
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "survey_consensus",
+          "weight": 0.6
+        },
+        {
+          "method": "yield_building_block",
+          "weight": 0.4
+        }
+      ],
+      "expected_return_pct": 1.13,
+      "confidence": "medium",
+      "dispersion": "tight",
+      "regime_logic": "The stage-1 regime is late cycle with an inflation squeeze and imminent policy tightening. For cash that is the decisive fact, because the return is simply the average overnight rate the Fed sets over the next three years. In January 2022 the funds rate sits at the zero floor while inflation runs far above target. The tightening the regime label describes means the 3-year average bill rate will be well above today's 0.19%. The near-zero monetary_policy score (+0.02) is a level reading, not a path forecast, so it does not argue against lift-off. With 15-25% recession odds, the hiking cycle could be cut short, which argues for staying short of the 1.75% long-run survey figure rather than reaching it. The regime-adjusted candidate cannot express any of this. It estimates an excess return of cash over itself, which is structurally about zero, and then re-adds today's bill yield, so the regime enters it only as noise.",
+      "valuation_context": "Cash has no valuation in the equity sense. Its lens is the policy path (DTB3, DGS1MO, DFF), and all three are pinned near zero after the pandemic easing. The yield_level signal (-0.33) correctly says the starting yield is low against its own history. For a bond, the starting yield is the best predictor at a horizon near duration. Cash, however, has a duration of about one month against a 36-month horizon, so the starting yield predicts only the first few weeks of the return. That is why yield_building_block, despite its 0.80 confidence, cannot carry the estimate alone. Key consideration 2 says a 3-year CMA must average the expected path, not quote today's bill. The SPF BILL10 median of 1.75% is the only candidate that embeds an expected path, but it is a 10-year average, and normalisation takes time. A path that starts at 0.19% and climbs toward the 1.75% long-run level averages roughly 1.1% over three years. That is consistent with a hiking cycle of the size then widely anticipated. Real return is deeply negative against prevailing inflation, so cash fails the CPI + 3% objective by construction (key consideration 4). That is a true statement about the asset, not a reason to move the number.",
+      "signal_alignment": "The composite of -0.14 is driven by negative 12-1 momentum (-0.41) and trend (-0.40). Both reflect the BIL price drifting as bill yields sat at or below zero after fees, i.e. the trailing 1-year return of -0.10%. These are backward-looking readings of the zero-rate period. They do not forecast cash's forward return, which is set mechanically by the policy path. The regime_fit signal (+0.37) is the one that points the right way: cash historically earned more in late-cycle months, because policy rates are typically being raised then. That confirms the upward tilt away from the spot yield. The macro alignment signals are all near zero, consistent with cash's lack of growth, inflation and dollar exposure. I hedge the technicals by not going all the way to the survey figure, but I do not let them pull the estimate toward 0.19%.",
+      "rationale": "I blend survey_consensus at 60% and yield_building_block at 40% for 1.13% (0.6 x 1.75 + 0.4 x 0.19 = 1.126). The yield_building_block anchors the near end of the path at today's 0.19% bill yield. The survey supplies the expected normalisation that the regime's imminent tightening implies. Together they approximate a 3-year average overnight rate on a gradual hiking path, which is the build-up key consideration 2 requires.\n\nI give zero weight to historical_erp, regime_adjusted and bl_equilibrium. For the risk-free asset each one measures an excess return of cash over T-bills, which is structurally about zero (-0.09%, -0.05%, -0.00%), and then adds back the same 0.19% spot bill yield. They are three restatements of the spot yield, not independent evidence. The auto-blend (0.52%) counts that spot yield four times over and so understates the path. Their confidence scores reflect generic priors, not applicability here.\n\nDispersion is tight at 1.66pp. It reflects a horizon mismatch between a one-month yield and a ten-year survey, not a data error. Confidence is medium because the pace and extent of hiking were uncertain and the recession probability is non-trivial.\n\nConsequences:\n- **Sharpe denominator.** Under decision 38 this 1.13% becomes the risk-free rate for every Sharpe ratio in the universe. Using the forward-looking path rather than 0.19% lowers every asset's implied Sharpe by roughly 0.9pp of excess return, and it is internally consistent with cash's own CMA. This is the most consequential number in the set (key consideration 1).\n- **Variance-minimising methods.** Cash's 0.62% volatility remains the universe floor, so those methods will still gravitate to it absent IPS floors (key consideration 3).\n- **Return objective.** With inflation far above the yield, cash cannot meet CPI + 3%. Its case is liquidity and optionality as the funding account, which no expected-return number captures (key considerations 4 and 5).\n\nThe IPS governing this run is ratified."
+    }
+  }
+}

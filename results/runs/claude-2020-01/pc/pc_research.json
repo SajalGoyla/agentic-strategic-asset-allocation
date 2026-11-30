@@ -1,0 +1,168 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_research",
+    "agent": "pc-researcher",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:22:57.918639Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 1354,
+        "output_tokens": 2699,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.067406,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "method_name": "Global minimum variance",
+    "objective": "Clarke, de Silva and Thorley (2006): the long-only portfolio of least variance.",
+    "reference": "Clarke, de Silva and Thorley (2006)",
+    "not_spanned_by": [
+      "max_sharpe",
+      "black_litterman",
+      "resampled_efficient_frontier",
+      "risk_parity",
+      "hierarchical_risk_parity",
+      "maximum_diversification",
+      "inverse_volatility",
+      "inverse_variance",
+      "cvar_minimization",
+      "tail_risk_parity",
+      "market_cap_weight",
+      "volatility_targeting"
+    ],
+    "implementation_notes": "Global minimum variance, as implemented in saa.skills.portfolio_construction.methods.",
+    "rationale": "In an expansion regime with the CMAs active, the committee can earn more Sharpe than the risk-based methods deliver (0.32-0.39). The only ways the registry currently offers to do so concentrate heavily (eff. N 2.7-6.6), apart from resampled_efficient_frontier, whose diversification is implicit and not adjustable. Maximum entropy with a Sharpe floor gives reviewers a transparent portfolio. Its distance from equal weight shows exactly where the CMAs pull, and its breadth is the most that the chosen Sharpe target allows. Because entropy penalises concentration, it hedges estimation error in the CMAs more explicitly than max_sharpe does. It is the method the paper's March 2026 PC-researcher proposed, so its behaviour has a reference point. It also differs structurally from every risk-based method in the registry: it spreads capital, not risk, and it uses expected returns. That should give the adversarial diversifier and the vote a genuinely different candidate. This is not a claim that it beats the registry; it fills one region of the trade-off the registry leaves unaddressed. Maximum entropy with a Sharpe floor was proposed first but reduces to the registry's equal_weight on these inputs once the IPS volatility band binds, so it is not a method the registry fails to span. Global minimum variance was substituted."
+  }
+}

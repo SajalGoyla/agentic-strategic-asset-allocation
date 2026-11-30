@@ -1,0 +1,194 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_proposal",
+    "agent": "revise-max-sharpe",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:31:12.099025Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "vote_tally",
+        "path": "review/vote_tally.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/max_sharpe/pc_proposal.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 10941,
+        "output_tokens": 6761,
+        "cache_read_tokens": 2146,
+        "cost_usd": 0.19057239999999998,
+        "attempts": 2
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "max_sharpe",
+    "method": "Maximum Sharpe ratio",
+    "category": "return_optimized",
+    "weights": {
+      "us_value": 0.5,
+      "intermediate_treasuries": 0.17088311252072153,
+      "long_treasuries": 0.23820516106534095,
+      "reits": 0.03678445250577448,
+      "gold": 0.054127273908163166
+    },
+    "expected_return_pct": 4.795167548929135,
+    "expected_volatility_pct": 8.281125954724013,
+    "sharpe_ratio": 0.4425928996815126,
+    "effective_n": 3.559304863098567,
+    "ex_ante_tracking_error_pct": 4.3874802771513695,
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.return",
+          "severity": "hard",
+          "message": "expected real return 2.88% is below the CPI + 3.0% target",
+          "observed": 2.882409621071691,
+          "limit": 3.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "Governing IPS status: ratified. The original breaches the backtest drawdown limit (-30.31% against -25%), driven by a 56.1% US value position paired with long duration. Neither reviewer found a technical error; both asked for a cap or shrink. My first revision, a 35% cap with a 25% shrink, was shown to produce 4.38% expected return and 7.81% volatility. That newly breached the real-return target (2.47% against CPI + 3%) and the 8% volatility floor. The original met the return target with only about 0.17 points to spare, so within this method's levers the drawdown limit and the return target are in direct conflict. Heavy regularisation trades one breach, a backtest measure on a single path, for two new ex-ante breaches. It would also strip out the return-seeking role that both reviewers named as this proposal's value to the ensemble. I have therefore revised to a single, lighter lever: a 50% cap per asset, with no shrink and no exclusions. It trims the largest position by about 6 points, reducing concentration and the equity-driven drawdown. It should leave expected return and volatility inside the IPS, though that is my estimate and not a measured result. I do not claim it cures the drawdown breach, and the CRO should re-measure it. That breach is better resolved at the CIO stage by blending this return engine with the lower-drawdown, covariance-driven proposals than by forcing this portfolio toward equal weight. The value and duration tilts remain the dominant positions, so the method is intact. The Sharpe ratio is still in-sample against the same CMAs and should be read that way. I withdraw the original claim to be the only proposal that uses the CMAs as information.",
+    "revision_of": "pc/max_sharpe/pc_proposal.json",
+    "notes": "Revision: capped every weight at 50%; one-way turnover 6.1%. Responses to reviews -- black_litterman: Partly accepted, with a lighter revision than the one I first proposed. You found no technical error, and the statistics are internally consistent. Your central point is right: 56.1% in one equity style from an unregularised solve reflects small CMA gaps and covariance error, and the -30.3% drawdown breaches a ratified limit the objective never saw. I first applied a 35% cap and a 25% shrink, as you suggested. Before filing, that portfolio came out at 4.38% expected return and 7.81% volatility. It newly breached two hard IPS limits: real return of 2.47% against CPI + 3%, and volatility below the 8% floor. The original met the return target with only about 0.17 points of headroom, so any material cap or shrink on the value position costs more expected return than the IPS allows. Those levers would have swapped one breach for two and removed the return-seeking component you said gives this proposal its value to the ensemble. I have therefore capped every weight at 50%. This trims the value position by about 6 points and should leave the ex-ante limits intact, though I have not seen the capped figures. It reduces, but does not remove, the concentration and the drawdown. I do not use shrinkage, because even a small shrink eats the return headroom. The remaining drawdown risk is better handled by the CIO blending this with lower-drawdown proposals, which matches your conclusion that this is 'usable only if it is blended or trimmed'. I accept that the backtest Sharpe of 0.78 is flattered by the bond bull market, and that the real-asset sleeve is too small to diversify. I withdraw the 'only proposal' claim as overstated. cvar_minimization: Partly accepted, and revised modestly. You found no technical error. I agree with your reading of the premise: the portfolio depends on reliable CMA gaps and a negative stock-bond correlation, and the late-cycle regime weakens both. I agree too that the missing robustness device was the real gap in the construction. My first remedy was a 35% cap and a 25% shrink. Before filing, it would have pushed expected real return to 2.47% (below CPI + 3%) and volatility to 7.81% (below the 8% floor). Both are new hard breaches the original did not have. This method's levers cannot fix the drawdown without breaking the return target, because the two are in direct tension. I have taken the gentlest regulariser that addresses concentration while likely preserving ex-ante compliance: a 50% cap on any single asset. It cuts US value from 56.1% to 50% and so lowers the equity-driven drawdown somewhat. I do not claim it reaches the -25% limit, and the CRO should re-measure it. I accept that ex-ante volatility gives no warning of the tail, that the duration hedge is fragile under tightening, and that the 8% real-asset sleeve is close to decoration. Fixing the tail properly is a job for the ensemble, where your CVaR-minimising portfolio is the natural counterweight. I withdraw the unverifiable 'only proposal' claim. I cannot offer evidence for value as the late-cycle expression beyond the judged CMAs.",
+    "tuning": null
+  }
+}

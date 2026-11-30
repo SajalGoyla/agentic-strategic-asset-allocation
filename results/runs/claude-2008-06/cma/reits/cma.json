@@ -1,0 +1,88 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:06:27.605016Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/reits/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/reits/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/reits/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3747,
+        "output_tokens": 2870,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0752116,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/reits/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "reits",
+    "horizon_years": 3,
+    "expected_return_pct": 8.3,
+    "volatility_pct": 13.9701,
+    "method_range": [
+      5.2946,
+      13.337
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "historical_erp",
+          "weight": 0.35
+        },
+        {
+          "method": "inverse_gordon",
+          "weight": 0.5
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.15
+        },
+        {
+          "method": "implied_erp_cape",
+          "weight": 0.0
+        }
+      ],
+      "expected_return_pct": 8.3,
+      "confidence": "low",
+      "dispersion": "wide",
+      "regime_logic": "Stage 1 calls a recession with stagflationary pressure at only medium confidence (0.50). Exhibit 4 tilts recessions toward regime-adjusted and Black-Litterman, but Black-Litterman is unavailable before 2010. The regime-adjusted 13.34% rests on just 14 past recession months, with a credibility weight of 0.19. Those months are dominated by the 2001 episode, when REITs rallied as a defensive, high-yield refuge while technology equities collapsed. This recession is different: it is credit- and property-led, with financial conditions at -0.56. A levered real-asset equity that depends on secured debt and equity issuance to refinance is near the epicentre, not a refuge. The analogue's sample is thin and its mechanism probably does not transfer, so I cut regime_adjusted to 15%, half its auto-blend weight. I kept some weight for the genuine point that 3-year returns starting inside recessions have tended to be above average once prices have reset.",
+      "valuation_context": "Key consideration 2 governs the valuation methods. implied_erp_cape uses an aggregate GAAP earnings yield, and depreciation on long-lived property makes that structurally meaningless for REITs (the candidate's own rationale says it understates). It gets zero weight.\n\ninverse_gordon is the closest thing to the dividend-plus-NOI-growth build this file prescribes, but it needs reading carefully:\n- The 4.35% dividend yield is the right anchor. Payout is pinned by the REIT distribution requirement, and the yield has risen after a 22% drawdown.\n- The -5.28% net buyback term reflects REITs' structural reliance on equity issuance to grow. Pairing that dilution with only aggregate GDP growth (2.75% real plus 2.5% inflation) understates per-share returns somewhat, because issuance funds acquisitions.\n- A plain build of 4.35% yield, NOI growth of roughly inflation plus a little, and the 0.98% add-back lands around 8-9%.\n- So the 5.29% headline is a floor rather than a central estimate, and I give it half the weight rather than all of it.\n\nOn cap rates against DFII10: the 10-year real yield was moderate in mid-2008, so the spread is not alarming on its own. But appraisal-based private values had not yet marked down, and listed REITs trading below NAV signal that further private repricing is expected. That argues against the long-run historical premium being a clean guide.\n\nKey consideration 4 adds a further discount. The since-1990 history, which feeds historical_erp at 10.45%, describes a 1990s recovery from deeply cheap levels and a different property mix. I hold that method at 35% rather than leaning on it.",
+      "signal_alignment": "The composite signal is -0.26 and it confirms a below-blend estimate. Twelve-month momentum (-0.69) and relative momentum (-0.67) are among the weakest in the universe, and price is below its 10-month average. The only offset is mild mean reversion (+0.12) from the drawdown. The measured macro alignments are near zero, so the bearish tilt comes from price action, not from the macro mapping. That is consistent with the market beginning to price property-credit stress. I hedge the methods' direction downward: the final figure sits 0.8pp below the 9.10% auto-blend rather than at or above it, as a recession-analogue reading would suggest.",
+      "rationale": "Final estimate is 8.30%, a custom blend: inverse_gordon 50%, historical_erp 35%, regime_adjusted 15%, implied_erp_cape 0%. It lies inside the 5.29-13.34% range and is about 0.8pp below the auto-blend, similar in direction to our judge's past REIT markdown.\n\nThe treatment of each candidate:\n- **implied_erp_cape:** excluded as structurally inapplicable, since GAAP earnings are distorted by depreciation (key consideration 2).\n- **inverse_gordon:** the anchor, as the closest proxy for dividend yield plus NOI growth. I do not take its 5.29% at face value, because the full issuance haircut against GDP-only growth understates a sector that issues equity to buy assets.\n- **historical_erp:** retained at a reduced weight. The long sample reflects a cheaper starting point and a different property mix (key consideration 4).\n- **regime_adjusted:** trimmed to a small weight. Its 14-month, credibility-0.19 analogue reflects a recession in which REITs were a refuge, whereas this one is property- and credit-driven.\n\nREITs are treated as levered real-asset equity, not a bond substitute (key consideration 1). That supports keeping a real equity premium over the 1.64% T-bill of roughly 6.7pp, but not the double-digit figures. Weak momentum and stressed financial conditions confirm the downward tilt. Confidence is low given 8pp of dispersion and only four applicable candidates.\n\nThe estimate is governed by config/ips.yaml, which is ratified. The narrative should therefore show header.ips_status as ratified."
+    }
+  }
+}

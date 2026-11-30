@@ -1,0 +1,204 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_proposal",
+    "agent": "pc-researcher",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:22:57.934864Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 1354,
+        "output_tokens": 2699,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.067406,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "pc_researcher",
+    "method": "Global minimum variance",
+    "category": "pc_researcher",
+    "weights": {
+      "us_large_cap": 0.03440511366053863,
+      "us_small_cap": 0.017681305921679207,
+      "us_value": 0.020438376505645457,
+      "intermediate_treasuries": 0.6478694463764353,
+      "hy_corporates": 0.21426437603096696,
+      "intl_sovereigns": 0.0013598956914234708,
+      "intl_corporates": 0.03250394403386177,
+      "gold": 0.0014801780992806275,
+      "commodities": 0.029997363680168736
+    },
+    "expected_return_pct": 2.7377279821540323,
+    "expected_volatility_pct": 4.950290064611332,
+    "sharpe_ratio": 0.2500314054326454,
+    "effective_n": 3.044308839932243,
+    "ex_ante_tracking_error_pct": 7.142310513175638,
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.return",
+          "severity": "hard",
+          "message": "expected real return 1.11% is below the CPI + 3.0% target",
+          "observed": 1.1121885602218606,
+          "limit": 3.0,
+          "entity": null
+        },
+        {
+          "rule": "objectives.volatility",
+          "severity": "hard",
+          "message": "expected volatility 4.95% outside the 8.0-12.0% band",
+          "observed": 4.950290064611332,
+          "limit": 8.0,
+          "entity": null
+        },
+        {
+          "rule": "active_risk.tracking_error",
+          "severity": "hard",
+          "message": "ex-ante tracking error 7.14% exceeds the 6.0% budget vs. 60/40 equity-bond benchmark",
+          "observed": 7.142310513175638,
+          "limit": 6.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "In an expansion regime with the CMAs active, the committee can earn more Sharpe than the risk-based methods deliver (0.32-0.39). The only ways the registry currently offers to do so concentrate heavily (eff. N 2.7-6.6), apart from resampled_efficient_frontier, whose diversification is implicit and not adjustable. Maximum entropy with a Sharpe floor gives reviewers a transparent portfolio. Its distance from equal weight shows exactly where the CMAs pull, and its breadth is the most that the chosen Sharpe target allows. Because entropy penalises concentration, it hedges estimation error in the CMAs more explicitly than max_sharpe does. It is the method the paper's March 2026 PC-researcher proposed, so its behaviour has a reference point. It also differs structurally from every risk-based method in the registry: it spreads capital, not risk, and it uses expected returns. That should give the adversarial diversifier and the vote a genuinely different candidate. This is not a claim that it beats the registry; it fills one region of the trade-off the registry leaves unaddressed. Maximum entropy with a Sharpe floor was proposed first but reduces to the registry's equal_weight on these inputs once the IPS volatility band binds, so it is not a method the registry fails to span. Global minimum variance was substituted.",
+    "revision_of": null,
+    "notes": "Proposed method: global_minimum_variance (Clarke, de Silva and Thorley (2006)). Objective: Clarke, de Silva and Thorley (2006): the long-only portfolio of least variance. Gap in the registry: The table shows a breadth-versus-Sharpe trade-off that no registry method sets as an explicit, chosen dial. The broad portfolios (equal_weight eff. N 18.0, volatility_targeting 17.0, tail_risk_parity 14.1, risk_parity 14.0) do not use the CMAs and reach Sharpe of only 0.32-0.39; five of the six risk-structured and non-traditional entries with eff. N above 10 fail the IPS. The CMA-driven methods that reach higher Sharpe concentrate: max_sharpe has eff. N 2.7 at Sharpe 0.52, black_litterman 6.6 at 0.49, and cvar_minimization 3.8 at 0.46. resampled_efficient_frontier (eff. N 14.7, Sharpe 0.45, pass) comes closest, but its breadth is a by-product of Monte Carlo averaging rather than a stated objective, and it cannot be told how much Sharpe to give up for breadth. Maximum entropy states the trade directly: maximal spread subject to a Sharpe target the committee sets. Maximum entropy with a Sharpe floor was proposed first but reduces to the registry's equal_weight on these inputs once the IPS volatility band binds, so it is not a method the registry fails to span. Global minimum variance was substituted. Main weakness: The portfolio is governed almost entirely by an arbitrary Sharpe floor computed from the CMAs. Set the floor too low and it is equal weight, which fails the IPS this run. Set it too high and it is a noisier max_sharpe. In between, CMA errors still decide which assets get tilted. Entropy spreads capital weights, not risk, so a near-equal-weight solution can carry concentrated risk in the most volatile sleeves. It may also add little over resampled_efficient_frontier, which already sits at eff. N 14.7 and Sharpe 0.45 and passes the IPS. IPS compliance is not guaranteed by construction and must be verified.",
+    "tuning": null
+  }
+}

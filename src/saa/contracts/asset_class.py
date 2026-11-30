@@ -350,6 +350,9 @@ class CmaJudgment(Contract):
         return self
 
 
+RANGE_TOL_PCT = 0.005
+
+
 class CmaBody(Contract):
     asset_id: str
     horizon_years: int
@@ -364,7 +367,9 @@ class CmaBody(Contract):
         low, high = self.method_range
         if low > high:
             raise ValueError(f"method_range {self.method_range} is inverted")
-        if not low - 1e-9 <= self.expected_return_pct <= high + 1e-9:
+        # The judge reads every candidate at two decimals, so a choice of "the lowest method"
+        # can land up to half a displayed unit outside the unrounded range (usd_em_debt, 2008).
+        if not low - RANGE_TOL_PCT <= self.expected_return_pct <= high + RANGE_TOL_PCT:
             raise ValueError(
                 f"{self.asset_id}: final CMA {self.expected_return_pct:.2f}% is outside the "
                 f"candidate range [{low:.2f}, {high:.2f}] -- Exhibit 4 makes this a hard "

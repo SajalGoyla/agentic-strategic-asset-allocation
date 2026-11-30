@@ -1,0 +1,215 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_proposal",
+    "agent": "revise-risk-parity",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:31:12.097364Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "vote_tally",
+        "path": "review/vote_tally.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/risk_parity/pc_proposal.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 5548,
+        "output_tokens": 3009,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.093132,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "risk_parity",
+    "method": "Risk parity (equal risk contribution)",
+    "category": "risk_structured",
+    "weights": {
+      "us_large_cap": 0.048846760813124314,
+      "us_small_cap": 0.04546545463448797,
+      "us_value": 0.04868236817599084,
+      "us_growth": 0.047772741091595704,
+      "intl_developed": 0.04574095997432226,
+      "emerging_markets": 0.04121085104332276,
+      "short_treasuries": 0.027780281277128657,
+      "intermediate_treasuries": 0.11999999999999997,
+      "long_treasuries": 0.08067547535325359,
+      "ig_corporates": 0.07359897551387906,
+      "hy_corporates": 0.06230319544813149,
+      "intl_sovereigns": 0.06674601637855468,
+      "intl_corporates": 0.06203895802452227,
+      "usd_em_debt": 0.048697424456461996,
+      "reits": 0.04533382875606092,
+      "gold": 0.05540517414004201,
+      "commodities": 0.05192125364199268,
+      "cash": 0.027780281277128657
+    },
+    "expected_return_pct": 3.42259344522328,
+    "expected_volatility_pct": 7.376573213086167,
+    "sharpe_ratio": 0.3107938305494183,
+    "effective_n": 16.927975299397875,
+    "ex_ante_tracking_error_pct": 4.682455739073391,
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.return",
+          "severity": "hard",
+          "message": "expected real return 1.53% is below the CPI + 3.0% target",
+          "observed": 1.5348882183619184,
+          "limit": 3.0,
+          "entity": null
+        },
+        {
+          "rule": "objectives.volatility",
+          "severity": "hard",
+          "message": "expected volatility 7.38% outside the 8.0-12.0% band",
+          "observed": 7.376573213086167,
+          "limit": 8.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "Both reviewers found no technical error. They converged on three valid critiques: the weights depend on how the universe is sliced and on fragile covariance entries; capital is concentrated in Treasury duration at low yields under an implicit equal-Sharpe view; and the portfolio sits below the ratified IPS volatility floor and return target. I revise with two levers. First, a 50% shrink toward equal weight, the maximum allowed. It still keeps half the ERC structure, so the method is retained, not abandoned. Second, a 12% single-line cap. Together they cut combined Treasuries from about 29% to about 21%, raise equities from 22.2% to roughly 30%, modestly raise gold, commodities and REITs, and lift effective N toward the full universe. The aims are to (a) reduce sensitivity to covariance estimation error in the collinear equity styles and the Treasury pair, (b) reduce dependence on the negative stock-bond correlation and on rates not repricing, which is the CRO's binding risk, and (c) move ex-ante volatility toward the 8% floor and expected return upward without leverage. I expect volatility to land near the bottom of the 8-12% band, but I cannot guarantee it clears it. The expected real return will very likely remain below CPI+3%, so at least one hard breach of the ratified IPS probably persists. I state this plainly rather than claim compliance. Tracking error should stay within the 6% budget, since the shift is toward the benchmark's equity share. Corrections to the original case: equities were 22.2%, not under 22%; effective N does not show robustness to covariance inputs; and the forward-looking Sharpe is the ex-ante 0.29, while the backtest 0.73 reflects the 1993-2021 bond bull market. The role for the CIO is unchanged: a forecast-light diversifying sleeve to blend with compliant return-seeking proposals. It is now less duration-concentrated, so whichever sleeve offsets it needs to supply less volatility and return.",
+    "revision_of": "pc/risk_parity/pc_proposal.json",
+    "notes": "Revision: capped every weight at 12%; shrunk 50% of the way toward equal weight; one-way turnover 13.2%. Responses to reviews -- hierarchical_risk_parity: No technical error was found, and I accept the substantive points. (1) Universe-dependence: correct, and my case left it out. ERC equalises risk across lines, not across economic factors. The four US equity styles and the near-duplicate credit lines set the budget as much as the optimiser does. 'Method working as designed' defends the optimiser, not the slicing. (2) Effective N: accepted as a misuse. Capital-weight entropy says nothing about how sensitive the weights are to covariance inputs. The collinear equity styles and the intermediate/long Treasury pair are where estimation noise moves ERC weights most. I have not run a stability check, so I withdraw the robustness claim. The change I am making instead is a 50% shrink toward equal weight, which directly reduces how much the weights depend on those fragile covariance entries. (3) Sharpe gap: the backtest 0.73 reflects the 1993-2021 fall in yields, which a bond-heavy portfolio harvested and which the CMAs do not extrapolate from 2022 yield levels. The ex-ante 0.29 is the fair forward-looking summary, and the backtest figure should not be read as a forecast. (4) Duration at low yields: accepted. The shrink cuts combined Treasuries from about 29% to roughly 21%. The 12% cap stops intermediate Treasuries from remaining a dominant single line. (5) 'No parameter without leverage' was overstated. A non-equal risk budget is a standard variant and would raise volatility unlevered. The shrink-plus-cap lever is the closest move available to me in this pipeline, and it pushes volatility toward the 8% floor. (6) Equities are 22.2%, not 'under 22%'. I correct that. (7) Tracking error: moving weight back toward equities should not widen the 5.27% TE materially, and may narrow it, because the benchmark is 60% equity. inverse_volatility: Accepted: 'no return forecasts' is itself a forecast. ERC is mean-variance optimal only under roughly equal Sharpe ratios and correlations, and that implicit view is weakest for long-duration Treasuries at 2022 yields. The CRO also notes that the diversification rests on one rate/duration factor, so the original portfolio placed its largest capital weights where that implicit view is least defensible. In response I shrink 50% toward equal weight and cap any single line at 12%. This moves capital out of the Treasury sleeve (about 29% to about 21%) and into equities and real assets, so the portfolio's implicit view leans less on the equal-Sharpe assumption for bonds. It also reduces sensitivity to the stock-bond correlation estimate. I agree the vol agreement between backtest and ex-ante is in-sample and is not proof of robustness. I agree the ex-ante 0.29 Sharpe, not the 0.73 backtest, is the forward figure. I agree the drawdown is not only duration: credit, EM and commodity sleeves also lose in risk-off episodes. I also accept that decision 61's exclusion of cash and short Treasuries is a universe choice that shapes the result. On inflation: the shrink raises gold, commodities and REITs modestly, but the portfolio remains rate-sensitive. I do not claim it is an inflation hedge.",
+    "tuning": null
+  }
+}

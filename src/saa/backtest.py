@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 
 from saa.config import PROJECT_ROOT, load_config
+from saa.console import utf8_output
 from saa.contracts.evaluation import BENCHMARK, EQUAL_WEIGHT, RECOMMENDATION
 from saa.contracts.registry import read
 
@@ -235,13 +236,20 @@ def summarize(name: str, roots: list[Path]) -> Path:
     out = results_dir(name)
     out.mkdir(parents=True, exist_ok=True)
     payload: dict = {"name": name, "runs": len({r.name for r in roots}), "horizons": {}}
+    parents = {r.parent.as_posix() for r in roots}
+    where = (
+        f"the runs themselves are under `{parents.pop()}/`"
+        if len(parents) == 1
+        else "the runs are listed in summary.json"
+    )
+    tracked = all(r.resolve().is_relative_to((PROJECT_ROOT / "results").resolve()) for r in roots)
     md = [
         f"# Backtest `{name}`",
         "",
         f"{payload['runs']} runs. Each recommendation and the 60/30/10 benchmark held at their "
         "weights after the run's as-of date, rebalanced quarterly; percent, annualised. Only "
-        "complete windows are counted. Aggregates only; the runs themselves are under "
-        f"`data/backtests/{name}/` (not tracked).",
+        f"complete windows are counted. Aggregates only; {where} "
+        f"({'tracked' if tracked else 'not tracked'}).",
         "",
     ]
     for h in HEADLINE_HORIZONS:
@@ -512,6 +520,7 @@ def sensitivity(name: str, base_run: Path, as_of: str, workers: int = 3) -> Path
 
 
 def main(argv: list[str] | None = None) -> int:
+    utf8_output()
     parser = argparse.ArgumentParser(prog="saa-backtest", description="Historical backtests")
     sub = parser.add_subparsers(dest="command", required=True)
     r = sub.add_parser("run", help="free pipeline runs at many past dates, then summarize")

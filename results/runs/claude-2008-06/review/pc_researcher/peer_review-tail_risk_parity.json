@@ -1,0 +1,182 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-pc-researcher",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:14:54.087921Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/tail_risk_parity/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/tail_risk_parity/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3901,
+        "output_tokens": 3356,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.042042800000000005,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 2383690419
+  },
+  "body": {
+    "reviewer_agent_id": "pc_researcher",
+    "reviewer_category": "pc_researcher",
+    "reviewed_agent_id": "tail_risk_parity",
+    "reviewed_category": "non_traditional",
+    "kind": "inter_category",
+    "strengths": [
+      "The premise is stated honestly. The weights use no return forecasts, and the proposal says outright that the 0.81 Sharpe and 6.29% return are scored from the CMAs after the fact and are not evidence of skill. That is the right reading, and it suits a regime turn where expected-return errors are largest.",
+      "The numbers reconcile. The weights sum to 100%, the active weights match a 60/30/10 benchmark, equity is 38.4 points under, credit is about 36%, and the Herfindahl of 0.079 and 14.1 effective assets follow from the weights. Nothing in the table contradicts the stated method.",
+      "It does not game the IPS. It reports the 5.14% volatility breach, explains that the method has no parameter that moves it into the 8-12% band, and does not tune it. It also says plainly that blending cannot reach the floor without other members supplying risk, which is useful to the CIO.",
+      "The ex-ante and backtest volatility figures agree closely (5.14% vs 5.70%), and the 6.92% maximum drawdown and 2.13% monthly VaR are internally consistent with a low-risk, bond-heavy book. That suggests the covariance estimate is not badly broken within its sample.",
+      "Its failure conditions are named: a stock-bond correlation spike, a credit-spread blowout, or a semicovariance set by a handful of tail months. A reader can check these against the regime."
+    ],
+    "weaknesses": [
+      "The claim to be blind to estimation error holds only for expected returns. The method relies entirely on the downside semicovariance, and that is itself an estimate from a short, benign 1993-2008 sample. In a recession the instability that matters is in correlations and tail co-movement, so the method swaps one fragile input for another. The recession regime argues against the premise that past bad-month co-movement carries forward.",
+      "Equal downside-risk budgets give the heaviest weights to the assets that looked shallow-loss in the sample: IG credit 12.6%, intermediate Treasuries 11.8% and HY 10.6%. A sample with no recession-scale credit stress understates HY and corporate credit tails. Nearly 36% in spread assets and about 64% in fixed income is a concentrated bet on the benign-credit, falling-rate regime, whatever the 14.1 effective-assets figure says. Diversification by weight is not diversification by risk.",
+      "Estrada's semideviation measures shortfall below each asset's own mean, not below a common loss threshold. A shallow-loss asset such as HY, whose tail is rare but severe, can therefore look benign in the semicovariance. This is the specific channel by which the method could overweight credit just before a credit event.",
+      "The portfolio sits well below the IPS volatility floor, 5.14% against 8-12%, and cannot reach the band without leverage. Its usefulness depends wholly on what other ensemble members add. The claim that it 'should lower ensemble tail risk and CMA dependence per unit of volatility' is asserted, not shown. Blended into a compliant portfolio, it dilutes whatever return the CIO needs.",
+      "Excluding cash and short Treasuries is described as a design choice, but it is also an implicit stance: the lowest-risk, recession-safe assets are removed from the universe. The portfolio then substitutes credit and international bonds for liquidity, which is the wrong way round if the recession turns disorderly.",
+      "The 4.48% tracking error mainly reflects a 55.9-point underweight in US large cap rather than loss risk. The IPS benchmark is heavily equity, so the portfolio carries large relative risk if equities rally. International sovereigns and corporates (18.4%) add currency and foreign-rate exposure that a USD covariance understates."
+    ],
+    "technical_errors": [],
+    "score": 0.55,
+    "rationale": "I judge the method on its own premise: that the 1993-2008 downside semicovariance is a stable guide to bad-month behaviour in a recession. The proposal is internally coherent and transparent. The arithmetic checks out, the IPS breach is disclosed, and it makes no performance claims from CMA-scored statistics. I found no technical errors. The weakness is the premise. Not needing return forecasts removes one source of error, but the method still depends on a tail covariance estimated from a sample with no recession-scale credit stress, and regime turns are when correlations change. Because the sample had shallow credit losses, equal risk budgets load into IG, HY and international credit and intermediate Treasuries, which is the exposure most likely to behave differently in the current regime. The result is a defensible but under-risked book. Its value is as a return-agnostic ballast component, not a stand-alone recommendation. The CRO's composite risk score of 0.24 probably flatters it, since the CRO also notes that the sample setting the weights contains no credit stress. I score it moderately: sound execution and honest framing, but a premise the regime does not clearly support, and a volatility breach that reduces its standalone usefulness."
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-inverse-volatility",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:29:13.536375Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/max_sharpe/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/max_sharpe/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3403,
+        "output_tokens": 2440,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0318868,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1786254804
+  },
+  "body": {
+    "reviewer_agent_id": "inverse_volatility",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "max_sharpe",
+    "reviewed_category": "return_optimized",
+    "kind": "inter_category",
+    "strengths": [
+      "It is the only candidate that uses the asset-class agents' judged expected returns, which an ensemble needs if forecast information is to count at all. The proposal is open about this and about its key assumption.",
+      "The self-assessment is candid. It calls the concentration a weakness, discounts its own ex-ante Sharpe because the same CMAs produce and grade it, and lists concrete invalidation conditions. These include a lower value-equity CMA, a positive stock-bond correlation, and a resampled or Black-Litterman version that spreads the weights.",
+      "It is ex-ante compliant on return, volatility and tracking error under the ratified IPS. Ex-ante volatility (9.69%) and backtest volatility (9.56%) agree closely, so the covariance input looks consistent with realised behaviour in the sample.",
+      "The long-treasury leg is a coherent hedge in an expansion regime, and the small gold and REIT sleeves add some diversification. The 4.52% tracking error is moderate for a return-seeking sleeve.",
+      "The ex-ante figures are internally consistent. Return, volatility and Sharpe agree for a risk-free rate near 1.5%. The 2.7 effective assets follows from the weights. Active equity of +1.5% follows from us_value at +60.9% and us_large_cap at -59.4%."
+    ],
+    "weaknesses": [
+      "The premise is fragile. The portfolio only makes sense if the CMA gap between us_value and us_large_cap is accurate. These are near-substitutes with very high correlation, so a small forecast spread becomes a 59-point active swap. The covariance matrix does not justify that swap, so the position is essentially a bet on a forecast difference that is likely within estimation noise.",
+      "Roughly 88% of the book sits in two assets, with no visible shrinkage, resampling, or position caps. Small revisions to the value CMA, the long-treasury CMA, or their covariance would change the portfolio materially. As a policy portfolio, 2.7 effective assets of 18 is too concentrated.",
+      "It assumes the stock-bond correlation stays negative. That holds in the sample but not across longer history. At the as-of date, long-treasury yields are low, so the bond leg has limited room to rally and is exposed to an inflation or rate shock that hits both legs at once. No such episode exists in the sample, so the backtest cannot show it.",
+      "The backtest drawdown of -35.99% breaches the -25% IPS limit by about 11 points, even with a long-duration hedge. The CRO says the composite risk score and the drawdown figure understate tail risk. The backtest also lacks a COVID episode and is flattered by a bond bull market.",
+      "The backtest Sharpe (0.74) exceeds the ex-ante Sharpe (0.52). That likely reflects the bond rally in the sample, not validation of the forecasts, so it should not be read as evidence that the CMAs are informative.",
+      "An expansion regime supports taking risk. It does not support concentrating that risk in one value-equity position. A turn toward late-cycle would hit the equity leg while the bond hedge is uncertain."
+    ],
+    "technical_errors": [],
+    "score": 0.4,
+    "rationale": "I attacked the premise as an outsider to this method. A max-Sharpe portfolio needs expected-return differences that are accurate and stable, and it needs a stable covariance matrix. The proposal's key bet, us_value over us_large_cap, rests on a CMA gap between near-substitutes. That gap is the input most likely to be noise, and it produces a corner solution. The long-treasury hedge depends on a stock-bond correlation regime that the sample flatters and that low starting yields weaken. The benign expansion regime makes the risk-on stance reasonable, but it does not justify the concentration. I found no technical errors: the statistics are internally consistent, the weights follow from the stated method, and the proposal is honest about the concentration. The -36% drawdown breach is evidence that the portfolio, as constructed, carries too much equity tail risk. It does not disqualify the candidate, since the IPS binds only on the CIO's final portfolio. The portfolio could serve as a return-seeking sleeve if blended with diversified proposals and if the value-equity CMA survives a haircut. Standing alone, it is a fragile and under-diversified policy portfolio. I score it below the midpoint for that reason, while crediting its transparency and its use of the forecast inputs."
+  }
+}

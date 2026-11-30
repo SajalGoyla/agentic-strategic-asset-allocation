@@ -1,0 +1,197 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_proposal",
+    "agent": "pc-adversarial-diversifier",
+    "pipeline_run_id": "claude4",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-11-30T02:37:40.856996Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 1088,
+        "output_tokens": 1390,
+        "cache_read_tokens": 7708,
+        "cost_usd": 0.017617599999999997,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "adversarial_diversifier",
+    "method": "Adversarial diversifier",
+    "category": "non_traditional",
+    "weights": {
+      "short_treasuries": 0.6776000358847046,
+      "cash": 0.3223999641152953
+    },
+    "expected_return_pct": 4.367928036961246,
+    "expected_volatility_pct": 1.2385998624210552,
+    "sharpe_ratio": 0.5634814423416986,
+    "effective_n": 1.875106139164505,
+    "ex_ante_tracking_error_pct": 9.29431465280475,
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.return",
+          "severity": "hard",
+          "message": "expected real return 1.84% is below the CPI + 3.0% target",
+          "observed": 1.8364715285354327,
+          "limit": 3.0,
+          "entity": null
+        },
+        {
+          "rule": "objectives.volatility",
+          "severity": "hard",
+          "message": "expected volatility 1.24% outside the 8.0-12.0% band",
+          "observed": 1.2385998624210552,
+          "limit": 8.0,
+          "entity": null
+        },
+        {
+          "rule": "active_risk.tracking_error",
+          "severity": "hard",
+          "message": "ex-ante tracking error 9.29% exceeds the 6.0% budget vs. 60/40 equity-bond benchmark",
+          "observed": 9.29431465280475,
+          "limit": 6.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "This portfolio is not a candidate to hold; it is a probe. Its job is to show where the other proposals are collectively exposed, and what it shows is blunt. Under the judged CMAs, a Sharpe of 0.56 is reachable at about 1.2% volatility. Most of the other proposals sit at 7-8% volatility or higher and sit at or below that Sharpe. Taken at face value, the CMAs therefore say risk-taking is poorly compensated per unit of volatility in this expansion. The diversifier's Sharpe floor of 75% of the unconstrained maximum is met on the cash-like end of the curve rather than by any rich risky asset. That is the surprising finding a reviewer should weigh.\n\nTwo cautions on that finding. First, the Sharpe is flattered by the denominator. A near-zero-volatility portfolio with a small positive spread over the risk-free rate scores well on a ratio, and the ratio says nothing about whether the portfolio meets the objective. The ex-ante check shows it does not. Expected real return is 1.84% against the CPI + 3.0% target, volatility is far below the 8-12% band, and tracking error is 9.29% against a 6.0% budget. The portfolio is far from the benchmark because it holds almost none of it, not because it is making a diversified active bet. The IPS is ratified. Those breaches are hard breaches, and the CRO and the vote should treat them that way.\n\nSecond, effective assets of 1.9 of 18 means this is a vertex-like corner solution, which is expected when you maximise a convex distance over the simplex. It is not diversification in the usual sense. What it contributes to a compliant ensemble is a direction and a price. The direction is toward the cash-like end, away from the centroid of the other proposals. The price is the Sharpe and return given up when moving the other way. The CIO can use it as a de-risking sleeve or a diagnostic. If a meta-optimised ensemble in the band beats the benchmark by a clear Sharpe margin, the diversifier's corner is not needed. If it only matches it, the CMAs are not separating risky assets from cash, and the CIO should know that before sizing risk.\n\nThe return-optimised proposals use the same CMAs, so this portfolio inherits their errors rather than diversifying away from them. It moves away from the other portfolios' weights, not away from the CMA inputs. If cash and short Treasury CMAs are overstated, or risky-asset CMAs understated, this portfolio is wrong in the same direction as the max-Sharpe family, just in a different corner.",
+    "revision_of": null,
+    "notes": "Tracking error to the centroid of the other 14 proposals: 7.24%. Key assumption: The judged CMAs correctly rank the risk-adjusted payoff of cash-like assets against everything else. The 75%-of-max-Sharpe floor is then a meaningful constraint, and a portfolio at the cash-like corner deserves attention as a genuinely different view. Main weakness: It fails three hard IPS tests at once: expected real return 1.84% vs the 3.0% target, volatility 1.24% vs the 8-12% band, and tracking error 9.29% vs the 6.0% budget. It also holds essentially two assets. Its high Sharpe comes from a near-zero volatility denominator, so the ratio overstates its usefulness. It cannot meet the return objective and is no real diversification of the other proposals. Preferred when: As a diagnostic or a small defensive sleeve in the CIO's ensemble, when the regime is late-cycle or the CMAs show weak compensation for risky assets and the CIO wants to see how far the other proposals are from a risk-off corner. It should not be preferred for standalone holding in any regime. Invalidated if: It is the wrong choice if the cash and short-Treasury CMAs are overstated relative to risk assets, or if a compliant meta-optimised ensemble at 8% volatility already delivers a clearly higher return at a similar Sharpe. It is also the wrong choice if the CIO's recommendation must meet the CPI + 3.0% real return target, because this corner cannot reach it, and if the other proposals turn out already to sit in the same part of the frontier, since then it surfaces nothing new.",
+    "tuning": null
+  }
+}

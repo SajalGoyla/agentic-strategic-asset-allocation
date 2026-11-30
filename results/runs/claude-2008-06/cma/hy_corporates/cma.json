@@ -1,0 +1,84 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:06:27.594185Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/hy_corporates/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/hy_corporates/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/hy_corporates/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3541,
+        "output_tokens": 2623,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.06944760000000001,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/hy_corporates/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "hy_corporates",
+    "horizon_years": 3,
+    "expected_return_pct": 6.7,
+    "volatility_pct": 5.4864,
+    "method_range": [
+      4.4192,
+      7.9203
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.6
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.25
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.15
+        }
+      ],
+      "expected_return_pct": 6.7,
+      "confidence": "medium",
+      "dispersion": "moderate",
+      "regime_logic": "Stage 1 puts a 55-75% probability on recession, with growth at -0.59 and financial conditions at -0.56. HY is the fixed-income sleeve most exposed to the credit cycle (Growth ++, roughly 0.72 correlation with US large cap). Duration of 3-4 years means the horizon is about one credit cycle. The return question is therefore realised defaults over 2008-2011, not the Fed's path. Exhibit 4 tilts recession judgments toward regime-adjusted methods. Here the regime candidate rests on only 14 recession months with credibility 0.19, so it gets a modest 15%. Its low headline (4.42%) comes mostly from the emergency-low 1.64% T-bill rather than a weak premium; the conditional excess return of +4.88% is above the unconditional +2.29%. The more substantive regime adjustment is to the loss assumption inside the yield building block. The block nets out a long-run loss of 2.5pp, which is roughly 4% defaults at 40% recovery. In a recession, default rates historically run well above that average and recoveries fall below 40%. The 3-year average loss is therefore likely to exceed 2.5pp.",
+      "valuation_context": "A starting yield of about 10.3% implies a spread over Treasuries in the 6-8pp range. That is wide against the post-1990 median and prices a substantial part of a default wave. So valuation is cheap, not stretched, and on its own would argue for leaning on the yield candidate (Exhibit 4: cheap valuations favour equilibrium/carry). Key consideration 1 is respected: the candidate already subtracts 2.5pp of expected credit loss. I do not subtract a second generic haircut. Instead, blending 40% toward the historical methods implies an all-in loss of roughly 3.7pp a year (10.27 + 0.15 - 6.70). That is consistent with recession-level defaults at sub-40% recoveries, not a double count. Key consideration 2 adds to this: yield-to-worst overstates the realisable carry. If spreads tighten, issuers call and refinance, while widening is fully borne. Key consideration 5 adds that liquid-index default history understates the asset class. Both argue against taking 7.92% at face value. The yield input is also a WRDS proxy rather than the ICE index yield, which is a further reason to trim its weight below a pure single-method choice.",
+      "signal_alignment": "The composite is -0.14. Technicals are clearly negative: 12-1 momentum -0.44, trend -0.29, relative momentum -0.22. The 1-year return is flat, with volatility already running at 9.4% against a 5.5% matrix figure. Only mean reversion (+0.32) leans positive. The macro alignment scores are near zero because HY's measured correlation with the dimension scores is weak over the sample, so they add little. The signals point the same way as the regime: near-term spread widening and further mark-to-market losses are likely before carry dominates. I hedge against this by pulling the estimate about 1.2pp below the yield building block rather than accepting it outright. I do not go to the bottom of the range, because a 3-year horizon at a ~10% entry yield historically leaves room for carry to recover early drawdowns.",
+      "rationale": "For a bond at a horizon near its duration, the yield building block is the strongest single candidate. It carries the majority weight (60%), and its 2.5pp loss netting addresses key consideration 1. I depart from it for one specific reason: a 55-75% recession probability makes the long-run loss rate too optimistic for 2008-2011. Higher defaults with lower recoveries, call asymmetry (consideration 2) and index survivorship (consideration 5) all argue that the realised return will fall short of yield-minus-average-loss. The historical premium (25%) and the regime-adjusted candidate (15%) supply that downward pull. Both are anchored on a 1.64% T-bill that is cyclically depressed, so I do not weight them more heavily. The regime candidate is also statistically thin (14 months, credibility 0.19). The result is 0.60x7.92 + 0.25x5.12 + 0.15x4.42 = 6.70%, inside [4.42, 7.92] and slightly above the 6.52% auto-blend. It implies about a 3.7pp annual credit loss, which is a defensible recession assumption. Confidence is medium: dispersion is moderate, the yield is a proxy, and the left-skew noted in consideration 2 means a 5.5% volatility understates downside in a growth shock, when this sleeve behaves like equity (consideration 3). The governing IPS (config/ips.yaml) is ratified, and this estimate is issued under it."
+    }
+  }
+}

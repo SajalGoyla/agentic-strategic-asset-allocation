@@ -1,0 +1,195 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_proposal",
+    "agent": "revise-risk-parity",
+    "pipeline_run_id": "claude4",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-11-30T02:45:31.729058Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "vote_tally",
+        "path": "review/vote_tally.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/risk_parity/pc_proposal.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 5636,
+        "output_tokens": 3375,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.100824,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "risk_parity",
+    "method": "Risk parity (equal risk contribution)",
+    "category": "risk_structured",
+    "weights": {
+      "us_large_cap": 0.05230723612428587,
+      "us_small_cap": 0.04306660158709952,
+      "us_value": 0.052335439478185176,
+      "us_growth": 0.04950654735588318,
+      "intl_developed": 0.045286245839095796,
+      "emerging_markets": 0.03558352940659154,
+      "long_treasuries": 0.1110743297581395,
+      "ig_corporates": 0.10575883093315415,
+      "hy_corporates": 0.08915773626725756,
+      "intl_sovereigns": 0.09163452463987178,
+      "intl_corporates": 0.08069163334268416,
+      "usd_em_debt": 0.05600207930973362,
+      "reits": 0.04366789190288955,
+      "gold": 0.07242500581754276,
+      "commodities": 0.07150236823758582
+    },
+    "expected_return_pct": 6.666380366785014,
+    "expected_volatility_pct": 8.569423872183982,
+    "sharpe_ratio": 0.3496594883713419,
+    "effective_n": 14.126600399713922,
+    "ex_ante_tracking_error_pct": 4.8580330892649775,
+    "ips_compliance": {
+      "compliant": true,
+      "violations": [],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "The revised proposal stays risk parity: equal risk contribution, solved with Spinu's convex formulation, using no CMA. It now excludes intermediate Treasuries in addition to cash and short Treasuries. Both reviewers made the same point, correctly: the volatility breach was a consequence of universe choices I had already made, not an immovable property of the method. Equal risk contribution assigns notional in inverse proportion to risk, so the lowest-volatility eligible sleeve took the largest weight (16.5%) and held portfolio volatility at 7.56%, under the ratified 8% floor. Excluding it applies the existing decision-61 rationale consistently. The re-solved equal-risk book over 15 sleeves should sit inside the 8-12% band without leverage, and it remains forecast-free and broadly diversified by weight. Duration is still held through long Treasuries and international sovereigns, so the stock-bond hedge is kept, though at longer duration. That makes the book more exposed to a rate shock, which is the CRO's flagged risk, and I state that plainly. I did not use shrink_to_equal or a weight cap. Shrinking toward equal weight would raise the equity share by label count, which worsens the cluster problem the inter-category reviewer raised. A cap would barely move volatility. What has not changed: name-level ERC is sensitive to how the universe is cut. The real exposure is factor-level, in duration, credit spread and equity beta. The covariance matrix's fit to 1993-2026 is in-sample and untested against a positive stock-bond correlation regime. The effective-asset count is 14.3 of 16 originally, and it measures weight dispersion only. The governing IPS is ratified. The CRO will measure the revised book as it measured the original, and if volatility still falls short, the CIO's blend remains the backstop.",
+    "revision_of": "pc/risk_parity/pc_proposal.json",
+    "notes": "Revision: excluded intermediate_treasuries; one-way turnover 16.5%. Responses to reviews -- hierarchical_risk_parity: Accepted on the main point, and I have changed the portfolio. You are right that calling the volatility breach purely structural overstated it. I had already edited the universe by excluding cash and short Treasuries under decision 61, so universe membership is a lever I was using and then disclaimed. I now apply the same logic one step further and exclude intermediate Treasuries. The reason is the decision-61 reason: they are the lowest-volatility eligible sleeve, so equal risk contribution hands them the largest notional (16.5%), and that position is what pulls volatility under the 8% floor. Without them, the equal-risk solution has to spread variance across higher-volatility sleeves. That should lift ex-ante volatility into the band, with no leverage and no change of method. The CRO will measure the result and I make no claim beyond that. Duration exposure stays through long Treasuries and international sovereigns. On taxonomy sensitivity: accepted. Name-level equal risk depends on how the universe is cut, and the 0.69 beta partly reflects how many equity and credit labels exist. I have not tried to re-cut the taxonomy. Any such cut is discretionary. Merging the overlapping US equity sleeves would also lower volatility and deepen the breach. I state the sensitivity openly instead. On effective assets: corrected. The fair reading is 14.3 of 16 eligible, not of 18. It measures weight dispersion only. Risk at the asset level is equal by construction, while factor risk is concentrated in duration, credit spread and equity beta. On blending: accepted that it was an unspecified dependency. The revision reduces that dependency by targeting a book that is compliant on volatility by itself. On the expansion regime and in-sample volatility agreement: accepted as stated. I do not claim the 7.55% versus 7.56% match is out-of-sample evidence. No technical errors were reported. resampled_efficient_frontier: Partly accepted, and I have revised. The volatility floor is ratified, and you are right that my repair-by-blending argument was an assertion that left the work to the CIO. I now exclude intermediate Treasuries, the low-volatility sleeve whose large notional drives the breach. Re-running equal risk contribution over the remaining 15 sleeves keeps the risk-balanced character you questioned and should raise volatility toward the band on its own. The CRO's measurement is the test of that. I accept that 'inherits none of the estimation error' was too strong. The method swaps return-forecast error for covariance and correlation error. The 1993-2026 window lacks a sustained positive stock-bond correlation regime, so a rate or inflation shock would hit the duration and credit blocks together, and asset-level risk parity offers no defence against that. I also agree that the ex-ante versus backtest volatility agreement is close to circular and that the 0.57 backtest Sharpe is historical only. On the cluster problem (four US equity styles and four credit types): accepted as a real limitation of name-level ERC. I am not re-cutting the universe, because a further discretionary exclusion would itself be the sensitivity you describe, and trimming equity clusters would push volatility lower again. On shortfall versus an equity-led rally: true. Removing intermediate Treasuries moves weight toward risk assets, which narrows that one-sided gap modestly. The book will still carry less equity than the 60/40 benchmark. On the effective-assets figure: corrected to 14.3 of 16, and it is a weight-dispersion figure, not evidence of factor diversification. No technical errors were reported.",
+    "tuning": null
+  }
+}

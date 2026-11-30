@@ -1,0 +1,185 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-cvar-minimization",
+    "pipeline_run_id": "claude4",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-11-30T02:43:36.922708Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/resampled_efficient_frontier/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/resampled_efficient_frontier/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4018,
+        "output_tokens": 4218,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.050896800000000006,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 3020730856
+  },
+  "body": {
+    "reviewer_agent_id": "cvar_minimization",
+    "reviewer_category": "non_traditional",
+    "reviewed_agent_id": "resampled_efficient_frontier",
+    "reviewed_category": "return_optimized",
+    "kind": "inter_category",
+    "strengths": [
+      "The premise is stated plainly and is coherent: the CMAs are informative on ranking but noisy, so the optimizer's sensitivity to them should be damped. Resampling is a recognised way to act on that, and the proposal does not oversell it.",
+      "The proposal is candid about the tuning. It reports that the untuned method gives 2.44% volatility and Sharpe 0.62, that gamma was lowered to reach the 8% floor, and that the resulting Sharpe of 0.42 is the price of that. It does not present the tuned portfolio as a better find.",
+      "It names its own invalidating conditions: systematic CMA bias, covariance understating the volatility of the tilted assets, and no gain over covariance-only or equal-weight portfolios. Averaging dampens noise but not bias, and the proposal says so.",
+      "The portfolio is broad, with 13.0 effective assets and 16 of 18 held. It is ex-ante compliant, and the CRO's backtest check finds it compliant as well, including the drawdown limit. Ex-ante volatility (8.00%) and backtest volatility (7.96%) agree.",
+      "It adds a distinctive exposure profile for an ensemble: equity beta of about 0.76 and a real-asset sleeve (REITs, gold, commodities) that is unusual among return-optimized candidates.",
+      "The active weights are internally consistent. The large-cap, intermediate-Treasury and IG-corporate underweights match the stated benchmark, and the +20.3% real-asset active weight and 4.49% tracking error against the 6% budget follow from the table."
+    ],
+    "weaknesses": [
+      "Resampling can only be as good as the CMAs it is centred on. The main tilts (us_value 11.1%, REITs 8.8%, long Treasuries 14.8%, gold and commodities 11.5% together, and us_large_cap cut to 0.2%) all inherit any systematic bias in the judged mu. The method gives no way to tell a robust tilt from a confidently wrong one. A large-cap weight of 0.2% is a strong claim that US large cap is dominated across essentially all draws, and the proposal does not test it against the CMA judgments.",
+      "The diversification the proposal credits to its 'treatment of uncertainty' depends on a free parameter, the 10-year sample length used for the draws. A longer assumed history means less dispersion across draws, less averaging and more concentration. The 13.0 effective assets is therefore partly a product of that choice, not evidence that the method has found robust weights.",
+      "The portfolio sits on the volatility floor by construction. Backtest volatility of 7.96% is just under 8%, so the in-band position depends on covariance error that the method cannot see. Gamma was set to hit the band, not on its merits, and the 0.62 to 0.42 Sharpe loss is the cost of that.",
+      "Drawdown headroom is about 53 bps (-24.47% against -25%), and the CRO scores that component at 0.98. The objective is variance-based and the draws are Gaussian, so nothing in the method looks at drawdown or tail risk. The compliance is incidental and rests on one 1993-2026 path with no 1970s-style inflation regime.",
+      "The premise needs a stable and benign stock-bond correlation. About 34.8% in Treasuries (14.8% short, 5.2% intermediate, 14.8% long), alongside REITs, HY and EM debt, relies on duration diversifying equity risk, as it did through most of the sample. In a 2022-style regime where rates and risk assets fall together, both halves of the book move against it. The real-asset sleeve only partly offsets this and brings its own stress episodes (the 1980 gold collapse, REITs and commodities in a 2008-type liquidity event). An expansion regime does not rule this out.",
+      "The result is an active bet, not a robustified benchmark-like portfolio. The -29.1% equity tilt and 4.49% tracking error rest on CMA rankings, so a sustained US large-cap rally would be costly relative to the benchmark, and the resampling does not hedge that.",
+      "The tuned portfolio shows the same weight (14.8%) in short and long Treasuries, with intermediate at 5.2%. The barbell may be legitimate, but the proposal does not explain it. It would be worth confirming that this reflects CMA and covariance structure and not a numerical artefact of the averaging.",
+      "The comparison between the untuned and tuned versions is loosely described. The proposal calls the untuned portfolio a 'long-only tangency portfolio', which does not depend on gamma, yet it also says gamma is applied inside each draw. The exact objective in each draw should be stated so that 'moving along the resampled frontier' is unambiguous. The backtest Sharpe (0.62) also matches the untuned ex-ante Sharpe. This is probably coincidence and should not be read as validation."
+    ],
+    "technical_errors": [],
+    "score": 0.6,
+    "rationale": "I judge the premise on its own terms: the CMAs carry real information but are noisy, and the covariance and correlation structure is stable enough to trust. The method is a reasonable, well-documented response to estimation noise. The proposal also reports its own limitations unusually honestly, including the tuning, the bias pass-through and the thin volatility and drawdown margins. I found no clear technical error. The score is held to the middle-upper range for three reasons. First, the portfolio's key tilts depend entirely on unvalidated CMA judgments, which resampling cannot correct. Second, the diversification, the volatility placement and the drawdown headroom are products of tuning choices and one historical path, not of anything the method guarantees. Third, the portfolio relies on a duration-diversifies-equity relationship that did not hold in 2022 and would not hold in an inflationary regime. IPS standing is ratified and the portfolio is compliant, so there is no breach to weigh, but the 53 bps drawdown margin and the 7.96% backtest volatility mean that compliance is thin. Its value in an ensemble is the low equity beta and the real-asset sleeve, not a claim of superior risk-adjusted return."
+  }
+}

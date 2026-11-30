@@ -1,0 +1,181 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-tail-risk-parity",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:29:13.518205Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/adversarial_diversifier/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/adversarial_diversifier/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3675,
+        "output_tokens": 2959,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0376208,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1786254804
+  },
+  "body": {
+    "reviewer_agent_id": "tail_risk_parity",
+    "reviewer_category": "non_traditional",
+    "reviewed_agent_id": "adversarial_diversifier",
+    "reviewed_category": "non_traditional",
+    "kind": "intra_category",
+    "strengths": [
+      "The execution matches the stated objective. Maximising tracking variance to the centroid under a Sharpe floor is a convex maximisation, so a vertex or near-vertex solution is expected. A two-asset corner is the method working as designed, not a degenerate input.",
+      "The reported figures are internally consistent. Effective N of 1.6 follows from 17.5/82.5 weights (exp of entropy ≈ 1.59). An 8.14% return at 17.09% volatility implies a risk-free rate near 1.5%, which is plausible for a Sharpe of 0.39. Ex-ante volatility (17.09%) and backtest volatility (17.17%) agree, so the covariance estimate is not the issue. A 13.62% tracking error against the benchmark and 12.82% against the centroid are mutually plausible.",
+      "The proposal is candid about what it is. It calls itself a probe, says the result is mostly geometry, labels the 8.14% return an upper bound, and names the CMA-exploitation risk directly. It also gives a usable invalidation test: whether the REIT and value CMAs are supported independently of the optimiser.",
+      "It gives the CIO a specific, sizeable diagnostic: whether real-asset and value exposure is being left out of a compliant ensemble, and the Sharpe cost of keeping 75% of the maximum while moving this far away. It correctly says IPS limits bind only on the final portfolio."
+    ],
+    "weaknesses": [
+      "The objective rewards risk magnitude as much as difference. Tracking variance to a low-volatility centroid is mostly maximised by picking the highest-volatility assets. The distance from consensus (12.82%) therefore partly records that REITs are volatile, not that they are a missed idea. The case for 'what the conventional methods are leaving out' is asserted without showing that the centroid actually lacks REIT or value exposure.",
+      "The Sharpe floor is not quantified in the case. The unconstrained maximum Sharpe, the floor value, and whether the floor binds are not shown, so a reader cannot check that 0.39 is the ≥75% retention claimed. If the floor binds, the maximum would be about 0.52, and the case should have said so.",
+      "With 82.5% in one REIT exposure, the portfolio carries one sector's risk plus the credit and rate sensitivity of that sleeve. The backtest drawdown of -65.64% (2007-09) is more than 2.5 times the -25% limit. The method has no drawdown, volatility, or per-asset cap, so a vertex is guaranteed to be fragile. Anything beyond a small sleeve is not credible.",
+      "The case lists only two hard breaches (volatility, tracking error). The CRO's backtest check also shows a drawdown breach, and that is the most severe one. The case should have named it, because it governs how small the sleeve must be.",
+      "Both holdings are pro-cyclical and there is no fixed income or other ballast. The portfolio rests on expansion-regime CMAs for just two assets, so a turn in the cycle or a rate shock hits everything at once. A modest CMA error can erase the Sharpe-floor justification, and the proposal concedes that the optimiser may have exploited exactly that error.",
+      "The backtest Sharpe (0.51) exceeds the ex-ante Sharpe (0.39). The two are different quantities, and the sample excludes 2020 and any inflation shock. The gap should not be read as validation of the CMA-based figure, and the tail estimates are a lower bound."
+    ],
+    "technical_errors": [],
+    "score": 0.35,
+    "rationale": "Judged as a probe, the proposal is executed correctly. The solution is a vertex of a convex maximisation, the statistics are coherent, and the case is honest about its limits. Judged as a portfolio, it is weak: two assets, 82.5% in one REIT exposure, three IPS breaches including a drawdown of -65.64% against a -25% limit, and a CRO composite risk score of 0.95. The diagnostic value is also weaker than claimed. Maximising distance to a low-volatility centroid mostly selects high-volatility assets, so it does not show a genuine blind spot in the other proposals. The unquantified Sharpe floor and the omitted drawdown breach in the case also reduce how much weight the CIO can put on it. A small, volatility-capped sleeve is defensible only if the REIT and value CMAs are supported independently of this optimiser. I found no outright technical errors, so the score reflects limited standalone and ensemble usefulness, not misexecution."
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-tail-risk-parity",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:14:54.112439Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/inverse_volatility/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/inverse_volatility/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4085,
+        "output_tokens": 3458,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.043430800000000006,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 2383690419
+  },
+  "body": {
+    "reviewer_agent_id": "tail_risk_parity",
+    "reviewer_category": "non_traditional",
+    "reviewed_agent_id": "inverse_volatility",
+    "reviewed_category": "heuristic",
+    "kind": "inter_category",
+    "strengths": [
+      "The method's premise is stated openly: asset volatility is a usable guide to capital allocation, and returns and correlations are too noisy to estimate. The proposal does not claim the Sharpe of 0.94 as evidence of skill, noting that the CMAs did not shape the weights.",
+      "The proposal is broad. It holds 16 assets with 14.4 effective names and a Herfindahl of 0.076, so no single forecast or position drives the outcome. The weights sum to about 100% and the active weights are consistent with the stated benchmark.",
+      "It names its own main failure modes: credit-spread co-movement, the volatility-floor breach, and zero liquidity. It also states the conditions under which it is invalidated. The CRO's independent figures (48% spread-sensitive debt, equity 33 points underweight, fixed income 23.5 points overweight) match the weight table.",
+      "It handles the IPS breach sensibly. It does not alter the method to force compliance, and it frames the portfolio as a low-estimation-error sleeve whose breach binds only on the CIO's final portfolio.",
+      "The volatility estimate is stress-tested. The backtest volatility of 6.73% and the ex-ante 5.14% both sit below the floor, so the IPS finding does not depend on which figure is trusted."
+    ],
+    "weaknesses": [
+      "Inverse-volatility weighting is optimal only if Sharpe ratios are equal across assets and correlations are roughly constant. The proposal states only the first condition. In a recession correlations are not constant: credit, EM debt and equities converge while Treasuries diversify. The method therefore underweights its best hedge (Treasuries at 15.5%) and overweights the assets most likely to co-move (about 48% in spread-sensitive debt).",
+      "The claim that it carries no forecast error is overstated. It depends entirely on trailing volatility estimates, and these are the least stable input at a regime turn. As of mid-2008, volatilities measured over a benign window will understate spread and equity volatility. The ex-ante 5.14% is about a third below the backtest 6.73% and is probably a floor, not an estimate.",
+      "Inverse volatility reads low volatility as low risk. Here it produces an implicit credit-carry bet that is the largest exposure in the portfolio (usd_em_debt 12.5%, ig_corporates 11.4%). The bet runs against the stated recession regime and is made without any awareness that it is being made. The method cannot tell low volatility from compressed spreads that have not yet repriced.",
+      "The weight ordering raises a question about the volatility inputs. usd_em_debt (12.5%) is weighted above both ig_corporates and intermediate_treasuries (8.7%), which implies EM sovereign debt has lower measured volatility than intermediate Treasuries. That is unusual and may reflect a stale or smoothed return series rather than genuinely low risk. If so, the largest position comes from a degenerate input, not from the method working as designed.",
+      "The portfolio is structurally 3 points or more below the volatility floor, and the method has no parameter that can fix this without turning into a different method. Its value rests entirely on the CIO finding offsetting higher-volatility components. Standalone it is unusable for an 8-12% mandate, and the proposal offers no evidence it is the right sleeve rather than a generic low-risk one.",
+      "Cash and short Treasuries are excluded by design, so the portfolio has no asset that is low in both volatility and credit risk. In a spread-widening recession that is the asset class that would absorb the shock.",
+      "Tracking error of 3.97% comes mostly from a 33-point equity underweight. This is not a deliberate view; it is a by-product of equities being more volatile. The portfolio will lag sharply in an equity rebound, and the proposal gives no assessment of whether that cost is acceptable."
+    ],
+    "technical_errors": [
+      "The notes say 'Eight of the 16 held assets are credit, sovereign or EM debt' and then list only seven names (ig_corporates, hy_corporates, intl_sovereigns, intl_corporates, usd_em_debt, plus the two Treasuries). The count does not match the list, and the Treasuries are not spread-sensitive, so the framing of the credit-correlation argument is imprecise.",
+      "The statement that 'correlation estimation error never reaches it' is true of the weights but not of the reported ex-ante volatility and Sharpe. Those come from a shrunk covariance matrix, and the CRO's finding that it understates realised co-movement means the headline statistics do carry covariance error."
+    ],
+    "score": 0.42,
+    "rationale": "From outside the heuristic framework, the premise being tested is that volatility alone is an adequate proxy for risk contribution, and that correlations and returns carry no information worth using. That premise is weakest in a recession, when correlations among credit-type assets rise and the diversifying role of Treasuries matters most. The proposal is honest, diffuse and transparent, and it makes no false claim about its Sharpe. But its own notes concede that its main bet is on credit risk it does not see, that its volatility is understated by about a third relative to the backtest, and that it cannot reach the IPS band. Concentrating in the lowest-measured-volatility assets is a gamble on stable volatility estimates at the point where they are least stable. The ensemble-sleeve argument is plausible but depends entirely on what it is combined with, and its credit exposure would need to be netted against the other components. The IPS breach is mostly a symptom of a mandate mismatch and not a fatal flaw. I score it below the midpoint: a reasonable low-estimation-error building block, but with a regime-sensitive premise and no standalone fitness for the mandate. A reader should size it using the backtest volatility and check the combined credit and duration exposure before relying on it."
+  }
+}

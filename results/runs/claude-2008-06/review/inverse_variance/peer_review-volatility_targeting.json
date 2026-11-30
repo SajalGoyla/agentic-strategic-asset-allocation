@@ -1,0 +1,185 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-inverse-variance",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:14:54.077726Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/volatility_targeting/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/volatility_targeting/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3827,
+        "output_tokens": 2659,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.034924800000000006,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 2383690419
+  },
+  "body": {
+    "reviewer_agent_id": "inverse_variance",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "volatility_targeting",
+    "reviewed_category": "heuristic",
+    "kind": "intra_category",
+    "strengths": [
+      "Executes the equal-weight base exactly: 17 risky assets at 1/17 (5.9%), cash excluded, fully invested, effective N of 17.0 of 18 with Herfindahl 0.059. Nothing is degenerate and no covariance inversion is involved.",
+      "Uses no CMAs in the weights, so estimation error cannot concentrate the book. The result is broad and low-turnover, and no single sleeve drives it.",
+      "Reports its limits candidly: it names the volatility breach, says it cannot lever, and warns against leaning on the 0.78 Sharpe. It also states the invalidation conditions (correlations going to one, volatility not clustering).",
+      "Ex-ante tracking error of 4.19% and a CRO composite risk of 0.30 are modest. The backtest drawdown of -11.93% and monthly VaR of 2.78% are contained, so the book is a usable low-risk anchor for a blend."
+    ],
+    "weaknesses": [
+      "The method's defining feature did not act. Active cash is 0% and the weights are an unscaled equal-weight book, so this allocation shows nothing about regime responsiveness. The 'reacts to the regime' claim in the case is untested by this output.",
+      "The book is unlevered and sits at 6.05% ex-ante and 7.20% in the backtest, below the ratified 8-12% band. A hard IPS objective is breached, and the only fix is for the CIO to blend in other proposals. The method cannot meet the 10% target it was built around.",
+      "Equal weights ignore asset-level risk. hy_corporates, emerging_markets, commodities and usd_em_debt get the same capital as short_treasuries, so most variance sits in growth- and credit-sensitive sleeves. In a recession, as correlations rise, the 17-name count overstates diversification.",
+      "The benchmark-relative position is unintended. It is 24.7 points underweight equity (us_large_cap -54.1%) and 17.6 points overweight real assets (reits, gold, commodities), with a benchmark beta of 0.71. This is a side effect of equal weighting rather than a view, but it is the most likely source of disappointment in an equity rebound.",
+      "Trailing 12-month volatility looks back only to mid-2007 and lags regime breaks. In a recession it would de-risk late, and the 6.05% versus 7.20% gap suggests the covariance also understates stress correlation.",
+      "Credit and duration exposure is not scaled to risk. long_treasuries, hy_corporates, usd_em_debt and intl_corporates each get 5.9%, and the real-asset allocation rests on thin tail evidence."
+    ],
+    "technical_errors": [
+      "The case says the method 'scales the whole book so realised volatility hits the 10% band midpoint' but also says it cannot lever. These are inconsistent. A scaler capped at 1 returns the unscaled book whenever trailing volatility is at or below target, and that is exactly the observed output (fully invested at 1/17 each). The shortfall is therefore the cap binding, not a 'miss' of the target.",
+      "The proposer's explanation for the gap (the pipeline's covariance differs from the trailing realised volatility used by the scaler) is speculation that the case itself says it cannot confirm. It is not needed to explain the output. It is also misleading, because it presents a design limit (no leverage) as a calibration problem.",
+      "The Sharpe of 0.78 is a CMA-based ex-ante figure and differs from the CRO's realised 0.73. The proposal does acknowledge it is a coincidence of the CMAs, so this is a labelling issue rather than an arithmetic error. Readers should use the backtest figure."
+    ],
+    "score": 0.45,
+    "rationale": "The equal-weight execution is clean: weights, effective N and cash handling are all correct. The proposal is also honest about the breach, and its CRO profile is benign. Its weaknesses are mostly structural. The volatility scaler is capped at 1 and never engaged, so the book is plain equal weight at 6-7% volatility, below the ratified 8-12% floor. The case describes the mechanics inconsistently and misattributes the shortfall to a covariance mismatch. Equal weighting also leaves risk unbalanced and gives an unintended equity underweight against the benchmark. The proposal is a competent, diversified anchor, but it demonstrates none of its own distinguishing logic and would need to be levered up or blended to be useful under the IPS. I score it mid-range: the execution is sound, but the contribution is limited and the narrative is partly wrong."
+  }
+}

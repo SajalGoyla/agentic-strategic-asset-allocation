@@ -1,0 +1,80 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude4",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-11-30T02:35:19.782032Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/cash/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/cash/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/cash/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3881,
+        "output_tokens": 2649,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0713276,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/cash/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "cash",
+    "horizon_years": 3,
+    "expected_return_pct": 3.67,
+    "volatility_pct": 0.6202,
+    "method_range": [
+      3.0019,
+      4.0346
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.65
+        },
+        {
+          "method": "survey_consensus",
+          "weight": 0.35
+        }
+      ],
+      "expected_return_pct": 3.67,
+      "confidence": "medium_high",
+      "dispersion": "tight",
+      "regime_logic": "For cash the regime matters only through the policy path. There is no risk premium to tilt toward. The stage-1 read is marginal expansion at the late-cycle boundary, at low confidence (0.35), with a 20-30% recession probability and sticky above-trend inflation. That argues for some easing from today's 4.03% bill yield over three years, because late-cycle and recession-risk states historically end in cuts. Sticky inflation caps how far and how fast that easing can go. Exhibit 4's late-cycle and recession tilts (toward regime-adjusted and Black-Litterman) do not carry over here. For cash those two methods are the T-bill restated, so tilting toward them would simply anchor on today's yield. I express the regime view as a partial pull from the spot yield toward the long-run bill expectation instead: roughly two-thirds spot, one-third long-run anchor. That fits a 3-year horizon in which some, but not all, normalisation happens.",
+      "valuation_context": "The valuation lens for cash is the policy path (DTB3, DGS1MO, DFF), and the yield_level signal (+0.57) shows the starting bill yield is high against its own history. Key consideration 2 rules out quoting that spot yield as the 3-year CMA. The CMA has to be the expected average overnight rate over the horizon. Three candidates are not independent evidence: historical_erp, regime_adjusted and bl_equilibrium each equal the 4.03% T-bill plus a near-zero 'excess return'. The -0.10% historical excess is ETF fee and tracking drag, not a premium, and BL's equilibrium excess is mechanically zero. Weighting them alongside yield_building_block would count the spot yield three or four times. That is why the auto-blend (3.78%) puts about 78% effective weight on 4.03%. I set all three to zero weight. The only forward-looking counterweight is the SPF BILL10 at 3.00%, which is a 10-year average, longer than our 3-year horizon. Because the near years sit closer to today's rate, it overstates the decline for a 3-year window, which is why it gets 35% rather than half. The tight 1.03pp spread is horizon mismatch between spot and long-run anchors, not a data error.",
+      "signal_alignment": "The composite signal is +0.24. Its strongest positive inputs are yield_level (+0.57), momentum and trend, and these describe the current high carry rather than the forward path. Momentum and trend in a bill index are simply accrued yield, so they confirm that today's rate is high but say nothing about where it averages. Mean_reversion at -0.73 flags that the 36-month return (4.45%) is stretched relative to history, which is consistent with rates drifting lower. Regime_fit (-0.28) also points to below-average cash returns in expansion months. Monetary_policy_alignment (+0.14) is mildly supportive of cash holding up. Net, the signals support keeping the estimate close to the spot yield but not at it. That matches a blend tilted toward yield_building_block with a minority weight on the long-run survey anchor. I hedge against the carry signals rather than extrapolating them.",
+      "rationale": "Final estimate: 3.67%, from a custom blend of 65% yield_building_block (4.03%) and 35% survey_consensus (3.00%). It sits inside the [3.00, 4.03] range, below the auto-blend's 3.78%.\n\nWhy this blend:\n- Cash's CMA is the expected average overnight rate over three years (key consideration 2), not today's bill yield and not a premium.\n- The two genuinely distinct inputs are the spot yield and the long-run bill expectation. Historical, regime-adjusted and BL are T-bill restatements and were excluded to avoid triple-counting 4.03%.\n- With late-cycle risk and some easing likely but bounded by sticky inflation, a roughly two-thirds/one-third pull from spot toward the 10-year anchor is a modest, defensible adjustment rather than a large call.\n\nConsequences to flag:\n- **Risk-free rate for the whole pipeline (key consideration 1).** Under decision 38 this 3.67% becomes the Sharpe denominator for all 18 assets. Moving it from 3.78% to 3.67% slightly raises every risky asset's implied Sharpe. The adjustment was kept small for that reason.\n- **Volatility floor (key consideration 3).** Cash's 0.62% volatility is the universe floor. Variance-minimising PC methods will gravitate to it absent IPS floors, regardless of this CMA.\n- **IPS return objective (key consideration 4).** At 3.67% nominal, cash cannot clear CPI + 3% in any ordinary state, so heavy cash allocations will miss the return objective by construction.\n- **Role (key consideration 5).** Its case rests on liquidity and optionality as the funding account, which no expected-return figure captures.\n\nThe governing IPS (config/ips.yaml) is ratified per the run header. No flow or positioning view is claimed, because runtime web search is not available (decision 26)."
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:20:39.958686Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/short_treasuries/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/short_treasuries/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/short_treasuries/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3760,
+        "output_tokens": 2295,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0637636,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/short_treasuries/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "short_treasuries",
+    "horizon_years": 3,
+    "expected_return_pct": 1.44,
+    "volatility_pct": 1.627,
+    "method_range": [
+      1.4332,
+      2.8322
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.85
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.15
+        }
+      ],
+      "expected_return_pct": 1.44,
+      "confidence": "medium_high",
+      "dispersion": "tight",
+      "regime_logic": "The stage-1 view is a mature expansion that 2019 policy easing has prolonged, with medium confidence and a 20-30% recession probability. Exhibit 4 tilts late-cycle judgments toward valuation and regime methods. For a 1-3 year Treasury sleeve, the valuation method is the starting yield. The regime_adjusted candidate (2.48%) averages the three years after past expansion months, and most of those windows sit inside the 1990-2020 secular fall in yields, so it carries the same tailwind as the historical premium. If the late-cycle risk turns into Fed cuts, the sleeve would gain a little in price. With duration near 2 years against a 3-year horizon, that gain is largely given back as coupons and maturities are reinvested at lower short rates (Key consideration 5). The regime view therefore does not justify moving materially above carry. Rate cuts are a reinvestment risk for this asset, not a source of upside.",
+      "valuation_context": "Carry is almost the whole return (Key consideration 1). The mean of DGS1, DGS2 and DGS3 is 1.42%, which is below the 1.54% T-bill. The front of the curve is flat to inverted out to 3 years, so roll-down is zero to slightly negative (Key consideration 4). The yield_building_block figure of 1.43% includes no roll and needs no upward adjustment for it. Credit loss is zero for Treasuries and the variance add-back is negligible at this volatility. The yield_level signal (-0.20) puts the 2-year yield low against its own history, and a low starting yield predicts low bond returns over a horizon near duration. The historical_erp candidate (2.83%) embeds a +1.29% term premium earned while yields fell for three decades. That is not repeatable from a 1.4% starting point, so I give it zero weight. I drop regime_adjusted for the same reason.",
+      "signal_alignment": "The composite signal is -0.18 and points the same way as the low-yield candidates. Macro alignments are all near zero, which fits the asset's small factor exposures. Regime_fit is -0.38: short Treasuries have historically lagged their unconditional mean in expansions. Relative momentum is weak (-0.78) because risk assets have outrun this sleeve. Mean reversion (+0.27) and 12-1 momentum (+0.12) reflect the 3.4% 1-year return from 2019's rally. That rally is a one-off repricing and has already pulled yields down to the levels that now cap forward returns. The signals therefore support the bottom of the candidate range and give no reason to move toward the historical figures.",
+      "rationale": "I anchor on yield_building_block at 85% weight, following the fixed-income guidance that the starting yield is the strongest single predictor at a horizon near duration. I add Black-Litterman at 15% (1.49%) as an independent cross-check, which lands almost on the same number. The result is 1.44%. I set historical_erp and regime_adjusted to zero because both are inflated by the 1990-2020 secular decline in yields. I leave out the auto-blend for the same reason, since it gives those two methods 31% of its weight on their own confidence scores and reaches 1.84%. That figure would overstate expected carry by about 40bp. Dispersion is tight (1.40pp), and for a near-mechanical asset the remaining gap reflects stale historical inputs rather than genuine disagreement.\n\nKey consideration 2 needs restating for this date. At 1.44% against a 1.54% T-bill and 1.63% volatility, the implied ex-ante Sharpe is about -0.06, not the 0.52 seen in other runs. Downstream return-optimised PC methods should therefore not crowd into this sleeve. They should find it weakly dominated by cash, which has a higher yield, lower volatility and very high correlation with it.\n\nKey consideration 3 still holds: this sleeve and cash are effectively one position and should not be read as diversification. Its role is liquidity and modest recession protection, not return.\n\nConfidence is medium_high rather than high. The main uncertainty is the path of short rates for reinvestment, given a 20-30% recession probability.\n\nThe governing IPS (config/ips.yaml) is ratified."
+    }
+  }
+}

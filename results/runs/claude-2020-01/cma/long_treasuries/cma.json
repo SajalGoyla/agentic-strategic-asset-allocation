@@ -1,0 +1,84 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:20:39.970834Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/long_treasuries/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/long_treasuries/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/long_treasuries/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3755,
+        "output_tokens": 2454,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0669236,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/long_treasuries/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "long_treasuries",
+    "horizon_years": 3,
+    "expected_return_pct": 2.69,
+    "volatility_pct": 11.7803,
+    "method_range": [
+      1.2337,
+      6.7379
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.85
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.1
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.05
+        }
+      ],
+      "expected_return_pct": 2.69,
+      "confidence": "medium",
+      "dispersion": "moderate",
+      "regime_logic": "The stage-1 call is a mature expansion prolonged by the 2019 Fed cuts, with a flat curve and a 20-30% recession probability, at only medium confidence (0.50). For the longest-duration sleeve this is a two-sided setup. If the expansion holds and inflation (score +0.52) firms, a rise in long yields costs roughly 16% of price per 100bp. If the goods-sector soft patch turns into a downturn, the deflation-hedge role and positive convexity pay off disproportionately. Regime logic does not justify the backward-looking methods: regime_adjusted (6.32%) inherits the same 1990-2019 secular yield decline as historical_erp, because every expansion in that sample also had falling yields. I give it only a token 5% weight, standing in for the late-cycle recession tail and convexity optionality that a symmetric covariance matrix misses. I keep historical_erp at zero.",
+      "valuation_context": "Valuation is the decisive input and it is stretched. DGS20/DGS30 average about 1.96%, near the bottom of their history, and the yield_level signal sits at -0.73. Over a long horizon the starting yield is the dominant predictor of bond return. The 3-year horizon is much shorter than the roughly 17-year duration, though, so yield changes over the window can swamp carry in either direction, which is why confidence is only medium. On the term premium (Key consideration 4): the T-bill is 1.54%, so a 1.96% long yield implies a term premium of only about +0.3-0.4%. Model estimates of the term premium have been near zero or negative for much of the past decade. I assume a small, roughly zero to slightly positive term premium. That is consistent with the yield anchor and with Black-Litterman's slightly negative equilibrium excess return (-0.31%), which reflects long Treasuries' hedging value against an equity-heavy market. The +5.2% historical excess return would require yields to fall a further several hundred basis points from under 2%. That is not repeatable, so historical_erp is excluded rather than averaged in.",
+      "signal_alignment": "The composite signal is mildly bearish at -0.21, and its parts conflict. Strong 12-1 momentum (+0.51) and relative momentum (+0.33) reflect the 2019 rally (1y return +14%), which simply moved the starting yield lower and the forward return with it. Trend (-0.13) is already fading, and the macro alignment signals are essentially zero. The valuation signal (-0.73) is the one with a structural link to forward bond returns. It argues against tilting above the yield anchor, and it is why the blend sits near 2.65% rather than drifting toward the auto-blend's 3.55%. The small Black-Litterman weight hedges toward the low end. The 5% regime weight keeps a modest nod to the recession and deflation upside. These two roughly offset, leaving the estimate a few basis points above the pure yield candidate.",
+      "rationale": "I anchor on yield_building_block (85%, 2.65%: 1.96% starting yield, zero credit loss, 0.69pp variance add-back), the strongest candidate for a default-free Treasury per the fixed-income guidance. Black-Litterman gets 10% (1.23%), reflecting a near-zero or negative term premium and the CAPM hedge discount. Regime_adjusted gets 5% (6.32%), a small allowance for convexity and late-cycle deflation-shock optionality. The result is 0.85×2.65 + 0.10×1.23 + 0.05×6.32 = 2.69%, within [1.23, 6.74].\n\nI depart from the 3.55% auto-blend deliberately. Its 31% combined weight on historical_erp and regime_adjusted imports the 1990-2019 bull market in duration, which cannot recur from a sub-2% starting yield. Historical_erp therefore gets zero weight. The implied Sharpe is low, about 0.10 (2.69% less a 1.54% T-bill, over 11.78% vol). That fits a sleeve whose value lies mainly in diversification and tail-hedging, not standalone return.\n\nThis is not a riskless or defensive return. At roughly 17 years of duration, a 100bp yield rise from these levels would erase about five years of carry and produce equity-like drawdowns. Portfolios holding this sleeve should be sized against the IPS -25% drawdown limit. The governing IPS (config/ips.yaml) is recorded as ratified for this run. Confidence is medium: the yield anchor is reliable, but the 3-year horizon is short relative to duration."
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:20:39.987471Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/intl_sovereigns/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/intl_sovereigns/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/intl_sovereigns/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3774,
+        "output_tokens": 2389,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.06569960000000001,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/intl_sovereigns/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "intl_sovereigns",
+    "horizon_years": 3,
+    "expected_return_pct": 1.2,
+    "volatility_pct": 8.0059,
+    "method_range": [
+      0.6829,
+      4.3265
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.6
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.2
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.2
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.0
+        }
+      ],
+      "expected_return_pct": 1.2,
+      "confidence": "low",
+      "dispersion": "moderate",
+      "regime_logic": "The stage-1 call is a mature expansion that 2019 easing extended, with late-cycle risk still live. This is held at medium confidence (0.50), with recession probability put at 20-30%. For an unhedged ex-US sovereign holding, the regime matters mainly through the dollar, not through duration. Late in a US-led expansion, with the Fed still holding a positive rate gap over the ECB and BoJ, the dollar has tended to stay firm. A recession scare could cut either way: there is some local duration rally, but also a dollar safe-haven bid. The regime-adjusted candidate captures this. Excess returns in the three years after past expansion months averaged -0.74% a year, against +1.82% unconditionally, so the regime has historically been a poor one for this asset relative to cash. The regime_fit signal (-0.15) agrees. Exhibit 4's late-cycle tilt is toward valuation and regime-adjusted methods. Here the valuation method is the yield building block, so I weight that block and the regime-adjusted candidate. Black-Litterman gets a modest weight as a cross-check.",
+      "valuation_context": "The valuation lens is local long yields, and they sit near historic lows. The simple mean of the German, Japanese, UK, French and Canadian 10-year yields is 0.36%. Bunds and JGBs are at or below zero, and the yield_level signal is -0.69. The starting yield is the best predictor of a bond's return over a horizon near duration. That puts the local-currency return close to 0.4% before the variance add-back, which brings the candidate to 0.68%. There is one known bias in the input: it is a simple five-country mean rather than index weights. A heavier Japan weight would pull it lower, while the index's peripheral and Australian holdings would pull it somewhat higher; on balance it is a fair anchor. The decisive point is Key consideration 1: this is a currency position wearing a bond label. My base assumption is that the trade-weighted dollar is roughly flat over the three years, with currency treated as a random walk. Forward-premium evidence means I do not credit the roughly 1-1.5pp uncovered-interest-parity appreciation that the rate gap would imply. Currency therefore supplies variance but no expected return beyond a small allowance. That allowance enters through the Black-Litterman and regime-adjusted weights, which lift the estimate above the bare yield. Per Key consideration 4, all evidence here is unhedged. I have not used hedged-index returns or hedged carry, which would include a hedge pickup of roughly 1.5-2pp.",
+      "signal_alignment": "The composite signal is -0.35 and bearish, and it confirms the low end of the candidate range rather than the high end. The bearishness comes from valuation (yield_level -0.69) and from relative momentum (-0.67, near the bottom of the 18 asset classes). The macro alignment signals are all close to zero (between -0.03 and +0.02), consistent with exchange rates rather than macro factors driving the return. Short-run trend and 12-1 momentum are marginally positive (+0.02, +0.05), reflecting the strong past year (+5.58%). That strength came from a duration rally that pushed yields further below zero, which mechanically lowers forward returns. The trailing 5-year and 10-year returns of about 1.4% are closer to what today's starting point implies than the 5.3% since 1990. I lean with the signals rather than hedging against them.",
+      "rationale": "Final estimate: 1.20%, a custom blend of yield_building_block 60%, regime_adjusted 20% and bl_equilibrium 20%. historical_erp gets zero weight. Per Key consideration 2, its 4.33% was earned from a 1990s-2000s carry starting point that no longer exists, so it is structurally inapplicable here. The auto-blend gave it 21%, and removing it is the main reason I depart from the blend's 2.08%. The yield block is the strongest single anchor for a bond near its duration, so it carries the most weight. I do not take it alone, because the holding is unhedged. The 20% each on Black-Litterman (2.36%) and regime-adjusted (1.60%) is a deliberately modest allowance for currency and equilibrium-premium uncertainty, under a base case of a flat dollar. The 1.20% sits below the 1.54% T-bill, giving an expected excess return of about -0.34pp on 8.01% volatility, an ex-ante Sharpe near -0.04. Per Key consideration 3, that is the weakest risk-adjusted profile in the universe, and I state it plainly rather than nudge the number up to avoid a negative premium. Any role for this asset in the portfolio rests on dollar diversification, not on expected return. Per Key consideration 5, that currency leg overlaps intl_corporates, so the two together diversify less than two line items suggest. Confidence is low because exchange-rate variance dominates and no method forecasts the dollar. Governing IPS (config/ips.yaml) status: ratified."
+    }
+  }
+}
