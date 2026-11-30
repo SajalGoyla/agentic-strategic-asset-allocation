@@ -1,0 +1,138 @@
+# Stress scenarios for the stress skill (Phase 4; `uv run saa-skill stress --run-id <run>`).
+#
+# Historical windows replay the actual monthly returns of all 18 asset classes over a crisis,
+# from the first month-end of the window to the last, with the portfolio held at its weights
+# and rebalanced quarterly (as the CRO's backtest is). Windows are calendar facts; the
+# months are inclusive month-ends.
+#
+# Hypothetical shocks are one-step moves, in percent, per asset class. They are ours, sized from
+# the historical windows above and from duration arithmetic for the rate shock (a bond moves by
+# about -duration x the change in its yield); every figure is [proposed].
+
+historical:
+  - name: bond_rout_1994
+    description: Fed tightening surprise; Treasuries and mortgages sell off
+    start: 1994-02-28
+    end: 1994-11-30
+  - name: ltcm_russia_1998
+    description: Russian default and the LTCM unwind; credit and EM sell off
+    start: 1998-07-31
+    end: 1998-09-30
+  - name: dot_com_bust
+    description: US equities fall about 45% from the March 2000 peak
+    start: 2000-04-30
+    end: 2002-09-30
+  - name: global_financial_crisis
+    description: Lehman and the credit crisis, peak to trough of US equities
+    start: 2007-11-30
+    end: 2009-02-28
+  - name: euro_crisis_2011
+    description: Euro sovereign stress and the US downgrade
+    start: 2011-05-31
+    end: 2011-09-30
+  - name: taper_tantrum_2013
+    description: Bond yields jump on the Fed's tapering signal
+    start: 2013-05-31
+    end: 2013-06-30
+  - name: china_oil_2015
+    description: China devaluation and the oil collapse
+    start: 2015-06-30
+    end: 2016-02-29
+  - name: q4_2018
+    description: Fed tightening and growth scare
+    start: 2018-10-31
+    end: 2018-12-31
+  - name: covid_crash
+    description: The February-March 2020 crash
+    start: 2020-02-29
+    end: 2020-03-31
+  - name: inflation_shock_2022
+    description: Stocks and bonds fall together as rates rise
+    start: 2022-01-31
+    end: 2022-10-31
+
+hypothetical:
+  - name: equity_crash
+    description: A 30% equity drawdown with a flight to quality
+    default_pct: 0.0
+    shocks_pct:
+      us_large_cap: -30
+      us_small_cap: -35
+      us_value: -30
+      us_growth: -33
+      intl_developed: -30
+      emerging_markets: -35
+      reits: -30
+      hy_corporates: -10
+      usd_em_debt: -12
+      ig_corporates: -3
+      intl_corporates: -4
+      short_treasuries: 0.5
+      intermediate_treasuries: 4
+      long_treasuries: 8
+      intl_sovereigns: 2
+      gold: 5
+      commodities: -15
+  - name: stagflation
+    description: Inflation surprise with weak growth; real assets the only refuge
+    default_pct: 0.0
+    shocks_pct:
+      us_large_cap: -20
+      us_small_cap: -22
+      us_value: -15
+      us_growth: -25
+      intl_developed: -20
+      emerging_markets: -22
+      reits: -15
+      short_treasuries: -1
+      intermediate_treasuries: -7
+      long_treasuries: -15
+      ig_corporates: -9
+      hy_corporates: -12
+      intl_sovereigns: -8
+      intl_corporates: -9
+      usd_em_debt: -15
+      gold: 15
+      commodities: 20
+      cash: 0.5
+  - name: rates_up_200bp
+    description: A parallel 200bp rise in yields; bonds lose about duration x 2%
+    default_pct: 0.0
+    shocks_pct:
+      short_treasuries: -3.8
+      intermediate_treasuries: -15
+      long_treasuries: -34
+      ig_corporates: -16
+      hy_corporates: -8
+      intl_sovereigns: -16
+      intl_corporates: -14
+      usd_em_debt: -14
+      us_large_cap: -8
+      us_small_cap: -10
+      us_value: -6
+      us_growth: -12
+      intl_developed: -8
+      emerging_markets: -10
+      reits: -12
+      gold: -5
+  - name: stock_bond_correlation_flip
+    description: Stocks and bonds fall together, as in 2022
+    default_pct: 0.0
+    shocks_pct:
+      us_large_cap: -20
+      us_small_cap: -22
+      us_value: -15
+      us_growth: -28
+      intl_developed: -18
+      emerging_markets: -20
+      reits: -25
+      short_treasuries: -3
+      intermediate_treasuries: -12
+      long_treasuries: -25
+      ig_corporates: -15
+      hy_corporates: -12
+      intl_sovereigns: -14
+      intl_corporates: -15
+      usd_em_debt: -18
+      gold: 0
+      commodities: 10

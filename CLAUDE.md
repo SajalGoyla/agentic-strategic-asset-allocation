@@ -50,6 +50,12 @@ uv run saa-agent peer-review --run-id <run> [--no-llm]  # stage 5: two reviews p
 uv run saa-agent vote --run-id <run> [--no-llm]  # stage 5: Borda ballots + tally
 uv run saa-agent revise --run-id <run> [--no-llm]  # stage 5: the shortlist revises
 uv run saa-agent cio --run-id <run> [--no-llm]     # stage 6: allocation + board memo
+uv run saa-skill stress --run-id <run>    # Phase 4: crisis replays and shocks
+uv run saa-skill evaluate --run-id <run>  # Phase 4: what the recommendation did after as_of
+uv run saa-run --as-of <d> --run-id <run> [--no-llm] [--cap-usd 8] [--from <stage>]  # everything
+uv run saa-backtest run --name <n> --start <d> --end <d> --every 6   # free runs at many dates
+uv run saa-backtest regimes|sensitivity ...  # regime stress test | policy-setting sensitivity
+uv run saa-dashboard                      # Streamlit dashboard (`uv sync --extra viz`)
 uv run saa-contracts                      # regenerate schemas/ after changing a contract
 ```
 
@@ -70,7 +76,10 @@ src/saa/
   skills/     deterministic, no LLM: historical_analysis/ · macro_regime/ · covariance/
               cma_methods/ · signals/ · scenarios/ · asset_class_report/ ·
               portfolio_construction/ · risk/ · peer_review/ · method_scoring/ · voting/ ·
-              ensemble/
+              ensemble/ · evaluation/ · stress/
+  orchestrate.py  `saa-run`: every stage in order, resumable, one spend cap
+  backtest.py     `saa-backtest`: free runs at many dates, regime and sensitivity tests
+  viz/            dashboard: loaders, Plotly figures, Streamlit app
   agents/     LLM agents: macro/ · cma_judge/ · covariance/ · pc/ · pc_researcher/ · cro/ ·
               peer_review/ · vote/
               revision/ · cio/
@@ -78,6 +87,7 @@ src/saa/
               description files of Exhibit 3)
 schemas/      generated JSON Schemas — never edit by hand
 results/runs/ tracked: one folder per pipeline run (agent outputs, reports, board memo)
+results/backtests/ tracked: backtest, regime and sensitivity summaries (aggregates only)
 data/         git-ignored: raw payloads, curated parquet, ingestion logs
 ```
 
@@ -100,7 +110,8 @@ data/         git-ignored: raw payloads, curated parquet, ingestion logs
 - Pipeline runs are written to the tracked `results/runs/<run_id>/` and committed with the
   work that produced them. A contract may quote an aggregate (a payout yield, a CAPE) but never
   carry licensed rows or a return series; check before committing a run from a new stage.
-  Throwaway runs go elsewhere with `--run-dir` or `SAA_RUNS_DIR`.
+  Throwaway runs go elsewhere with `--run-dir` or `SAA_RUNS_DIR`; backtest runs go to the
+  git-ignored `data/backtests/`, and only their aggregates to `results/backtests/`.
 
 **Contracts**
 - Change a contract model → `uv run saa-contracts` → `uv run pytest` → bump `SCHEMA_VERSION`

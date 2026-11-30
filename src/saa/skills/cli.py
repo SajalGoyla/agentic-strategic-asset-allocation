@@ -128,6 +128,16 @@ def main(argv: list[str] | None = None) -> int:
         "--regime-history",
         help="regime_history.json from a macro-agent run (default: score the history now)",
     )
+
+    ev = sub.add_parser("evaluate", help="realised outcomes after the as-of date (Phase 4)")
+    ev.add_argument("--run-id", required=True, help="the run holding cio_decision.json")
+    ev.add_argument("--run-dir", help="override the run directory entirely")
+    ev.add_argument("--as-of", help="the run's information date YYYY-MM-DD (default: today)")
+
+    st = sub.add_parser("stress", help="historical-window and hypothetical stress tests")
+    st.add_argument("--run-id", required=True, help="the run holding cio_decision.json")
+    st.add_argument("--run-dir", help="override the run directory entirely")
+    st.add_argument("--as-of", help="the run's information date YYYY-MM-DD (default: today)")
     args = parser.parse_args(argv)
 
     logging.basicConfig(
@@ -310,6 +320,26 @@ def main(argv: list[str] | None = None) -> int:
         result = run_method_scoring(run, store, config=config, regime_labels=labels)
         print(render_report(result).split("## Inputs")[0])
         print(f"Report: {write_report(result, run)}")
+
+    if args.command == "evaluate":
+        from saa.skills.evaluation import evaluate_run, render_report, write_outputs
+
+        store = DataStore(config)
+        run = RunContext.create(config, as_of=args.as_of, run_id=args.run_id, root=args.run_dir)
+        body = evaluate_run(run, store, config)
+        written = write_outputs(body, run, store.provenance())
+        print(render_report(body))
+        print(f"Wrote {', '.join(str(p) for p in written)}")
+
+    if args.command == "stress":
+        from saa.skills.stress import render_report, stress_run, write_outputs
+
+        store = DataStore(config)
+        run = RunContext.create(config, as_of=args.as_of, run_id=args.run_id, root=args.run_dir)
+        body = stress_run(run, store, config)
+        written = write_outputs(body, run, store.provenance())
+        print(render_report(body))
+        print(f"Wrote {', '.join(str(p) for p in written)}")
     return 0
 
 

@@ -1213,3 +1213,71 @@ the CIO took the meta-optimisation. The covariance agent now also sees, per esti
 volatility risk parity reaches under it, so it can see when a matrix will make the floor bind.
 `--no-llm` still keeps Ledoit-Wolf. Schema 5.3.0 (`CovarianceBody.regime_weights`).
 
+### 66. Every stage has a free path, and one command runs them all — settled, 2026-11-29
+Phase 4 needs the pipeline at many past dates. A paid run costs about $5.50, and the paper
+itself notes that an LLM trained on the period cannot give a clean out-of-sample test (§5.1),
+so the systematic backtest runs without a model. Two stages had no free path:
+
+- **Macro** (`saa-agent macro --no-llm --run-id ...`) now writes `macro-view.json` with the
+  rule-based call as the judgment: the scorer's regime and confidence, and a fixed recession
+  band per regime (expansion 10-20%, late cycle 25-40%, recession 70-90%, recovery 15-25%;
+  [proposed], used only by the regime-blend covariance). The narrative says no model was
+  consulted. Without `--run-id`/`--out` it still only prints, as before.
+- **CMA judge** (`saa-agent cma-judge --no-llm`) accepts each asset's auto-blend, Exhibit 4
+  step 5's third option, written as produced by script with no model call.
+
+`saa-run` (`src/saa/orchestrate.py`) chains the fifteen commands CLAUDE.md lists, in process,
+through the same two CLIs, so a run from it and a run typed by hand cannot differ. It resumes
+(`--from`/`--to`), enforces one spend cap across the run (`--cap-usd`, recomputed from the
+headers before each paid stage), and treats `cma-validate` as a report rather than a gate: a CMA
+outside its expected range at a past date is a finding about that date.
+
+The first historical run (as of 2008-06-30) exposed one bug: with only 19 months labelled
+recession before mid-2008, the regime-conditional estimator raised and stopped stage 3. The
+regime estimators are now left off the covariance agent's menu when they lack months.
+
+### 67. Evaluation and stress are contracts, written after the run — settled, 2026-11-29
+`evaluation.json` holds what every portfolio of a run (recommendation, benchmark, 1/N, each
+candidate) did over 12, 36 and 60 months after the as-of date, quarterly-rebalanced as the
+CRO's backtest is: return, volatility, drawdown, Sharpe against realised cash, real return
+against realised CPI, the ex-ante forecast beside it, and the IPS limits checked on what
+happened. It is the one stage that reads past `as_of`, deliberately and after the run, and it
+carries aggregates only. `stress.json` replays ten historical crises and applies four
+hypothetical shocks (`config/stress.yaml`, shocks [proposed]) to the same portfolios. Both
+live under `evaluation/` in the run, schema 5.4.0.
+
+### 68. The backtest runs the free pipeline semiannually, 2001-2025 — settled, 2026-11-29
+`saa-backtest run` runs `saa-run --no-llm` at every date in parallel processes, writes the
+runs to `data/backtests/<name>/` (git-ignored: about 3 MB each) and the aggregate to the tracked
+`results/backtests/<name>/summary.{json,md}`: per date, the recommendation against the
+benchmark over complete 12- and 36-month windows, and every method's average out-of-sample
+outcome. Semiannual from 2001-06 (the first date with eight years of all-asset history behind
+it) to 2025-06 (the last with a full year after it): 49 runs.
+
+What it does not test: the LLM judgments. Those enter only through the paid runs at chosen
+dates (`saa-backtest summarize --runs ...`), with the paper's caveat that the model has read
+about the period. The macro data is the latest vintage except for the 8 of 62 series with
+ALFRED vintages, so a past regime call sees some revisions it could not have seen; the asset
+returns, the CMAs' inputs and the covariance are point-in-time through `available_from`.
+
+### 69. Regime stress: force the macro call on the free path — settled, 2026-11-29
+The plan's "alternate macro regimes" stress test is `saa-run --no-llm --force-regime <r>`:
+the latest month is relabelled (confidence 0.75, [proposed]) in both the macro view and the
+regime history. For the label to reach every stage, the stages that used to rescore the
+history from the lake (covariance, peer review, vote, CIO) now read the run's own
+`regime_history.json` when it has one; the same scorer wrote it, so normal runs are
+unchanged. `saa-backtest regimes` runs one date as scored and under all four regimes and
+tabulates the CIO's decisions. Forcing is refused on the paid path: it is a stress test of the
+machinery, not a way to make an LLM argue a regime it does not see.
+
+### 70. The dashboard is a Streamlit app over the tracked results — settled, 2026-11-29
+The plan's §7: macro scorecard, capital-flow diagram, CMA method comparison and board-memo
+viewer, plus stress, out-of-sample and backtest views. `src/saa/viz/` splits it into loaders
+(`data.py`, through the contract registry so the dashboard validates what it shows), pure
+Plotly figures (`figures.py`, testable without a browser) and the app (`app.py`). It reads only
+`results/`, never the lake, so anyone with the repository sees every chart. Streamlit and
+Plotly are an optional extra (`uv sync --extra viz`) so the core install stays lean. The
+capital flow is ensemble weight x candidate weight; where the CIO's repair moved assets rather
+than candidates, a "CIO repair" node carries the difference so the diagram sums to the
+allocation.
+

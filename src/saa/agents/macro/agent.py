@@ -33,7 +33,8 @@ from saa.contracts import (
     RegimeMonth,
     write,
 )
-from saa.contracts.macro import DIMENSIONS
+from saa.contracts.base import Confidence
+from saa.contracts.macro import DIMENSIONS, DimensionRationale, RecessionProbability, Regime
 from saa.data.store import DataStore
 from saa.llm import LlmClient, tier_for
 from saa.macro_scoring_config import MacroScoringConfig, cross_validate
@@ -206,6 +207,65 @@ def render_report(view: AgentOutput, panel: ScorePanel) -> str:
     return "\n".join(lines) + "\n"
 
 
+# Recession probability for the no-LLM path, by regime (percent, low-high). The rule-based
+# scorer classifies but does not estimate a probability; these bands only feed the regime-blend
+# covariance (decision 65) in free runs, and say so in the narrative [proposed].
+FALLBACK_RECESSION_PCT = {
+    "expansion": (10.0, 20.0),
+    "late_cycle": (25.0, 40.0),
+    "recession": (70.0, 90.0),
+    "recovery": (15.0, 25.0),
+}
+
+
+# Confidence written for a forced regime: high enough that the regime-blend covariance leans on
+# it, as a confident call would (decision 65) [proposed].
+FORCED_CONFIDENCE = 0.75
+
+
+def _confidence_label(score: float) -> Confidence:
+    if score >= 0.75:
+        return Confidence.HIGH
+    if score >= 0.55:
+        return Confidence.MEDIUM_HIGH
+    if score >= 0.35:
+        return Confidence.MEDIUM
+    return Confidence.LOW
+
+
+def fallback_judgment(panel: ScorePanel) -> MacroJudgment:
+    """The rule-based call written as a judgment, for runs without a model (Phase 4).
+
+    Historical backtests run the whole pipeline free; every later stage reads the macro view, so
+    it has to exist. The regime and confidence are the scorer's own; the recession band is the
+    fixed table above; the text says plainly that no model was consulted.
+    """
+    regime = str(panel.regimes.iloc[-1])
+    score = float(panel.confidence.iloc[-1])
+    latest = panel.latest()
+    low, high = FALLBACK_RECESSION_PCT[regime]
+    return MacroJudgment(
+        regime=Regime(regime),
+        regime_qualifier=None,
+        confidence=_confidence_label(score),
+        confidence_score=score,
+        recession_probability=RecessionProbability(low_pct=low, high_pct=high),
+        dimension_rationales=[
+            DimensionRationale(
+                dimension=d,
+                rationale=f"Rule-based score {latest[d]:+.2f}; no model was consulted.",
+            )
+            for d in DIMENSIONS
+        ],
+        key_risks=["No model judgment: the regime is the rule-based classification alone."],
+        narrative=(
+            f"Rule-based classification only (--no-llm): {regime} at confidence {score:.2f}. "
+            f"The recession probability is the fixed {low:.0f}-{high:.0f}% band for this regime, "
+            "not an estimate."
+        ),
+    )
+
+
 # -------------------------------------------------------------------------------- the agent
 def run(
     *,
@@ -218,8 +278,13 @@ def run(
     history_start: str = DEFAULT_HISTORY_START,
     point_in_time: bool = False,
     seed: int | None = None,
+    no_llm: bool = False,
+    force_regime: str | None = None,
 ) -> MacroRun:
-    """Score the four dimensions, classify the regime, and write the contract files."""
+    """Score the four dimensions, classify the regime, and write the contract files.
+
+    ``no_llm`` writes the rule-based call as the judgment (``fallback_judgment``) and spends
+    nothing, so a historical backtest can run every stage for free."""
     config = config or load_config()
     store = store or DataStore(config)
     scoring = load_scoring_config(config)
@@ -235,6 +300,15 @@ def run(
         point_in_time=point_in_time,
     )
 
+    if force_regime is not None:
+        # A regime stress test (Phase 4): the latest month is relabelled, so the macro view,
+        # the regime history and everything downstream that conditions on the regime see it.
+        if not no_llm:
+            raise ValueError("force_regime is a stress test of the free path; pass no_llm")
+        Regime(force_regime)  # a typo fails here, not three stages later
+        panel.regimes.iloc[-1] = force_regime
+        panel.confidence.iloc[-1] = FORCED_CONFIDENCE
+
     dimensions = to_dimension_scores(panel, scoring, store)
     scores = MacroScores(
         dimensions=dimensions,
@@ -244,14 +318,21 @@ def run(
         point_in_time=panel.point_in_time,
     )
 
-    client = llm or LlmClient()
-    judged = client.judge(
-        MacroJudgment,
-        system=system_prompt(),
-        prompt=build_prompt(dimensions, panel, as_of=as_of_date, ips_status=config.ips.status),
-        tier=tier_for("macro"),
-    )
-    judgment: MacroJudgment = judged.value
+    if no_llm:
+        judgment = fallback_judgment(panel)
+        calls: list = []
+        producer = Producer.SCRIPT
+    else:
+        client = llm or LlmClient()
+        judged = client.judge(
+            MacroJudgment,
+            system=system_prompt(),
+            prompt=build_prompt(dimensions, panel, as_of=as_of_date, ips_status=config.ips.status),
+            tier=tier_for("macro"),
+        )
+        judgment = judged.value
+        calls = [judged.call]
+        producer = Producer.HYBRID
 
     def header_for(contract: str, produced_by: Producer, calls) -> Header:
         return Header(
@@ -269,7 +350,7 @@ def run(
         )
 
     view = AgentOutput[MacroViewBody](
-        header=header_for("macro_view", Producer.HYBRID, [judged.call]),
+        header=header_for("macro_view", producer, calls),
         body=MacroViewBody(scores=scores, judgment=judgment),
     )
     history = AgentOutput[RegimeHistoryBody](
