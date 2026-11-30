@@ -39,7 +39,13 @@ from saa.contracts import (
     SignalsBody,
     read,
 )
-from saa.contracts.asset_class import CMA_CONTRACT, HistoricalStatsBody
+from saa.contracts.asset_class import (
+    CMA_CONTRACT,
+    HistoricalStatsBody,
+    MethodWeight,
+    SelectionMode,
+)
+from saa.contracts.base import Confidence
 from saa.llm import LlmClient, tier_for
 from saa.run import RunContext
 
@@ -76,11 +82,11 @@ class JudgedAsset:
     body: CmaBody
     evidence: AssetEvidence
     attempts: int
-    call: ModelCall
+    call: ModelCall | None
 
     @property
     def cost_usd(self) -> float:
-        return self.call.cost_usd or 0.0
+        return (self.call.cost_usd or 0.0) if self.call else 0.0
 
 
 @dataclass
@@ -372,6 +378,41 @@ def judge_asset(
     )
 
 
+def fallback_asset(evidence: AssetEvidence) -> JudgedAsset:
+    """Exhibit 4 step 5's third option, "accept blend", for runs without a model (Phase 4).
+
+    The auto-blend is the confidence-weighted average of the available methods, so it always
+    lies inside the method range the contract enforces. The text says no model was consulted.
+    """
+    methods = evidence.methods
+    blend = next(m for m in methods.available if m.method is CmaMethodId.AUTO_BLEND)
+    judgment = CmaJudgment(
+        selection=SelectionMode.AUTO_BLEND,
+        method_weights=[MethodWeight(method=CmaMethodId.AUTO_BLEND, weight=1.0)],
+        expected_return_pct=float(blend.expected_return_pct),
+        confidence=Confidence.MEDIUM,
+        dispersion=evidence.dispersion,
+        regime_logic="No model was consulted (--no-llm); the regime was not applied.",
+        valuation_context="No model was consulted (--no-llm).",
+        signal_alignment="No model was consulted (--no-llm).",
+        rationale=(
+            "Accepted the auto-blend, the confidence-weighted average of the available methods "
+            "(Exhibit 4 step 5), because this run has no model judgment."
+        ),
+    )
+    body = CmaBody(
+        asset_id=evidence.asset_id,
+        horizon_years=methods.horizon_years,
+        expected_return_pct=judgment.expected_return_pct,
+        volatility_pct=methods.volatility_pct,
+        method_range=methods.method_range,
+        judgment=judgment,
+    )
+    return JudgedAsset(
+        asset_id=evidence.asset_id, body=body, evidence=evidence, attempts=0, call=None
+    )
+
+
 def run_cma_judge(
     run: RunContext,
     *,
@@ -379,6 +420,7 @@ def run_cma_judge(
     llm: LlmClient | None = None,
     assets: list[str] | None = None,
     workers: int = DEFAULT_WORKERS,
+    no_llm: bool = False,
 ) -> CmaJudgeResult:
     """Judge every asset's CMA and write ``cma/<asset>/cma.json``.
 
@@ -387,7 +429,7 @@ def run_cma_judge(
     pipeline carries on past a flaky source.
     """
     config = config or load_config()
-    llm = llm or LlmClient()
+    llm = None if no_llm else (llm or LlmClient())
     ids = assets or [a.id for a in config.universe.assets]
     macro = _load_macro(run)
     system = system_prompt()
@@ -404,6 +446,8 @@ def run_cma_judge(
 
     def work(asset_id: str) -> tuple[str, JudgedAsset | Exception]:
         try:
+            if llm is None:
+                return asset_id, fallback_asset(evidence[asset_id])
             return asset_id, judge_asset(
                 evidence[asset_id],
                 macro,
@@ -436,11 +480,11 @@ def run_cma_judge(
             CMA_CONTRACT,
             AGENT,
             item.body,
-            produced_by=Producer.HYBRID,
+            produced_by=Producer.HYBRID if item.call else Producer.SCRIPT,
             asset_id=asset_id,
             inputs=inputs,
             report_path=report,
-            model_calls=[item.call],
+            model_calls=[item.call] if item.call else None,
         )
 
     log.info(

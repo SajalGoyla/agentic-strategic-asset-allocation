@@ -37,6 +37,11 @@ def _add_macro(sub) -> None:
         help="deterministic scoring only: no API key needed, no spend, no judgment written",
     )
     macro.add_argument("--cap-usd", type=float, help="stop the run at this spend")
+    macro.add_argument(
+        "--force-regime",
+        choices=["expansion", "late_cycle", "recession", "recovery"],
+        help="stress test: relabel the latest month (with --no-llm only)",
+    )
     macro.add_argument("--seed", type=int, help="recorded in every header")
 
 
@@ -44,6 +49,25 @@ def _run_macro(args, config) -> int:
     from saa.agents.macro import agent as macro_agent
 
     store = DataStore(config)
+
+    if args.no_llm and (args.run_id or args.out):
+        # A pipeline run needs the view written, even without a model (Phase 4 backtests).
+        result = macro_agent.run(
+            as_of=args.as_of,
+            config=config,
+            store=store,
+            out_dir=Path(args.out) if args.out else None,
+            pipeline_run_id=args.run_id,
+            history_start=args.history_start,
+            point_in_time=args.point_in_time,
+            seed=args.seed,
+            no_llm=True,
+            force_regime=args.force_regime,
+        )
+        print(result.report)
+        for name, path in result.paths.items():
+            print(f"  {name:<8} {path}")
+        return 0
 
     if args.no_llm:
         from saa.skills.macro_regime import score_history
@@ -95,6 +119,11 @@ def _add_cma_judge(sub) -> None:
     judge.add_argument("--assets", nargs="+", help="asset ids (default: all 18)")
     judge.add_argument("--workers", type=int, default=4, help="assets judged concurrently")
     judge.add_argument("--cap-usd", type=float, help="stop the stage at this spend")
+    judge.add_argument(
+        "--no-llm",
+        action="store_true",
+        help="accept each asset's auto-blend: no API key needed, no spend (for backtests)",
+    )
 
 
 def _add_covariance(sub) -> None:
@@ -123,7 +152,11 @@ def _run_covariance(args, config) -> int:
     store = DataStore(config)
     llm = None if args.no_llm else LlmClient(budget=Budget(cap_usd=args.cap_usd))
     result = run_covariance(
-        run, store, config=config, llm=llm, regime_labels=_regime_labels(store, config, run.as_of)
+        run,
+        store,
+        config=config,
+        llm=llm,
+        regime_labels=_regime_labels(store, config, run.as_of, run),
     )
     print(render_summary(result))
     print(f"  report   {run.report_path('covariance.md')}")
@@ -251,10 +284,8 @@ def _run_peer_review(args, config) -> int:
     if llm is None:
         # The free reviews are scored with the six-dimension metric, whose regime fit needs the
         # regime history; scored here as the method-scores skill does.
-        from saa.agents.macro.agent import load_scoring_config
-        from saa.skills.macro_regime import score_history
 
-        labels = score_history(store, load_scoring_config(config), as_of=run.as_of).regimes
+        labels = _regime_labels(store, config, run.as_of, run)
     result = run_peer_reviews(
         run,
         store,
@@ -270,8 +301,16 @@ def _run_peer_review(args, config) -> int:
     return 0 if result.reviews and not result.skipped else 1
 
 
-def _regime_labels(store, config, as_of):
-    """Month-end regime labels, scored as the method-scores skill does, for the metric score."""
+def _regime_labels(store, config, as_of, run=None):
+    """Month-end regime labels for the metric score and the covariance agent.
+
+    The run's own ``regime_history.json`` when it has one -- the same scorer wrote it, so it
+    agrees with a fresh scoring, and a regime stress test (``--force-regime``) reaches every
+    stage through it -- otherwise scored now, as the method-scores skill does."""
+    if run is not None and run.path("regime_history").exists():
+        from saa.skills.covariance import regime_labels_from
+
+        return regime_labels_from(run.path("regime_history"))
     from saa.agents.macro.agent import load_scoring_config
     from saa.skills.macro_regime import score_history
 
@@ -292,7 +331,7 @@ def _run_vote(args, config) -> int:
         config=config,
         llm=llm,
         workers=args.workers,
-        regime_labels=_regime_labels(store, config, run.as_of),
+        regime_labels=_regime_labels(store, config, run.as_of, run),
     )
     print(render_summary(result))
     print(f"  summary  {write_summary(result, run)}")
@@ -323,7 +362,11 @@ def _run_cio(args, config) -> int:
     store = DataStore(config)
     llm = None if args.no_llm else LlmClient(budget=Budget(cap_usd=args.cap_usd))
     result = run_cio(
-        run, store, config=config, llm=llm, regime_labels=_regime_labels(store, config, run.as_of)
+        run,
+        store,
+        config=config,
+        llm=llm,
+        regime_labels=_regime_labels(store, config, run.as_of, run),
     )
     print(render_summary(result))
     print(f"  memo     {run.report_path('board_memo.md')}")
@@ -371,9 +414,10 @@ def _run_cma_judge(args, config) -> int:
     result = run_cma_judge(
         run,
         config=config,
-        llm=LlmClient(budget=Budget(cap_usd=args.cap_usd)),
+        llm=None if args.no_llm else LlmClient(budget=Budget(cap_usd=args.cap_usd)),
         assets=args.assets,
         workers=args.workers,
+        no_llm=args.no_llm,
     )
     print(render_summary(result))
     print(f"  summary  {write_summary(result, run)}")
