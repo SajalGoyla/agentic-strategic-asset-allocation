@@ -14,6 +14,7 @@ Run directory layout::
       review/<agent_id>/cro_report.json, peer_review-<reviewed>.json, vote.json
       review/vote_tally.json
       cio/cio_decision.json
+      evaluation/evaluation.json, stress.json   (Phase 4: after the run)
       reports/*.md
 """
 
@@ -27,7 +28,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from saa.contracts import asset_class as ac
-from saa.contracts import cio, macro, portfolio, review
+from saa.contracts import cio, evaluation, macro, portfolio, review
 from saa.contracts.base import AgentOutput, Contract, Producer
 
 
@@ -188,10 +189,26 @@ _SPECS = [
         produced_by=Producer.HYBRID,
         description="Final ensemble allocation and board memo (§3.6)",
     ),
+    Spec(
+        name=evaluation.EVALUATION_CONTRACT,
+        filename=evaluation.EVALUATION_FILENAME,
+        body=evaluation.EvaluationBody,
+        stage="evaluation",
+        produced_by=Producer.SCRIPT,
+        description="Realised outcomes after the as-of date, against the benchmark (Phase 4)",
+    ),
+    Spec(
+        name=evaluation.STRESS_CONTRACT,
+        filename=evaluation.STRESS_FILENAME,
+        body=evaluation.StressBody,
+        stage="evaluation",
+        produced_by=Producer.SCRIPT,
+        description="Historical-window and hypothetical-shock stress tests (Phase 4)",
+    ),
 ]
 
 CONTRACTS: dict[str, Spec] = {spec.name: spec for spec in _SPECS}
-STAGES = ("macro", "cma", "pc", "review", "cio")
+STAGES = ("macro", "cma", "pc", "review", "cio", "evaluation")
 
 
 def spec(name: str) -> Spec:

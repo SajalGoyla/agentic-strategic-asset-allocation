@@ -8,6 +8,7 @@ regime-conditional estimator is the "macro forecasts" route, using the macro age
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -21,6 +22,8 @@ from saa.contracts.registry import read
 from saa.data.store import DataStore
 from saa.run import RunContext
 from saa.skills.covariance import estimators as est
+
+log = logging.getLogger(__name__)
 
 AGENT = "covariance"
 REPORT = "covariance.md"
@@ -211,18 +214,25 @@ def compare_estimators(
         methods.append(CovarianceMethod.REGIME_CONDITIONAL)
     if regime_labels is not None and regime_weights:
         methods.append(CovarianceMethod.REGIME_BLEND)
-    return {
-        m: estimate_covariance(
-            store,
-            as_of=as_of,
-            method=m,
-            settings=settings,
-            regime=regime,
-            regime_labels=regime_labels,
-            regime_weights=regime_weights,
-        )
-        for m in methods
-    }
+    out: dict[CovarianceMethod, CovarianceEstimate] = {}
+    for m in methods:
+        try:
+            out[m] = estimate_covariance(
+                store,
+                as_of=as_of,
+                method=m,
+                settings=settings,
+                regime=regime,
+                regime_labels=regime_labels,
+                regime_weights=regime_weights,
+            )
+        except ValueError as exc:
+            # A regime estimator can lack months at a past date (19 recession months before
+            # mid-2008); it is left off the menu rather than stopping the stage (Phase 4).
+            if m not in (CovarianceMethod.REGIME_CONDITIONAL, CovarianceMethod.REGIME_BLEND):
+                raise
+            log.warning("covariance: %s not available (%s)", m.value, exc)
+    return out
 
 
 # --------------------------------------------------------------------------- outputs
