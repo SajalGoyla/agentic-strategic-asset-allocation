@@ -4,6 +4,8 @@ paginate: true
 title: The Self-Driving Portfolio, replicated
 ---
 
+<!-- The delivered deck is the 14-slide talk for the adviser (decision 75): https://claude.ai/artifact/3u5rshFcMe1rt3bZU9P6Ni, source in docs/presentation/professor-deck/. This Marp outline is kept as the starting point for a longer version for a class. -->
+
 # The Self-Driving Portfolio, replicated
 
 An agentic strategic asset allocation pipeline

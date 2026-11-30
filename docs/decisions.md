@@ -1336,3 +1336,15 @@ adopting one would move state out of the files the audit trail depends on, add a
 every run, and cost a rewrite of tested code for no change in results. Revisit if agents need
 open-ended tool use or multi-turn negotiation (paper §6).
 
+### 75. The final deck is a 14-slide talk for the adviser, framed for teaching — settled, 2026-11-30
+The plan's M4 presentation. Prof. Glasserman asked for the research so that he can teach a
+course on agents for asset allocation from it, so the deck is for him first (20-30 minutes)
+and frames each result as a lesson a class can reproduce: the design rule (arithmetic in
+scripts, judgment in the model), constraints design the portfolio, what the LLM adds, keeping
+agents honest, then a proposed six-session course outline and the three open policy questions.
+It is a Slides artifact (https://claude.ai/artifact/3u5rshFcMe1rt3bZU9P6Ni, private until shared from its Share menu; it exports to PDF and
+PowerPoint), with its source committed under `docs/presentation/professor-deck/` (one HTML file
+per slide, speaker notes with timings in each). `docs/presentation/deck.md`, the earlier Marp
+outline, is kept as the starting point for a longer version for a class. Every figure on the
+slides is quoted from `docs/final_report.md`, the stress memo or `results/`.
+

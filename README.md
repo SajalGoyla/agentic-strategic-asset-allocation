@@ -8,7 +8,8 @@ Phase 4 adds historical backtests, stress tests and a dashboard.
 
 **Status:** all four phases complete (`docs/status.md`). Results and the write-up:
 `docs/final_report.md`; the stress-test memo: `docs/stress_test_memo.md`; the presentation:
-`docs/presentation/`.
+https://claude.ai/artifact/3u5rshFcMe1rt3bZU9P6Ni (source in `docs/presentation/professor-deck/`). The project is complete
+(`docs/status.md`).
 
 ## Quickstart
 
