@@ -1,0 +1,184 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-cvar-minimization",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:14:54.072907Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/tail_risk_parity/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/tail_risk_parity/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3896,
+        "output_tokens": 3754,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0460128,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 2383690419
+  },
+  "body": {
+    "reviewer_agent_id": "cvar_minimization",
+    "reviewer_category": "non_traditional",
+    "reviewed_agent_id": "tail_risk_parity",
+    "reviewed_category": "non_traditional",
+    "kind": "intra_category",
+    "strengths": [
+      "The arithmetic is internally consistent. Weights sum to 100%, and active weights reconcile to a 60/30/10 benchmark: -38.4 pts in equity, +24.4 in bonds, +14.0 in real assets, net zero. Herfindahl recomputes to about 0.079, and 14.1 effective names (entropy-based) is consistent with it and with 16 assets held.",
+      "The weight pattern is what a downside-semicovariance risk-budgeting method should produce. Equities and EM get the smallest weights because their semi-deviations are largest. Intermediate Treasuries and IG credit get the largest. Weights are smooth, with no corner solution and no sign of a degenerate input.",
+      "The proposal is honest about the return side. It says the 6.29% return and 0.81 Sharpe are scored from the CMAs after the fact and are not evidence of skill. The implied risk-free rate (~2.1%) also looks sensible.",
+      "It is candid about IPS non-compliance. The volatility breach (5.14% vs the 8-12% band) is stated plainly, not tuned away, and the cash/short-Treasury exclusion (decision 61) is explained and justified.",
+      "Ex-ante and realised volatility are close (5.14% vs 5.70% backtest), as are ex-ante and backtest Sharpe (0.81 vs 0.76). The covariance input therefore describes the sample reasonably well, though the backtest is in-sample.",
+      "It gives a clear role: a low-volatility, return-agnostic, downside-balanced component. Its stated invalidation conditions are specific and checkable."
+    ],
+    "weaknesses": [
+      "Sample dependence is the central risk. The downside semicovariance rests on a few tail months in 1993-2008, and about 64% of the book is fixed income. If stock-bond correlation turns positive, or credit spreads gap in a recession, the equal-budget logic fails when it is most needed. The CRO's drawdown (-6.92%) and VaR (2.13%) come from the same sample that set the weights, so they are not independent evidence.",
+      "Spread-sensitive credit is about 36% of the book (HY 10.6%, IG 12.6%, intl corporates 9.2%, EM debt 3.5%). HY alone is held at 2.6x the weight of US large cap. That is the method working on its sample, but HY is equity-like in a default cycle, and the as-of date (mid-2008) is already in credit stress. The semi-deviation of HY measured in 1993-2008 likely understates its recession behaviour.",
+      "The proposal says the sample has no episode where bonds lose alongside stocks, and this is somewhat overstated. 1994 and parts of 1999 did see bond losses. The real gap is the absence of a sustained inflation or rate shock combined with credit stress, not the absence of any bond drawdown.",
+      "The estimator is under-documented. Estrada's pairwise semicovariance is not guaranteed positive semi-definite. The proposal does not say how it was repaired or shrunk, or whether the reported 5.14% volatility comes from the shrunk symmetric covariance while the weights come from the semicovariance. Risk contributions and reported risk may therefore be on different matrices, and that gap is not explained.",
+      "The real-asset sleeve (REITs, gold, commodities, 14.0%) is sized by semi-deviations that mix very different tail regimes. Commodities at 4.8% is a larger weight than US large cap or EM, and REITs carry hidden credit and equity beta. The risk budget may be less balanced than it looks in a recession.",
+      "The portfolio sits at 5.14% volatility, below the IPS floor, and the method has no lever to change that. The blending argument is also a little muddled: the CIO can reach the band by blending with higher-risk components, but only if those components exist. The portfolio's standalone contribution to a compliant ensemble is therefore conditional.",
+      "The 4.48% tracking error comes almost entirely from the -55.9% US large-cap underweight. It is a benchmark-relative risk, not a loss risk, but it is a large active bet against a 60% equity benchmark, taken without any return view and at a moment when equities may rally."
+    ],
+    "technical_errors": [],
+    "score": 0.62,
+    "rationale": "On execution, the proposal looks like the method working, not a degenerate input. The weights reconcile to the stated benchmark, the effective-N and Herfindahl figures recompute correctly, and the weight pattern (shallow-loss bonds up, equities down) matches what downside-risk budgeting should do. Ex-ante and backtest risk agree, and the proposal is honest that its Sharpe is a post-hoc CMA score. I found nothing I would call a technical error. The score is held back by three things. First, the covariance and semicovariance treatment is not documented, so the ex-ante 5.14% volatility cannot be tied to the matrix that set the weights. Second, the whole risk budget depends on a short, falling-rate, benign-credit sample, and the 36% credit share, with HY above equity weights, is exactly where a recession would hurt. Third, the portfolio does not meet the IPS volatility band, so its usefulness depends on the CIO having other components to supply risk. A reader should treat the CRO's 0.24 composite as a floor, not a central estimate, and the 5.70% backtest volatility the same way. I rate it a competently built, internally consistent, defensible ballast candidate whose value depends on the ensemble around it."
+  }
+}

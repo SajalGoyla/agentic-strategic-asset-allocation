@@ -1,0 +1,213 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cro_report",
+    "agent": "cro",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:24:58.475269Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 2833,
+        "output_tokens": 4405,
+        "cache_read_tokens": 4116,
+        "cost_usd": 0.0505392,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "portfolio_agent_id": "resampled_efficient_frontier",
+    "method": "Resampled efficient frontier",
+    "category": "return_optimized",
+    "ex_ante_volatility_pct": 8.00045923859425,
+    "backtest_volatility_pct": 7.977809245629032,
+    "var_95_pct": 2.7613808357765315,
+    "cvar_95_pct": 4.978154973270509,
+    "max_drawdown_pct": -26.1906037264383,
+    "backtest_sharpe": 0.7453429603337477,
+    "ex_ante_tracking_error_pct": 4.327881287273861,
+    "backtest_months": 343,
+    "effective_n": 14.219911162928897,
+    "concentration_hhi": 0.08238541578194397,
+    "factor_tilts": {
+      "active_cash": 0.07810756059810178,
+      "active_equity": -0.26367019069406167,
+      "active_fixed_income": -0.01942960314932085,
+      "active_real_assets": 0.20499223324528074,
+      "benchmark_beta": 0.8050684560243352
+    },
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.return",
+          "severity": "hard",
+          "message": "expected real return 2.25% is below the CPI + 3.0% target",
+          "observed": 2.2491100417744603,
+          "limit": 3.0,
+          "entity": null
+        },
+        {
+          "rule": "objectives.max_drawdown",
+          "severity": "hard",
+          "message": "maximum drawdown -26.19% breaches the -25.0% limit",
+          "observed": -26.1906037264383,
+          "limit": -25.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": []
+    },
+    "risk_score": 0.4351868754873689,
+    "risk_score_components": {
+      "volatility": 0.00011480964856236398,
+      "concentration": 0.028408087298528915,
+      "drawdown": 1.0,
+      "tail": 0.4846279154411623,
+      "tracking_error": 0.7213135478789768
+    },
+    "judgment": {
+      "key_risks": [
+        "Maximum drawdown breaches the -25% limit and saturates its score component. It is the binding risk. It comes from the rate- and cyclical-sensitive sleeve rather than from broad equity: REITs 11.0%, US value 13.7%, emerging-market equity 4.2%, small cap 4.2%, HY 1.5% and commodities 3.6% all fall together in a growth shock. The backtest drawdown most plausibly sits in 2007-09.",
+        "Rate-duration stacking. Long Treasuries at 14.0% and REITs at 11.0% both lose on a rate-driven sell-off, and growth equity at 7.3% is long-duration too. The candidate's own invalidation case is long Treasuries and equity correlations turning positive. The backtest runs through a 30-year falling-rate era and ends in January 2022, before any hiking cycle, so it contains no example of that failure.",
+        "Tracking error of 4.33% against a 6% budget comes almost entirely from US large cap at 1.5% against a benchmark weight of about 60%. The benchmark's 60% equity / 30% intermediate Treasury / 10% IG corporate shape is inferred from the active weights. The candidate carries 20.5 points of active real assets (REITs, gold, commodities) in its place. If large-cap-led equity markets keep rallying, it lags the benchmark by a wide margin.",
+        "Equity beta hidden in non-equity sleeves. Benchmark beta is 0.81 even though equity is 26 points underweight. REITs, value, EM debt, HY and commodities carry equity beta, so the underweight overstates the defensiveness of the portfolio in a risk-off episode.",
+        "Return shortfall with no room to fix it. The portfolio is at the volatility floor and already over the drawdown limit, so raising expected return by adding risk would deepen the drawdown breach.",
+        "Small positions (0.2% international sovereigns, 1.5% HY, 1.5% US large cap) add holdings without adding risk control. They are a complexity cost, not a risk driver."
+      ],
+      "concentration_assessment": "This is the method working, not failing. Effective N of 14.2 and a Herfindahl of 0.082 come from averaging optimal portfolios over resampled return draws. That is what the method is designed to produce, and it is the opposite of the near-singular covariance symptom (a few huge weights) seen in single-draw max Sharpe. No asset exceeds 14%. The residual concentration is by risk factor, not by name. Long Treasuries, REITs and value together are about 39% of the portfolio and all respond to the rate and growth cycle. The real-asset sleeve is 20.5 points active against the benchmark. The weights look diversified across 18 assets but are effectively a handful of bets: duration, cyclical equity beta and real assets.",
+      "tail_risk_assessment": "The tail is heavier than the volatility figure suggests. CVaR is about 1.8 times VaR, well above the roughly 1.25 a normal distribution would give, and the maximum drawdown is breached at volatility of only 8%. Losses cluster and persist, so volatility understates this portfolio's risk. The backtest tail is not fully credible. The panel starts in 1993 and includes 2000-02, 2008 and 2020, but not 1970s-style inflation, and it ends before the 2022 rate shock. Long Treasuries (14.0%), gold (5.9%) and commodities (3.6%) are the assets whose worst historical episodes fall outside the data. Long Treasuries have had a roughly 30-year bull market in the sample, so their contribution to the drawdown is probably flattering. The backtest Sharpe of 0.75 implies realised excess returns well above the 4.15% forward expected return in the proposer's CMAs, which is evidence that the historical path was kind. The true drawdown risk is more likely understated than overstated.",
+      "ips_assessment": "The IPS is ratified, so these are findings against final policy, not a draft. Two hard violations. (1) Objectives.return: the expected real return of 2.25% is 0.75 points short of CPI + 3.0%. This is a forward-looking CMA shortfall, not a realised loss. It means that on the judged returns, a robust frontier point at the 8% volatility floor cannot meet the target. The CIO would need a higher-return tilt from other components, and this portfolio supplies breadth, not return. (2) Objectives.max_drawdown: the backtested drawdown of -26.19% is 1.19 points beyond the -25% limit. It is a modest breach in size, but the score component is already at its cap, so the score cannot distinguish a slight breach from a severe one. The proposer's note says the breach is from the return objective alone and makes no claim on drawdown, because drawdown is a backtest measure computed here. The drawdown breach is real and has to be added. The two breaches pull in opposite directions: closing the return gap by adding risk worsens the drawdown. Neither disqualifies the candidate, since the hard limits bind on the CIO's final portfolio. Volatility sits at the band floor and tracking error is inside the 6% budget, so there is no breach on either.",
+      "commentary": "The risk that binds is the drawdown, not volatility. Volatility is at the band floor, the tracking error budget has room and the name-level concentration is low, so the portfolio looks quiet on every standard measure. The drawdown limit is nevertheless breached because the diversification is across names, not across drivers. Long Treasuries, REITs, value equity, EM and commodities respond to the same rate and growth shocks, and in a crisis they sell off together. This is why the score's volatility component of 0.00 should not be read as safety. A portfolio at the floor is non-compliant on volatility terms, not low-risk, and the drawdown component of 1.00 is capped, so the true severity is undercounted.\n\nEx-ante volatility (8.00%) and backtest volatility (7.98%) agree almost exactly, so the shrunk covariance matrix describes the realised 1993-2022 path well and either figure can be trusted for typical-month risk. The agreement is not independent evidence about the future, though, because both come from the same history. Neither captures the regime where the Treasury-equity correlation turns positive, which is the one the portfolio is exposed to, and the 14% long Treasury position makes that matter. The better figure for the CIO is the drawdown and the CVaR, because they carry the tail information that volatility misses. They should be read as lower bounds given that the sample excludes 1970s inflation and the 2022 sell-off.\n\nTo the CIO and reviewers: the proposer's case for concentration holds up. The spread of weights is estimation-robust averaging, not a singular-matrix artefact. What the case does not address is that the averaging spreads the weights over assets that share the same macro sensitivities. Its useful contribution to an ensemble is breadth across estimation error, and the CIO should expect it to bring rate and cyclical exposure, a large underweight to US large cap and a drawdown already past the limit. It does not bring return: at 2.25% real it is below target, and getting to target would deepen the drawdown breach."
+    }
+  }
+}

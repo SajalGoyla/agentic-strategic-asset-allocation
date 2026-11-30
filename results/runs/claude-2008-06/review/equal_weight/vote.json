@@ -1,0 +1,159 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "vote",
+    "agent": "vote-equal-weight",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:15:45.644699Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 315,
+        "output_tokens": 1765,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.04419,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "equal_weight",
+    "top_five": [
+      "risk_parity",
+      "tail_risk_parity",
+      "maximum_diversification",
+      "hierarchical_risk_parity",
+      "inverse_volatility"
+    ],
+    "bottom_flag": "max_sharpe",
+    "rationale": "Governing IPS status is ratified, as stated in my instructions. Under it every candidate except the adversarial diversifier is in breach only on the 8-12% volatility floor or on tracking error, so I weighted the breaches that can be closed, drawdown, and how the CRO and reviewers treated each method. The late-cycle regime reasoning (§4.3) favours methods built on covariance structure over return forecasts, so I put the risk-structured and tail-aware portfolios first. 1) risk_parity: it breaches only the volatility floor, at 5.05% ex-ante, the closest to the band among the covariance-only methods. It has the best backtest Sharpe of the group (0.77), a -10.0% drawdown, and a CRO risk of 0.27. The reviews found only labelling issues (14.6 effective assets of 16 held), plus the shared caveat that the covariance matrix may understate stress co-movement. 2) tail_risk_parity: it has the lowest CRO risk (0.24) and the shallowest drawdown (-6.9%). Its intra-category reviewer called the arithmetic consistent. The main risk is that the downside semicovariance comes from a benign 1993-2008 sample. 3) maximum_diversification: it has the best backtest Sharpe among the structured methods (0.79) and a -8.3% drawdown. Its intra-category reviewer confirmed the numbers reconcile. It is more concentrated, with effective N of 8.6, and its premise of equal Sharpe ratios is questionable. 4) hierarchical_risk_parity: it is internally consistent and needs no return forecasts, but it concentrates in USD EM debt, intl sovereigns and HY, and its volatility of 4.40% is further from the band. 5) inverse_volatility: it is broad (effective N 14.4), has low tracking error (3.97%), and a low CRO risk of 0.27. The reviewers' criticisms, that it is procyclical and ignores correlations, are real. My first choice beats my fifth because risk_parity uses the correlation structure through equal risk budgets, while inverse volatility ignores it. Risk parity has a higher backtest Sharpe (0.77 vs 0.75), a shallower drawdown (-10.0% vs -11.0%) and ex-ante volatility closer to the floor (5.05% vs 5.14%). I flag max_sharpe: it is 100% USD EM debt, with effective N of 1.0, a -39.6% backtest drawdown, three hard IPS breaches and the highest CRO risk (0.69). Both reviewers of the corner solution note that all estimation error passes into one asset, and its own proposal concedes it cannot be the CIO's recommendation as it stands. I did not flag adversarial_diversifier, because its orthogonality is useful in an ensemble."
+  }
+}

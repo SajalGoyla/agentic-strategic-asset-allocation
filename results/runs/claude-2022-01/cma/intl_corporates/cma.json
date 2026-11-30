@@ -1,0 +1,80 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:20:47.866806Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/intl_corporates/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/intl_corporates/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/intl_corporates/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3571,
+        "output_tokens": 1934,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0557876,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/intl_corporates/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "intl_corporates",
+    "horizon_years": 3,
+    "expected_return_pct": 1.76,
+    "volatility_pct": 8.6358,
+    "method_range": [
+      1.3644,
+      3.385
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.7
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.3
+        }
+      ],
+      "expected_return_pct": 1.76,
+      "confidence": "low",
+      "dispersion": "tight",
+      "regime_logic": "Stage 1 calls late-cycle, with an inflation squeeze and imminent policy tightening, at only medium confidence (0.50). That is a poor backdrop for a long-duration, low-yield EUR credit book. ECB normalisation pressure and rising Bund yields hurt price returns. A tightening Fed tends to support the dollar, which is this asset's strongest exposure (Dollar --). Late-cycle logic in Exhibit 4 favours regime-adjusted and valuation methods. No valuation method exists here, so I keep regime_adjusted as the second leg (2.68%). It looks forward three years from past late-cycle months, but carries only 0.59 credibility and is shrunk toward the unconditional premium. regime_fit is mildly negative (-0.03), so I do not let it dominate.",
+      "valuation_context": "The asset's own lens is local long yields plus a credit spread, and at this date it points firmly low. German 10-year yields sit around zero and gilts near 1%, so EUR IG corporate yields are well under 1%. The yield_level signal (-0.59) confirms starting yields are near the bottom of their history. yield_building_block, the strongest candidate for bonds, is unavailable because the US IG spread proxy (BAMLC0A0CM) had no observation by the as-of date. That proxy was never a native European credit series anyway: European credit cycles are correlated with US ones but not identical, and any spread input would inherit that approximation. With no direct yield anchor, I lean on what the yield implies: a local carry of well under 1%, plus roughly a 0.4pp variance add-back. That puts the yield-implied figure near the bottom of the candidate range. historical_erp (3.38%) is excluded. Its 3.2% excess return comes from 1990-2021, a secular fall in European yields from high single digits to zero that cannot repeat from a near-zero start.",
+      "signal_alignment": "The composite is -0.44, so signals lean clearly bearish and reinforce a low estimate. The 1-year return was -6.94%. Momentum (-0.68), relative momentum (-0.78) and trend (-0.50) are all weak, reflecting both rising Bund yields and a firming dollar. The macro alignment signals are near zero, so the bearish tilt comes from technicals and valuation rather than from the regime dimensions. Signals confirm the direction of the low-end candidates. I therefore place the estimate below the auto-blend (2.35%) rather than hedging toward the historical figure.",
+      "rationale": "Final estimate: 1.76%, from 70% bl_equilibrium (1.36%) and 30% regime_adjusted (2.68%). historical_erp gets zero weight because its premium is an artefact of the 1990-2021 bond bull market. Starting local yields near zero cannot reproduce it. The best bond candidate, the yield building block, is missing because the US IG spread proxy had no data by the as-of date. I use the low starting yield qualitatively to justify sitting near the bottom of the permitted range. bl_equilibrium is the closest of the available numbers to a yield-consistent figure. I note its limits: it rests on a near-zero (0.02%) ETF market weight, and its premium is driven by covariance with an equity-heavy market rather than by any yield view. The regime leg keeps some allowance for spread carry and possible dollar mean reversion over three years. Currency dominates this asset's risk: PICB is unhedged and mostly EUR-denominated, so the USD return is largely a euro bet with European credit attached. Volatility of 8.64% means the dollar can swamp the forecast in either direction, so confidence is low. PICB is also the thinnest index in the fixed-income sleeve, which makes its history noisy. Its currency leg duplicates intl_sovereigns and its credit leg duplicates ig_corporates. This estimate is not meant to make it look clearly preferable to either; its implied Sharpe of about 0.18 is modest. Governing policy is config/ips.yaml, which is ratified."
+    }
+  }
+}

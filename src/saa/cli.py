@@ -8,6 +8,7 @@ import sys
 from datetime import UTC, datetime
 
 from saa.config import load_config
+from saa.console import utf8_output
 from saa.data.lake import DataLake
 from saa.data.validation import PASS, ValidationReport
 
@@ -76,6 +77,7 @@ def _print_status(lake: DataLake) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    utf8_output()
     parser = argparse.ArgumentParser(prog="saa-data", description="Agentic SAA data layer")
     parser.add_argument("-v", "--verbose", action="store_true", help="debug logging")
     sub = parser.add_subparsers(dest="command", required=True)

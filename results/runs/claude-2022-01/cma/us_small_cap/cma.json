@@ -1,0 +1,88 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:20:47.825189Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/us_small_cap/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/us_small_cap/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/us_small_cap/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3745,
+        "output_tokens": 2723,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.07226360000000001,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/us_small_cap/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "us_small_cap",
+    "horizon_years": 3,
+    "expected_return_pct": 6.27,
+    "volatility_pct": 19.2001,
+    "method_range": [
+      4.2989,
+      9.1582
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "regime_adjusted",
+          "weight": 0.35
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.25
+        },
+        {
+          "method": "inverse_gordon",
+          "weight": 0.25
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.15
+        }
+      ],
+      "expected_return_pct": 6.27,
+      "confidence": "medium",
+      "dispersion": "moderate",
+      "regime_logic": "Stage 1 calls late cycle at only 0.50 confidence, with an inflation squeeze and policy tightening ahead. Exhibit 4 tilts late cycle toward regime-adjusted and valuation methods, and that tilt matters more here than for large cap. Small caps are the most rate-sensitive equity sleeve: they carry more floating-rate and short-maturity debt, so Fed hikes from a 0.19% T-bill hit interest coverage directly, not only through the discount rate. They are also mostly domestic revenue, so they are a clean read on a US cycle that is starting to mature. The regime_adjusted candidate already shows forward excess returns after late-cycle months running about 1.9pp below the unconditional average, so I give it the largest weight. I keep only 15% on historical_erp. Its 8.97% excess return comes from a 1990-2021 sample dominated by falling rates, which is the opposite of the tightening path now in prospect. Every excess-return candidate adds today's 0.19% T-bill, which will understate the cash leg if hikes arrive. That upward bias in nominal terms partly offsets the downward pressure from higher financing costs on small-cap earnings. I treat the two as roughly cancelling rather than adjusting for either.",
+      "valuation_context": "Key consideration 2 applies directly. Aggregate Russell-2000-proxy earnings are negative (WRDS 2021-12), so implied_erp_cape is unavailable. I did not try to substitute an index-level P/E or CAPE, which would be meaningless with a large loss-making minority. That leaves inverse_gordon as the only cash-flow-based anchor. Its weak point is the -3.30% net buyback term: small caps are net issuers, so holders are diluted, which is a real drag on per-share growth. Pairing that dilution with aggregate GDP growth probably overstates the drag somewhat, because issuance also funds growth that accrues to the new shares. For that reason I weight inverse_gordon at 25% rather than leaning on it as the late-cycle valuation anchor. On relative value (key consideration 1), small caps entered 2022 at a discount to large cap on price/book and forward multiples, which argues against going all the way to the low end. Against corporate debt, high-yield yields were near historic lows, roughly in the mid-single digits. A 6.3% expected equity return therefore implies only a thin premium over HY for materially higher volatility (19.2%) and drawdown risk. Valuation thus argues for the middle of the range: cheaper than large cap, but not cheap against credit.",
+      "signal_alignment": "The composite signal is neutral (+0.02), but its parts disagree in an informative way. Mean reversion is strongly negative (-0.60) after a 36-month run of about 20% a year, a run boosted by the 2020-21 rebound. Trend has turned negative (-0.20), with price below its 10-month average as small caps rolled over from late 2021. Relative momentum (+0.44) and regime fit (+0.11) are mildly positive. Macro alignment signals are all near zero, so they add nothing directional. On balance the technicals argue against the upper, history-driven end of the range and modestly support landing slightly below the auto-blend. They are too mixed to justify a move toward the Gordon floor.",
+      "rationale": "Final estimate 6.27%. It is a custom blend of regime_adjusted 35%, bl_equilibrium 25%, inverse_gordon 25% and historical_erp 15%, and lies inside the required range of 4.30-9.16%. The auto-blend (6.58%) weights historical_erp most heavily on its own stated confidence. I shifted weight from historical_erp toward regime_adjusted because the late-cycle, pre-hike environment undermines the falling-rate sample behind the historical premium. Small caps' floating-rate debt makes that concern sharper than for large cap (key consideration 3). The CAPE method is structurally unavailable because aggregate earnings are negative (key consideration 2), and I did not proxy it. inverse_gordon keeps a moderate weight as the only cash-flow anchor, with its dilution term read as somewhat overstated. bl_equilibrium is a reasonable neutral anchor, with the caveat that its weights reflect ETF holdings rather than true market size. Relative to large cap, the discount supports a premium; relative to high-yield, the margin is thin. The result is a mid-range figure only modestly below the auto-blend, a deliberately small departure given how unreliable return forecasts are. Confidence is medium: dispersion is moderate, but one valuation method is missing and regime confidence is only 0.50. Governing IPS (config/ips.yaml) status is ratified."
+    }
+  }
+}

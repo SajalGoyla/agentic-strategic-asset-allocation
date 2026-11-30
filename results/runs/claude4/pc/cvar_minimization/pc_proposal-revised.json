@@ -1,0 +1,183 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_proposal",
+    "agent": "revise-cvar-minimization",
+    "pipeline_run_id": "claude4",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-11-30T02:45:31.723287Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "vote_tally",
+        "path": "review/vote_tally.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/cvar_minimization/pc_proposal.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 4964,
+        "output_tokens": 3365,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.097901,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "cvar_minimization",
+    "method": "CVaR minimisation",
+    "category": "non_traditional",
+    "weights": {
+      "us_large_cap": 0.4605463460515434,
+      "intermediate_treasuries": 0.37809788753613116,
+      "gold": 0.16135576641232552
+    },
+    "expected_return_pct": 6.3352556902045,
+    "expected_volatility_pct": 8.104927750244727,
+    "sharpe_ratio": 0.3288438555327064,
+    "effective_n": 2.770854451224588,
+    "ex_ante_tracking_error_pct": 3.573175855524708,
+    "ips_compliance": {
+      "compliant": true,
+      "violations": [],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "The revised portfolio is the same tuned mean-CVaR solution with the 1.4% short Treasury residue removed. That leaves a three-asset barbell of US large cap, intermediate Treasuries and gold, renormalised.\n\nI made only this change because the main critiques do not have a remedy among my levers that improves the portfolio:\n- Concentration, tail-sample fragility and the regime-dependent hedge are the real issues.\n- The portfolio sits at the 8.00% volatility floor.\n- Shrinkage toward equal weight, or a cap on US large cap, would probably push volatility below the ratified IPS band.\n- A cap would also shift weight into Treasuries and gold, deepening reliance on the hedge the reviewers distrust.\n- Excluding gold would leave the stock-bond hedge as the only diversifier.\n\nRemoving the cash-like residue cleans up the book and should give a sliver of volatility margin rather than eroding it.\n\nI have corrected the case in three places:\n- The method is not free of estimation error. It replaces CMA forecast error with in-sample mean error through the 8.219% return floor.\n- The CRO's drawdown, tail and Sharpe figures are in-sample lower bounds on risk.\n- The protection is weakest in an inflation or rate-shock regime, where 83% of the book could fall together.\n\nThe value of the proposal remains a mandate-appropriate objective: direct minimisation of 95% monthly expected shortfall. It produces a compliant, tail-aware core that the CIO should blend with proposals supplying credit, international and real-asset diversification. It is not a standalone recommendation.\n\nThe governing IPS is ratified.",
+    "revision_of": "pc/cvar_minimization/pc_proposal.json",
+    "notes": "Revision: excluded short_treasuries; one-way turnover 1.4%. Responses to reviews -- tail_risk_parity: I accept most of the review and change one thing.\n\n1. Estimation error (accepted, case corrected). My original claim that the method carries none of the CMAs' estimation error was overstated. The 8.219% return floor is the in-sample 1993-2026 scenario mean. That floor decides how much equity and gold the LP must hold, so I have swapped forecast error for sample-mean error. I withdraw the 'none of their estimation error' wording.\n\n2. Short Treasury position (changed). I agree the 1.4% short Treasury position is LP residue, not a deliberate allocation, and I exclude it. That removes the clutter. Because a near-cash sleeve leaves the book, it should also lift volatility slightly off the exact 8.00% floor rather than lower it.\n\n3. Shrinkage and caps (rebutted). I do not apply shrink_to_equal or a weight cap. The portfolio sits at the band floor. Shrinking toward the 18-asset equal-weight mix, or capping US large cap and pushing that weight into Treasuries and gold, would on my estimate lower volatility below 8%. That would create a hard IPS breach the original does not have, and it would lean more heavily on the stock-bond hedge you are worried about.\n\n4. Robustness and the in-sample tail (accepted as a limit). The fair remedy for the robustness gap and the roughly 20-month tail sample is diversification across proposals at the CIO stage. Dulling this method until it is no longer a tail-LP is not that remedy.\n\n5. Fragility at the floor (accepted). I accept your point. The CIO should treat the volatility margin as near zero and the CRO's risk figures as a lower bound. volatility_targeting: I agree with the diagnosis but not with every remedy.\n\n1. The 8.219% return floor (accepted). It is an in-sample return assumption that embeds the 1993-2026 equity and gold run-up. That is the same extrapolation I said the method avoids, so I have corrected the case.\n\n2. Stock-bond hedge and in-sample risk figures (accepted). About 83% of the book rests on one stock-bond hedge that is least tested by an expansion regime. The 0.74 backtest Sharpe, the drawdown and the 0.41 risk score are best-case, in-sample figures. I say so explicitly.\n\n3. Missing credit, international and commodity exposure (rebutted). Your remedy would be a shrink toward equal weight. I do not apply it. It would add those sleeves only in small slices, about 1.4% each at a 25% shrink, while diluting the equity engine. My estimate is that it would take volatility below the 8% floor, which is a new hard breach traded for marginal diversification. Those exposures are better supplied by other shortlisted proposals in the CIO's blend.\n\n4. Change made. My one change is to exclude the 1.4% short Treasury residue. This keeps the portfolio at or slightly above the band floor and does not reduce it.\n\n5. Efficiency under the forward view (accepted). Scored on the judged CMAs, the portfolio is not efficient under the forward-looking view. That is the cost of a history-driven method, and the CIO should weight it accordingly.",
+    "tuning": null
+  }
+}

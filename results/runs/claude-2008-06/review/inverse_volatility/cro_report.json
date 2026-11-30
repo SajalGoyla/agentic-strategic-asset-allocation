@@ -1,0 +1,205 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cro_report",
+    "agent": "cro",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:11:51.619915Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 2699,
+        "output_tokens": 3298,
+        "cache_read_tokens": 4116,
+        "cost_usd": 0.0392012,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "portfolio_agent_id": "inverse_volatility",
+    "method": "Inverse volatility",
+    "category": "heuristic",
+    "ex_ante_volatility_pct": 5.139637343161488,
+    "backtest_volatility_pct": 6.728508421708254,
+    "var_95_pct": 2.3663381118681883,
+    "cvar_95_pct": 3.941897603914725,
+    "max_drawdown_pct": -10.982469805822092,
+    "backtest_sharpe": 0.7462879673464824,
+    "ex_ante_tracking_error_pct": 3.968742687771312,
+    "backtest_months": 180,
+    "effective_n": 14.438847291050976,
+    "concentration_hhi": 0.07585936516577464,
+    "factor_tilts": {
+      "active_cash": 0.0,
+      "active_equity": -0.3342937437846556,
+      "active_fixed_income": 0.23549184438542292,
+      "active_real_assets": 0.09880189939923262,
+      "benchmark_beta": 0.6640690829828467
+    },
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.volatility",
+          "severity": "hard",
+          "message": "expected volatility 5.14% outside the 8.0-12.0% band",
+          "observed": 5.139637343161488,
+          "limit": 8.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": []
+    },
+    "risk_score": 0.2745625558500553,
+    "risk_score_components": {
+      "volatility": 0.0,
+      "concentration": 0.021498151351996685,
+      "drawdown": 0.43929879223288365,
+      "tail": 0.41529711929834723,
+      "tracking_error": 0.6614571146285521
+    },
+    "judgment": {
+      "key_risks": [
+        "Credit-spread co-movement: usd_em_debt (12.5%), ig_corporates (11.4%), intl_corporates (8.0%), intl_sovereigns (8.2%) and hy_corporates (7.9%) add up to about 48% of the portfolio in spread-sensitive debt. Inverse volatility reads each as low-volatility and ignores that they widen together in a recession, so the volatility figures probably understate the real downside.",
+        "Active-weight departure from the benchmark: equity is 33 points underweight and fixed income 23.5 points overweight, with realised beta of 0.66. Tracking error is the most heavily used component of the score. The portfolio will lag sharply if equities rally and behave very differently from the benchmark if credit and equities diverge.",
+        "Duration and inflation exposure in long_treasuries (6.8%) plus intermediate_treasuries (8.7%). The 1993 panel has no 1970s-style inflation or rate-shock regime, so the backtest cannot show what a sustained rise in yields does to roughly 15% of the book.",
+        "Real-asset tail understated: gold (3.1%), commodities (3.6%) and reits (3.1%) are only about 10% of the portfolio, but their worst historical episodes are poorly represented in the sample.",
+        "No liquidity buffer: cash and short Treasuries are excluded by design and sit at zero. This is a design choice, not a view, but the portfolio holds no assets that are low in both volatility and credit risk to absorb a spread shock.",
+        "Under-delivery on the return side of the mandate: volatility is below the IPS floor on both the ex-ante and backtest measures, so the portfolio is structurally short of the risk the mandate is meant to carry."
+      ],
+      "concentration_assessment": "This is the method working as designed, at the weight level. The Herfindahl is low, the effective number of assets is high, and no single asset dominates, so there is no sign of a near-singular covariance matrix driving the weights. The concentration that matters is not in the weights but in the factor. Inverse volatility looks only at each asset's own volatility, so it systematically overweights low-volatility credit and sovereign debt and ends up with a large unrecognised credit-spread exposure. usd_em_debt is the largest position at 12.5%, which is a bet on credit risk the method does not know it is taking. The diffuse weights suggest more diversification than the portfolio has. Treat it as roughly five or six effective risk drivers rather than 14.4.",
+      "tail_risk_assessment": "The tail the table shows is moderate: the monthly 95% loss and the drawdown use well under half of the IPS drawdown limit. That is not a credible picture of how bad things could get, for three reasons. First, the backtest ends at the as-of date of 2008-06-30 and the regime is flagged recession, so the sample has no systemic credit-freeze episode. It does contain 1998 and the 2000-02 equity bear market, which are useful but milder tests for a book that is about 48% credit. Second, the 180 months cover a long period of falling yields. That flatters long_treasuries and ig_corporates and omits the 1970s inflation episodes that would test duration, gold and commodities. Third, the CVaR is materially worse than the VaR, which shows the loss distribution has a fat tail even inside this benign sample. I would read the drawdown as a floor on the plausible loss, not an estimate of it. The equity underweight limits damage from an equity-led selloff, but not from a credit-led one.",
+      "ips_assessment": "There is one hard violation: expected volatility of 5.14% is below the 8-12% band. The IPS is ratified, so the band is binding policy for the CIO's final portfolio, but not a disqualification for this candidate. For this candidate the breach is a shortfall of risk, not an excess. It is not a danger sign, and the score correctly gives the volatility component zero. It means the portfolio cannot serve as the whole recommendation for the mandate. It could only contribute alongside components that bring volatility into the band. The breach is robust: the backtest volatility is also below the floor, so the finding does not depend on which estimate is trusted. Reaching the band would need leverage, which the IPS excludes, or a different method. Nothing else was reported as breached, and nothing was left unevaluated. Note that the drawdown and tracking-error limits are met, but only the volatility limit is breached.",
+      "commentary": "The risk that binds is the credit-spread exposure the method does not see, together with the tracking error that comes with it. The headline numbers are comfortable: low volatility, modest drawdown, low weight concentration. But they are comfortable because inverse volatility treats low-volatility credit as low risk. Nearly half the portfolio is in assets that tend to sell off together when spreads widen, and the stated regime is recession. The IPS breach is on the safe side, but the underlying problem is the same: the portfolio holds less risk than the mandate wants, and the risk it does hold is less diversified than the weights suggest.\n\nOn which figure to trust, the backtest volatility is the better guide here. It is about a third higher than the ex-ante figure. The shrunk covariance matrix used by the optimiser appears to understate realised co-movement for this mix of assets, probably because the diagonal-only weighting concentrates in assets whose correlations rise under stress. Both figures are below the volatility floor, so the IPS finding holds either way. The practical consequence is that any ensemble contribution should be sized using the backtest figure, not the ex-ante one. Even the backtest is a lower bound on the tail, for the reasons above: no credit-freeze episode and no inflation regime.\n\nFor reviewers and the CIO: the portfolio's value is its low estimation error and its breadth across 16 assets, not its resilience to a credit shock. The composite score is low largely because of the zero volatility component and the low Herfindahl. It measures the portfolio against IPS limits, and it does not capture the correlated credit exposure. I would not read the low score as evidence of low risk in the scenario the macro regime points to. The score stays as computed. Any ensemble that includes this sleeve should be checked for its combined credit-spread and duration exposure, and the CIO would need to supply the liquidity buffer that this portfolio lacks."
+    }
+  }
+}

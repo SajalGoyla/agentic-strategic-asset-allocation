@@ -7,6 +7,7 @@ import logging
 import sys
 
 from saa.config import load_config
+from saa.console import utf8_output
 from saa.data.store import DataStore
 from saa.run import RunContext
 
@@ -43,6 +44,7 @@ def _regime_panel(store, config, run, regime_history: str | None):
 
 
 def main(argv: list[str] | None = None) -> int:
+    utf8_output()
     parser = argparse.ArgumentParser(
         prog="saa-skill", description="Agentic SAA deterministic skills"
     )

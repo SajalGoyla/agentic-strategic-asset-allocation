@@ -1,0 +1,187 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-market-cap-weight",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:29:13.510139Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/volatility_targeting/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/volatility_targeting/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3988,
+        "output_tokens": 1520,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0238568,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1786254804
+  },
+  "body": {
+    "reviewer_agent_id": "market_cap_weight",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "volatility_targeting",
+    "reviewed_category": "heuristic",
+    "kind": "intra_category",
+    "strengths": [
+      "The portfolio is diversified: 17 effective assets of 18, with no dependence on noisy expected-return estimates, and the weights are transparent and easy to audit.",
+      "Ex-ante volatility of 8.36% sits inside the 8-12% IPS band, and the CRO's backtest volatility of 8.39% agrees almost exactly, so the shrunk covariance matrix describes realised variability well.",
+      "Ex-ante return, volatility and tracking-error limits all pass, which makes it a usable compliant reference point for the CIO's ensemble.",
+      "The proposal's own notes are candid about the equal-dollar, unequal-risk weakness, the lagging lookback, and the conditions that would invalidate it.",
+      "Its 0.63 backtest Sharpe and 3.05% monthly VaR are respectable for a method with no return views."
+    ],
+    "weaknesses": [
+      "The volatility target never bound. The portfolio is 100% invested with zero cash, so the result is a plain 1/N portfolio over 17 assets and not a volatility-targeted one. The method's distinguishing feature contributed nothing.",
+      "The 8.36% volatility sits only just above the 8% floor purely because the 1/N base happens to land there. A modest drop in forecast volatility would breach the floor, and the method cannot lever up or add exposure beyond fully invested.",
+      "Equal dollars give unequal risk. Emerging markets, small caps, commodities, REITs and long Treasuries carry disproportionate variance, and nothing in the method looks at risk contributions or correlation.",
+      "About 59% of the portfolio sits in assets that tend to fall together in risk-off episodes (equities, HY, REITs, commodities, EM debt), against roughly 24% in crisis hedges. This drives the -28.14% max drawdown, which breaches the -25% IPS limit.",
+      "Tracking error of 4.52% comes from a 54-point underweight in us_large_cap and a 24-point underweight in intermediate Treasuries. This uses much of the tracking-error budget and leaves the portfolio lagging in a US large-cap-led rally, which fits an expansion regime poorly.",
+      "The 12-month lookback lags regime breaks. A shock after a calm year leaves the portfolio fully exposed until the window catches up.",
+      "The text claims the portfolio is an 'almost fully invested' volatility-targeted portfolio with a cash remainder, but the weights show no cash. The rationale overstates what the method did in this run."
+    ],
+    "technical_errors": [
+      "The written case says total exposure is sized to the 10% band midpoint with the remainder in cash, but the delivered weights have no cash and ex-ante volatility is 8.36%, not 10%. If the scaling had been applied, volatility would match 10% or the cap at full investment would have been stated. The description and the output are inconsistent, so the targeting step was either capped at 100% without being disclosed or not applied.",
+      "The case says it is 'the one heuristic aimed at the band' and lands inside it. Landing there came from the 1/N base falling in the band, not from targeting, so the claim of targeting success is not supported by the result.",
+      "The proposal reports 17 effective assets of 18 held and 'almost fully invested', and also says 'a naive equal-weight sleeve in every asset except cash'. With cash at 0% the sleeve is equal-weight over 17 assets, and cash is the 18th asset. This is a minor labelling inconsistency, not a computation error."
+    ],
+    "score": 0.5,
+    "rationale": "As an execution audit, the equal-weight base is applied cleanly and the covariance estimate checks out, since ex-ante and backtest volatility agree. But the defining step, scaling exposure to the 10% target with a cash remainder, did not operate: cash is zero and volatility landed at 8.36% only because 1/N happens to fall in the band. The output is therefore a plain 1/N portfolio presented under a volatility-targeting description. This is not a degenerate-input collapse, but it is the method failing to engage, and the written case misdescribes it. The substantive risks follow from the 1/N base: a drawdown of -28.14% against a -25% limit, risk concentrated in volatile and pro-cyclical assets, a thin margin over the 8% volatility floor, and a tracking error that uses much of its budget. The breach is evidence about this candidate's contribution, not grounds for dismissal, and it should be handled in the CIO's final portfolio. The proposal is a diversified, transparent and IPS-compliant ex-ante anchor, but its description misstates what it did, and it has a real tail-risk problem. I rate it middling."
+  }
+}

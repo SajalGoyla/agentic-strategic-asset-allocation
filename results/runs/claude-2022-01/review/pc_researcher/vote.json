@@ -1,0 +1,159 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "vote",
+    "agent": "vote-pc-researcher",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:29:43.290937Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 337,
+        "output_tokens": 2006,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.049999,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "pc_researcher",
+    "top_five": [
+      "cvar_minimization",
+      "max_sharpe",
+      "resampled_efficient_frontier",
+      "risk_parity",
+      "inverse_volatility"
+    ],
+    "bottom_flag": "adversarial_diversifier",
+    "rationale": "IPS status: ratified, as given in the instructions. The ballot weighs the IPS record first, then the reviews, then the late-cycle regime. Reviewers favored covariance-based methods over return-forecast methods in that regime, and I weighed that too. 1) cvar_minimization: it has one hard breach (return), the best backtest Sharpe in the field (0.87), a shallow drawdown (-17.5%) and a low CRO risk score (0.42). Its reviewers' criticisms are real but narrower: the 9.0% return floor is itself a historical-mean forecast, and the narrative says 'growth' where the book holds no growth asset. 2) max_sharpe: it has the highest ex-ante Sharpe (0.44) and a single breach (drawdown). The unregularised concentration noted by black_litterman's review is the main caveat, so it should anchor the return side but not be leaned on alone. 3) resampled_efficient_frontier: it is the regularised, broad version of the return-based approach (effective N 14.2, backtest Sharpe 0.75). I discount it for the gamma/tangency inconsistency flagged by two reviewers and for its return and drawdown breaches. 4) risk_parity: it is the covariance-structure choice that suits a late-cycle regime, with a -18.1% drawdown and a CRO score of 0.39. The cost is return and volatility breaches and the stock-bond correlation risk named by tail_risk_parity's reviewer. 5) inverse_volatility: it is forecast-free, broad (effective N 14.6) and executed cleanly per its reviewer. It fills the heuristic family, so the top five span four families. First beats fifth because cvar_minimization has fewer IPS breaches, a better backtest Sharpe (0.87 vs 0.69), a shallower drawdown (-17.5% vs -22.3%) and a lower CRO risk score than inverse_volatility. Inverse volatility also ignores correlations and implicitly assumes equal Sharpe ratios, as its own reviewers noted. Bottom flag: adversarial_diversifier. This is not a reflexive flag against orthogonality. It breaches volatility, drawdown and tracking error, has a -57.8% backtest drawdown and the worst CRO score (0.93), and its own reviewers call the two-asset corner a mechanical result of the centroid definition rather than an uncovered opportunity. The CIO should not lean on it as a core holding."
+  }
+}

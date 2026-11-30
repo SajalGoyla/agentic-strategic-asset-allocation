@@ -1,0 +1,88 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:20:47.858981Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/hy_corporates/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/hy_corporates/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/hy_corporates/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3710,
+        "output_tokens": 2237,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0624036,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/hy_corporates/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "hy_corporates",
+    "horizon_years": 3,
+    "expected_return_pct": 2.3,
+    "volatility_pct": 8.5396,
+    "method_range": [
+      1.8243,
+      4.5504
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.6
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.25
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.15
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.0
+        }
+      ],
+      "expected_return_pct": 2.3,
+      "confidence": "medium",
+      "dispersion": "tight",
+      "regime_logic": "Late-cycle with an inflation squeeze and imminent Fed tightening, at medium confidence (0.50) and a 15-25% recession probability. For high yield this is a credit-cycle call, not a rate call (consideration 4). Duration of three to four years limits the Treasury sell-off to a modest mark-to-market loss that the higher reinvestment yield recovers within the 3-year horizon. The real risk is the tail: if tightening tips growth over, HY trades like equity with a coupon (consideration 3, 0.72 correlation with US large cap). Spreads would then widen from tight levels and defaults would rise. Late-cycle logic tilts toward the valuation anchor (the yield building block) and the regime-adjusted method. The regime method's 3.19% forward excess return after past late-cycle months, below the 3.84% unconditional figure, already encodes that late-cycle entry points deliver below-average credit returns. I give it 25% as the forward-looking cross-check. I give no weight to the unconditional historical premium.",
+      "valuation_context": "Valuations are stretched. In January 2022 HY spreads sat near post-GFC tights and all-in yields near record lows. The building block nets the 3.96% starting yield down by a 2.50% expected credit loss, consistent with roughly 4% defaults at 40% recovery (consideration 1). I did not subtract losses a second time. Today's realised default rate is unusually low, and the liquid index excludes the weakest issuers (consideration 5), which argues for a smaller haircut. The call asymmetry (consideration 2) and a late-cycle default normalisation argue for keeping the full long-run haircut, so I left it as computed. One caveat: the yield is a WRDS proxy rather than the ICE series, which may understate the effective yield somewhat. That is a reason to cap the method at 60% rather than use it alone, and a reason for a modest uplift from the other candidates. It is not a reason to discard it. The 4.55% historical_erp reflects 1990-2021, a period of much higher starting yields and secular spread and rate compression. A 4.36% excess return over bills is inconsistent with a starting spread of roughly 3.5-4% less expected losses, so I give it zero weight.",
+      "signal_alignment": "The composite signal is slightly bearish at -0.05. Own momentum (-0.24), mean reversion (-0.22, after a strong 3-year run of 7.3% a year) and trend (-0.09) all point to fading returns. Relative momentum (+0.22) only says HY has held up better than rate-sensitive peers. The macro alignment scores are near zero, so the macro signals add no directional information. The signals therefore confirm the valuation methods pointing low and do not support leaning toward the historical premium. I hedge toward the lower end of the range rather than the auto-blend's 2.71%.",
+      "rationale": "For a bond sleeve at a horizon near its duration, the yield building block is the strongest single candidate. It is also the only candidate that handles the asset's most common error: yield is not return, so it nets out the ~2.4-2.5pp expected credit loss. I weight it 60%. The other 40% goes to two forward-looking cross-checks: regime_adjusted (25%) and bl_equilibrium (15%). They partly offset the risk that the WRDS proxy yield understates the true starting yield, and they reflect the late-cycle environment. historical_erp gets zero weight because its 4.36% excess return comes from a period of falling yields and spread compression that cannot repeat from today's tight spreads. The weighted result is 0.60×1.82 + 0.25×3.64 + 0.15×1.97 = 2.30%. That is inside [1.82, 4.55] and below the 2.71% auto-blend, which overweights the stale historical premium through its confidence-only weighting. Against 8.54% volatility this implies a thin Sharpe of about 0.25 over T-bills. Note that bills themselves are expected to rise from 0.19%, so the realised excess return may be thinner still. The distribution is left-skewed beyond what volatility shows (callability, equity-like behaviour in a growth shock). The governing IPS (config/ips.yaml) is ratified."
+    }
+  }
+}

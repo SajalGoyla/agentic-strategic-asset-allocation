@@ -1,0 +1,182 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-inverse-volatility",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:28:43.973311Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/volatility_targeting/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/volatility_targeting/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4223,
+        "output_tokens": 2960,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.038726800000000006,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1195167475
+  },
+  "body": {
+    "reviewer_agent_id": "inverse_volatility",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "volatility_targeting",
+    "reviewed_category": "heuristic",
+    "kind": "intra_category",
+    "strengths": [
+      "The proposal reads its own output correctly. Trailing 12-month volatility of the equal-weight sleeve came in at or below the 10% target and the method does not lever, so scaling is capped at 1.0 and the cash sleeve is empty. The result is 1/17 on each risky asset, and the arithmetic holds up: 17 × 5.88% ≈ 100%, and effective N is 17.0.",
+      "The active weights reconcile with a 60/30/10 benchmark on us_large_cap, intermediate_treasuries and ig_corporates. The quoted aggregates also check out: equity -24.7% (-54.1 + 5×5.9), real assets +17.6%, duration 17.6%. I found no bookkeeping errors in the tables.",
+      "Ex-ante volatility of 8.59% matches the CRO's backtest volatility of 8.62%, so the covariance used for reporting is well calibrated for this weight vector. The method itself consumes no covariance.",
+      "It is candid that the volatility switch did not bind and that this is equal weight with a latent brake. It states that the return breach comes from CMAs the method ignores, and it names concrete conditions under which the case fails. It does not oversell.",
+      "Because it uses no CMAs and no optimiser, it adds no estimation-error concentration, and tracking error of 4.49% sits inside the 6% budget. It is a transparent baseline for an ensemble."
+    ],
+    "weaknesses": [
+      "At this date the method adds nothing beyond equal weight. The only input, one scalar, did not bind, so the volatility-targeting layer is dead weight and the output has no risk-aware cross-sectional structure. Short Treasuries, high yield, EM equity and commodities each get 5.9% despite very different risk per dollar. A method in this family that scaled by per-asset risk would differ materially.",
+      "The trailing 12-month window as of 2022-01-31 spans the calm 2021 market, so the scalar reads low just before a rate-shock regime. The brake is backward-looking and hits hardest where it is needed most: a late-cycle break would arrive at full exposure. This is a weakness of the signal, not just of the lag.",
+      "The portfolio breaches two IPS limits: expected real return of 1.96% against the CPI + 3.0% hard target, and a backtest drawdown of -28.14% against the -25% limit. The method has no lever on return, so the first breach is structural. It can only be fixed by blending with return-seeking proposals. Its value to the ensemble is therefore as ballast, and the ballast is not very defensive: the CRO notes hidden growth and credit beta (benchmark beta 0.86).",
+      "Equal count over 17 assets overweights correlated risk assets (small cap, value, growth, EM, HY, EM debt, REITs). The 17.0 effective-N is count-based. In stress the effective risk diversification is far lower, and the proposal concedes this only as an invalidation condition.",
+      "The claim that nothing was tuned to the IPS band is slightly overstated. The 10% target is the band midpoint, so the IPS informs the method's default even if it was not tuned. Landing at 8.59% inside the 8-12% band is incidental, as the proposal admits, but the 'no IPS influence' framing is too strong.",
+      "The proposal never tests its own rejection criterion: whether equal weight over the full 18 assets, with cash, dominates it. Excluding cash leaves a portfolio that has no defensive sleeve even when the brake is available."
+    ],
+    "technical_errors": [],
+    "score": 0.4,
+    "rationale": "I audited the execution as a fellow heuristic-family method. The mechanics are applied correctly: the vol scalar is capped at 1.0, the cash sleeve is empty, the weights equal 1/17, and the active-weight and aggregate figures reconcile. Ex-ante and backtest volatility agree. So there is no technical error, and the output looks like this method behaving as designed when its brake is idle, not like a degenerate input. The quality problem is that, as designed and at this date, the method is equal weight with an idle switch. It contributes no risk differentiation and no return view, and it breaches both the hard return target and the drawdown limit. The signal is a 12-month window drawn from a calm 2021, which makes the brake least informative just before a regime change. One caution for readers: the CRO ties the 2008 drawdown to the lagging brake. A static-weight backtest does not exercise the dynamic rule, so the drawdown reflects the holdings rather than the brake's timing. The proposal's honesty and its CMA-free ballast role in a blend are real merits, and IPS breaches do not disqualify it from the ensemble. Even so, its standalone quality is below average."
+  }
+}

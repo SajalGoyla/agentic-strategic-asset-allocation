@@ -1,0 +1,159 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "vote",
+    "agent": "vote-risk-parity",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:29:43.293083Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 334,
+        "output_tokens": 1968,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.049603,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "risk_parity",
+    "top_five": [
+      "cvar_minimization",
+      "resampled_efficient_frontier",
+      "tail_risk_parity",
+      "max_sharpe",
+      "maximum_diversification"
+    ],
+    "bottom_flag": "adversarial_diversifier",
+    "rationale": "IPS status: config/ips.yaml is ratified, as stated in my instructions, so the breaches below are real findings and not draft artefacts. My ballot favours methods that rely on covariance or tail structure over return forecasts, which fits the late-cycle regime. I also weight IPS compliance and the backtest evidence. First is cvar_minimization. It has the best backtest Sharpe in the field (0.87), a -17.5% backtest drawdown, a CRO risk score of 0.42 and only one hard breach (return). Reviewers described it as working as designed, and its main weakness is that the 9.0% return floor is itself a forecast. Second is resampled_efficient_frontier. It is the only return-optimised method that is broad (effective N 14.2), its Sharpe is 0.38 and its backtest Sharpe is 0.75, so it is less exposed to the estimation-error criticism that the reviews level at max_sharpe. Its weakness is the gamma and tangency inconsistency raised in review. Third is tail_risk_parity. It uses no return forecasts, spreads risk across 14 effective assets and had a -19.1% drawdown, though it breaches return and volatility. Its reviewer noted the shared fixed-income factor risk. Fourth is max_sharpe. It has the best ex-ante Sharpe (0.44) and breaches only the drawdown limit. It is concentrated, with an effective N of 3.3 and 56% in one equity style, so I rank it below the broader methods. Fifth is maximum_diversification. Its backtest Sharpe is 0.79 and its drawdown is -14.3%, but it has three hard breaches. Treasuries make up about 51% of the book, which is fragile if the stock-bond correlation turns positive. The same review also found that its claim to be free of CMA error was contradicted by its own notes. My first choice beats my fifth because cvar_minimization has one breach, a far lower CRO score and a stronger backtest than maximum_diversification, which has three breaches and a concentrated bond hedge. I flag adversarial_diversifier. It breaches volatility (18.5% against the 12% cap), maximum drawdown (-57.8%) and tracking error. It also has the worst CRO score (0.93), and its Sharpe of 0.33 undercuts its own pitch of a point that is both broad and IPS-acceptable. Reviewers found the EM and US value corner to be mechanical output, not an uncovered opportunity, and noted that the narrative misdescribes the holdings. It may add diversity to an ensemble, but the CIO should not build from it."
+  }
+}

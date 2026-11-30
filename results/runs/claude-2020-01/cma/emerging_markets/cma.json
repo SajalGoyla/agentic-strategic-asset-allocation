@@ -1,0 +1,92 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:20:39.954151Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/emerging_markets/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/emerging_markets/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/emerging_markets/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3883,
+        "output_tokens": 2527,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0688956,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/emerging_markets/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "emerging_markets",
+    "horizon_years": 3,
+    "expected_return_pct": 8.2,
+    "volatility_pct": 23.0382,
+    "method_range": [
+      5.66,
+      11.4659
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "historical_erp",
+          "weight": 0.2
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.25
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.2
+        },
+        {
+          "method": "inverse_gordon",
+          "weight": 0.15
+        },
+        {
+          "method": "implied_erp_cape",
+          "weight": 0.2
+        }
+      ],
+      "expected_return_pct": 8.2,
+      "confidence": "low",
+      "dispersion": "moderate",
+      "regime_logic": "Stage 1 calls a mature expansion, extended by 2019 easing, with a flat curve and a goods-sector soft patch keeping late-cycle risk live. Confidence is only medium (0.50), with a 20-30% recession probability. For EM equity the relevant late-cycle channel is the dollar and global liquidity, not domestic growth. EM is one of the most dollar-sensitive assets in the universe, and a late-cycle dollar squeeze tightens local funding and compresses multiples at the same time. The China, Taiwan and Korea concentration (near 60%) also makes the index a China-policy plus semiconductor-cycle position, and the goods soft patch hits that position directly. These points argue for keeping the predictive regime_adjusted candidate (5.66%) as the largest single weight. It is built from what followed past expansion months rather than what happened during them, and it already shrinks toward the unconditional premium. Because the regime is still expansion rather than late-cycle proper, I tilt toward it moderately instead of anchoring on it.",
+      "valuation_context": "EM is the cheapest equity in the universe, and implied_erp_cape (11.47%) is the only candidate that reads that cheapness directly. I hold it to a 20% weight for three reasons. First, Key consideration 4: the discount has persisted for years as compensation for governance, state ownership and capital-controls risk, and I have no specific argument for why it should close within 3 years. Second, the input is the WRDS aggregate earnings yield, which includes low-P/E state-owned banks and China A-shares at full market cap, so it likely overstates what an EEM holder captures. Third, an earnings-yield method implicitly assumes earnings accrue to shareholders, but persistent EM net share issuance dilutes that. inverse_gordon (8.76%) uses dividends only, with no buyback or dilution data and US SPF growth applied to EM, so I give it a modest 15%. Its zero valuation-change term means it takes no view on rerating, which is appropriate here. Together the two valuation methods carry 35%, enough to register the cheapness without betting on its closure.",
+      "signal_alignment": "The composite is +0.02, essentially neutral. Trend is positive (+0.21) after an 18% one-year return, but relative momentum is negative (-0.22) against the other 17 classes. The 10-year annualised return of only 2.9% shows how long cheapness has failed to pay. The macro alignment signals are near zero; EM's measured correlations with the growth, inflation and policy scores are negligible, so the dollar, which these scores do not capture, remains the dominant short-run driver. Nothing in the signals justifies leaning toward either end of the range. They support an estimate close to the centre and a slight markdown from the blend rather than a valuation-led markup. Event risk around China at the as-of date cuts the same cautious way. No fund-flow or positioning view is available, and none is claimed.",
+      "rationale": "I set a custom blend at 8.20%: historical_erp 20%, regime_adjusted 25%, bl_equilibrium 20%, inverse_gordon 15%, implied_erp_cape 20%. This is about 0.1pp below the 8.29% auto-blend, consistent with the paper's judge, who marked EM down only slightly. Relative to the confidence weights, I moved weight from historical_erp toward regime_adjusted. The since-1990 premium leans on the 1990s and mid-2000s EM booms and sits well above the last decade's realised returns. I left the valuation methods near their blend weight rather than raising them, because the CAPE discount is treated as risk compensation rather than mispricing (Key consideration 4). No candidate is excluded outright, but the CAPE and Gordon inputs are discounted for China A-share weighting, dilution and US-growth proxies. At 23% volatility, the highest in the universe, 8.2% implies a Sharpe ratio of about 0.29 over a 1.54% T-bill, below US large cap on a risk-adjusted basis. Risk-based portfolio-construction methods will rightly keep the weight small whatever the point estimate. This is unhedged equity, and no carry or local-rate reasoning from usd_em_debt was used. Confidence is low given the roughly 6pp candidate spread and the thin, proxied inputs. Governing policy is config/ips.yaml, which is ratified."
+    }
+  }
+}

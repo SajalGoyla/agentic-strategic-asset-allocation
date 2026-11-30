@@ -1,0 +1,189 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_proposal",
+    "agent": "pc-adversarial-diversifier",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:23:11.277274Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 1057,
+        "output_tokens": 1402,
+        "cache_read_tokens": 7708,
+        "cost_usd": 0.0176756,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "adversarial_diversifier",
+    "method": "Adversarial diversifier",
+    "category": "non_traditional",
+    "weights": {
+      "us_value": 0.37406525539672847,
+      "emerging_markets": 0.6259347446032716
+    },
+    "expected_return_pct": 7.303964991258752,
+    "expected_volatility_pct": 18.502291076714826,
+    "sharpe_ratio": 0.333686512965343,
+    "effective_n": 1.9368905579867004,
+    "ex_ante_tracking_error_pct": 12.809001027394764,
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.volatility",
+          "severity": "hard",
+          "message": "expected volatility 18.50% outside the 8.0-12.0% band",
+          "observed": 18.502291076714826,
+          "limit": 12.0,
+          "entity": null
+        },
+        {
+          "rule": "active_risk.tracking_error",
+          "severity": "hard",
+          "message": "ex-ante tracking error 12.81% exceeds the 6.0% budget vs. 60/40 equity-bond benchmark",
+          "observed": 12.809001027394764,
+          "limit": 6.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "This portfolio is not a recommendation to hold. It is the point the Sharpe floor allows furthest from the centroid of the other proposals, and its value to the CIO lies in what it shows about the others. In a late-cycle regime the covariance-driven methods tend to cluster in low-volatility, duration-heavy, defensive allocations. This proposal is the opposite pole: concentrated growth and value-style equity exposure, held at a Sharpe at or above 75% of the unconstrained maximum. That means the tracking-error-maximising search found a risky corner of the opportunity set where the judged CMAs still pay for the risk. If the rest of the ensemble has little or no exposure to that corner, the CIO is implicitly betting against it, and the bet should be made knowingly, not by omission.\n\nIt also works as a diagnostic. Its 12.8% tracking error against the benchmark and 18.5% volatility measure how far the feasible set extends beyond what the other 14 methods cover. A small sleeve, or a tilt of the CIO's ensemble toward the assets it holds, would add return and diversification only if the CMAs on those assets are right. The CIO can size that exposure inside the IPS band, since the band binds on the final recommendation and not on this candidate.\n\nThe breaches are large and I will not minimise them. Volatility of 18.5% is far above the 12% cap, and tracking error of 12.8% is roughly double the 6% budget. The method has no parameter that could be tuned toward the band without changing what it is, so it is proposed as produced. The IPS is ratified, and the CRO and the vote will weigh the breach. In an ensemble, the contribution is the direction of the tilt, not the stand-alone risk level.\n\nIt inherits every error in the judged CMAs. The Sharpe floor is computed from those same CMAs, so a feasible portfolio is only as credible as the return forecasts behind it. With 1.9 effective assets, small CMA errors on two assets swing the portfolio's expected return a lot. Its Sharpe of 0.33 is only modestly attractive for the risk taken.",
+    "revision_of": null,
+    "notes": "Tracking error to the centroid of the other 14 proposals: 13.01%. Key assumption: The judged CMAs for the two held equity assets are reliable enough that a portfolio meeting 75% of the maximum Sharpe ratio still earns its risk, so that the distance from the other proposals reflects a real, uncovered opportunity and not an estimation artefact. Main weakness: It is extremely concentrated (1.9 effective assets out of 18) and breaches the IPS on both volatility (18.5% vs 12% cap) and tracking error (12.8% vs 6% budget). Maximising distance from a centroid over a simplex pushes the optimum toward a vertex, so the two-asset result largely reflects the optimiser's geometry and the CMA/covariance noise on those assets. It carries nearly all of its risk in one equity beta and shows no diversification. Its Sharpe of 0.33 offers little compensation for the extra risk, and a modest CMA error could put the portfolio below the floor. Preferred when: Preferred as a component of the CIO's ensemble, not as a stand-alone, when the other proposals look clustered in defensive, low-volatility, duration-heavy positions and the CIO wants to size a deliberate, bounded exposure to the equity corner the others ignore. It is most useful when the CMAs for these assets are judged high-confidence and the regime call (late cycle) is in doubt, so that hedging against the defensive consensus being wrong has value. It should never be held alone, and it should be sized so the final ensemble stays inside the 8-12% volatility band and the 6% tracking-error budget. Invalidated if: It is the wrong choice if the CMAs for the two held assets are materially overstated, since the Sharpe floor would then no longer hold and the portfolio becomes pure unrewarded equity risk. It is also wrong if the late-cycle regime turns into a drawdown in equities, if the other proposals already include meaningful exposure to these assets (so the distance is spurious), or if the covariance estimate is unstable enough that the two-asset concentration is a numerical artefact. Any of these would make the CIO's ensemble worse for including it.",
+    "tuning": null
+  }
+}

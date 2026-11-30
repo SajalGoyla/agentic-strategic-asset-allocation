@@ -1,0 +1,80 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:20:47.848269Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/intermediate_treasuries/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/intermediate_treasuries/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/intermediate_treasuries/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3796,
+        "output_tokens": 2137,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0607476,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/intermediate_treasuries/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "intermediate_treasuries",
+    "horizon_years": 3,
+    "expected_return_pct": 1.66,
+    "volatility_pct": 6.1588,
+    "method_range": [
+      -0.0145,
+      3.7922
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.85
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.15
+        }
+      ],
+      "expected_return_pct": 1.66,
+      "confidence": "medium",
+      "dispersion": "moderate",
+      "regime_logic": "The late-cycle regime comes with an inflation squeeze and imminent Fed tightening. For a 7-10 year Treasury that means the near-term yield path is skewed upward. With duration around 7.5 years, a further 50-100bp rise costs roughly 3.5-7% of price. Over a 3-year horizon, which is well short of duration, reinvestment at higher yields only partly recoups that loss. The regime therefore argues for shading the estimate below the starting-yield anchor rather than above it. The regime_adjusted candidate (3.75%) is built from 88 late-cycle months drawn almost entirely from the 1990-2020 secular bull market in bonds, when late-cycle phases ended in rate cuts. It does not describe a late cycle that starts with real rates deeply negative and policy about to tighten, so I gave it zero weight.",
+      "valuation_context": "Valuation is the dominant lens for this asset, and it is unfavourable. The 7- and 10-year yields average 1.76%, near the bottom of their history, and the yield_level signal reads -0.46. Starting yield is the most defensible predictor here (key consideration 1), so yield_building_block (1.95%, confidence 0.80) anchors the estimate. The historical candidates (3.79% and 3.75%) embed a ~3.6pp excess return that came from yields falling from around 8% to near 1% since 1990. That capital-gain tailwind cannot repeat from a 1.76% starting point, so their headline overstates the forward return and I excluded both. survey_consensus (2.99%) is a 10-year SPF expectation that assumes yields normalise over a decade. That is a mismatch with a 3-year horizon, and it would reward the very yield rise that hurts prices in the interim, so I excluded it as well. Nominal bonds have no protection against an inflation surprise (consideration 5), which makes risk around the starting yield asymmetric to the downside.",
+      "signal_alignment": "The signals confirm a below-anchor tilt rather than contradicting it. The composite is -0.31: momentum_12_1 is -0.60, the bond is trading below its 10-month trend, and it ranks poorly against the other 17 assets. The 1-year return is already -3.3%, reflecting the start of the repricing. The macro alignment signals are near zero and add little information. Mean reversion (+0.13) is the only mildly positive reading and does not outweigh the rest. I hedged in the signals' direction by giving a modest weight to the bearish candidate rather than moving outside the starting-yield framework.",
+      "rationale": "Final estimate: 1.66%, a custom blend of 85% yield_building_block (1.95%) and 15% bl_equilibrium (-0.01%). The starting yield is the anchor, as both the shared guidance and key consideration 1 require. The departure from it is specific and stated: over a 3-year horizon shorter than the 7.5-year duration, a tightening late cycle with inflation pressure makes a rising-yield path more likely than a stable one, and that path delivers less than the entry yield over the horizon. bl_equilibrium is a CAPM artifact that assigns Treasuries a near-zero premium for hedging an equity-heavy, ETF-weighted market. Treated as a forecast it deserves little trust, which is why it carries only a 15% weight, used as a downside hedge. It also cuts against the hedge value of this asset: the negative stock-bond correlation is regime-dependent and may fail in an inflationary tightening, as consideration 2 warns. The historical, regime-adjusted and survey candidates are excluded for structural reasons: secular-decline bias in the first two and a 10-year horizon mismatch in the survey. They are not dismissed for disagreeing with the anchor. The result sits about 0.6pp below the auto-blend (2.28%), which overweighted backward-looking methods. Because this sleeve is 30% of the IPS benchmark (consideration 3), I avoided a larger adjustment: 1.66% stays within 0.3pp of the starting-yield candidate. Volatility of 6.16% should be read as a floor in an inflationary state (consideration 5). Governing policy is config/ips.yaml, which is ratified."
+    }
+  }
+}

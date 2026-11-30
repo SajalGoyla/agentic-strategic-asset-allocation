@@ -1,0 +1,183 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-equal-weight",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:14:54.089544Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/pc_researcher/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/pc_researcher/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3747,
+        "output_tokens": 1491,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0230848,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 2383690419
+  },
+  "body": {
+    "reviewer_agent_id": "equal_weight",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "pc_researcher",
+    "reviewed_category": "pc_researcher",
+    "kind": "inter_category",
+    "strengths": [
+      "The objective is stated openly: the most evenly spread weights that still meet a stated Sharpe floor. That makes the portfolio's departure from a naive baseline traceable to one parameter.",
+      "The proposal names its own main weaknesses: entropy is measured on capital weights rather than risk, the floor level is discretionary, and the CMAs feed the floor. It also says it is not unconditionally better.",
+      "All 18 assets are held and nothing is zeroed out, so the portfolio is far less fragile than a single-asset max-Sharpe solution. It does not depend on one point estimate in the way the proposal criticises.",
+      "The portfolio is equity-light with meaningful short-treasury and cash ballast (about 19% combined). Realised drawdown of -17.01% stays inside the limit, and backtest Sharpe of 0.73 is respectable for a recession-regime stance.",
+      "The expected volatility breach is disclosed and can be read as information: this candidate adds a low-risk, credit-heavy stance that the CIO could blend with higher-volatility candidates."
+    ],
+    "weaknesses": [
+      "The premise fails on its own terms. Maximum entropy is meant to be minimum-information and robust to estimation error, yet the Sharpe floor passes the CMAs straight into the weights. The floor drove a 37.4% allocation to usd_em_debt, a concentration the entropy objective was supposed to prevent. Effective N of 9.7 hides a single-sleeve bet.",
+      "The method must believe that the CMA expected returns and the shrunk covariance are both stable and accurate for usd_em_debt in particular. The ex-ante volatility of 3.50% against 7.74% realised, a ratio above 2, shows the covariance under-describes the asset the floor leaned on. Because that understatement makes the floor easier to meet on paper, the error compounds with the tilt.",
+      "The regime does not support the premise. In a June 2008 recession, credit spreads, EM sovereign risk and USD funding stress are correlated and tend to widen together. usd_em_debt, hy, ig and intl corporates make up roughly 52% of the book, so the diversification implied by 18 holdings is mostly nominal. Entropy on capital weights cannot see this.",
+      "Result sensitivity to the floor: a low floor collapses to 1/N and a high floor drifts toward max-Sharpe concentration. The 37.4% position suggests the floor sits in the steep part of that range. The choice is discretionary and not justified against regime uncertainty.",
+      "Ex-ante volatility of 3.50% is 4.5 points below the IPS band floor of 8%. The breach comes from a covariance estimate the CRO considers unreliable, not from a deliberate low-risk choice. The portfolio therefore contributes less as a clean low-risk building block than it first appears.",
+      "The backtest likely understates tail risk because it ends before the autumn 2008 credit episode. The CRO's composite score of 0.37 flatters a portfolio whose binding exposure is the most vulnerable sleeve in a credit crisis.",
+      "Tracking error of 4.85% and an equity underweight of about 50 points against the benchmark mean a sharp lag in a recovery. The proposal's own caveat concedes this but does not size it."
+    ],
+    "technical_errors": [],
+    "score": 0.42,
+    "rationale": "The motivation is real: a CMA-informed but broad candidate fills a gap, and the proposal is candid about its limits. The premise is weak in the current regime, though. A minimum-information method is only robust if the information it admits is reliable, and here the Sharpe floor admits the CMAs at the point where they are least trustworthy. The result is a 37.4% usd_em_debt position, the very single-asset dependence the proposal used to criticise max-Sharpe. The ex-ante to realised volatility gap of 3.50% against 7.74% shows the covariance matrix misdescribes the key sleeve, so the floor was met partly on paper. I found no outright technical error: the objective and its stated outputs are consistent, and the volatility breach is a limit breach, not a miscalculation. The quality problem is that breadth is measured on capital weights while the risk is concentrated in one credit-and-EM-debt exposure. Its value to the ensemble is as a partial, low-equity candidate whose usd_em_debt sleeve should be capped or sized down before it carries any weight in the final portfolio. The June 2008 as-of date adds a further reason for caution, because the worst credit and EM losses fall outside the backtest."
+  }
+}

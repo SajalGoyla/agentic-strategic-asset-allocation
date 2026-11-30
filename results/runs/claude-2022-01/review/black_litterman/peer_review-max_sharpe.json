@@ -1,0 +1,182 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-black-litterman",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:28:43.977097Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/max_sharpe/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/max_sharpe/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3478,
+        "output_tokens": 2841,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.036046800000000004,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1195167475
+  },
+  "body": {
+    "reviewer_agent_id": "black_litterman",
+    "reviewer_category": "return_optimized",
+    "reviewed_agent_id": "max_sharpe",
+    "reviewed_category": "return_optimized",
+    "kind": "intra_category",
+    "strengths": [
+      "The arithmetic holds. Effective N of 3.3 matches exp(entropy) of the five weights (about 3.29), and Herfindahl 0.384 matches the weights. Active weights are consistent with a benchmark holding 30% intermediate Treasuries and 70% in assets this portfolio does not hold.",
+      "The result looks like max-Sharpe working as designed on a long-only universe. It is a corner-type solution (5 of 18 assets), with the equity and duration sleeves sized against each other. The covariance input does not look degenerate. Ex-ante volatility (8.89%) and CRO backtest volatility (8.75%) agree closely.",
+      "The ex-ante limits (return, volatility, tracking error) are met without the optimiser being pushed into them. The proposal does not claim full IPS compliance, since the drawdown test is a backtest measure.",
+      "The proposal is candid about its weak points: the concentration, the in-sample Sharpe, and the dependence on equity-bond correlation staying negative. It also gives explicit invalidation conditions, which makes it easy to audit.",
+      "It supplies a return-seeking, CMA-driven component that a covariance-only method cannot, and it says so conditionally rather than claiming general superiority."
+    ],
+    "weaknesses": [
+      "56.1% in a single equity style, with no cap, shrinkage or resampling, is the usual unregularised max-Sharpe pattern. The weights come from small CMA differences between similar equity styles and from covariance error, not from a robust signal. Modest revisions to the value CMA or to correlations would move the portfolio a lot.",
+      "The drawdown is -30.3% against a -25% limit, and the CRO's drawdown component is saturated. The optimiser targeted volatility and Sharpe, not tail loss, so an 8.8% volatility portfolio carries a loss that volatility does not reveal. The breach is a ratified-policy finding that would bind the final portfolio. As an ensemble input this is usable only if it is blended or trimmed.",
+      "The stock-bond hedge is the weak link. Long Treasuries at 20.9% offset the equity only while equity-bond correlation stays negative. Late-cycle tightening is the condition most likely to break that, and the portfolio has little else to absorb the loss (5 assets, effective N 3.3).",
+      "The backtest Sharpe (0.78) is well above the ex-ante Sharpe (0.44). The 1993-onward sample includes a long bond bull market that flatters the duration sleeve, so the backtest figure is not independent support for the allocation.",
+      "The real-asset sleeve (gold 4.8%, REITs 3.2%) is too small to diversify a 56% value position. It adds turnover and complexity without changing the risk profile.",
+      "The narrative says this is 'the only proposal here that treats the judged CMAs as information'. That is a comparison with the rest of the field, which neither the author nor this review can verify. Return-forecast methods in the same family also use the CMAs, so the claim is overstated."
+    ],
+    "technical_errors": [],
+    "score": 0.5,
+    "rationale": "I found no execution error, so the technical_errors list is empty. The statistics are internally consistent: effective N, Herfindahl, active weights, and ex-ante versus backtest volatility all agree. The Sharpe of 0.44 is consistent with a nonzero risk-free rate, and the 5-asset solution is typical of unconstrained long-only max-Sharpe, so I read it as the method working as designed, not as a degenerate input. The issue is that the method working as designed produces a fragile portfolio. It puts over half the weight in one equity style on small CMA differences, with no regularisation. It then relies on a duration hedge that late-cycle tightening is most likely to break. The CRO's -30.3% drawdown breaches a ratified limit, and the objective never saw that limit. The proposal is honest about all of this, which raises my view of its quality, but candour does not remove the fragility. It is a coherent, correctly computed proposal, and the breach does not disqualify it. Its value to the ensemble depends on capping, shrinking or blending it, because on its own the concentration and drawdown make it a middling candidate. A score near 0.5 reflects sound execution held back by a fragile, tail-heavy result."
+  }
+}

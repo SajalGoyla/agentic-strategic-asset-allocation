@@ -1281,3 +1281,13 @@ capital flow is ensemble weight x candidate weight; where the CIO's repair moved
 than candidates, a "CIO repair" node carries the difference so the diagram sums to the
 allocation.
 
+### 71. The CMA range check allows the judge's two-decimal rounding — settled, 2026-11-29
+The 2008-06 paid run stopped at the CMA judge: for USD EM debt it chose the lowest candidate,
+11.31% as the prompt shows it, while the unrounded minimum was 11.3143%, and the contract's
+1e-9 tolerance rejected it after the call was paid for. The judge reads every candidate at two
+decimals, so it cannot be more precise than half a displayed unit; `CmaBody` now accepts
+±0.005pp (`RANGE_TOL_PCT`) and still rejects anything a hundredth outside
+(`tests/test_contracts.py`). The same run's rejudge exposed a second fault: printing "Δ" to a
+piped Windows console (cp1252) raised after the files were written. Every CLI now writes UTF-8
+(`saa.console.utf8_output`).
+

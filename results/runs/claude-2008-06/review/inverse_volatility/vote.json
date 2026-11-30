@@ -1,0 +1,159 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "vote",
+    "agent": "vote-inverse-volatility",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:15:45.647198Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 312,
+        "output_tokens": 1879,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.045344,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "inverse_volatility",
+    "top_five": [
+      "risk_parity",
+      "tail_risk_parity",
+      "maximum_diversification",
+      "hierarchical_risk_parity",
+      "equal_weight"
+    ],
+    "bottom_flag": "max_sharpe",
+    "rationale": "Governing IPS status: ratified, as stated in the prompt. Every portfolio except the return-optimised ones breaches the 8-12% volatility band, so I ranked on risk quality, drawdown and reviewer evidence. I also favoured covariance-based methods, which fits the late-cycle regime.\n\n1. risk_parity: CRO risk 0.27, backtest drawdown -10.0%, backtest Sharpe 0.77, effective N 14.6, and only the volatility breach. Its reviewers found the numbers reconcile and the method is applied cleanly. Their weaknesses (covariance understating stress co-movement, and the 14.6 figure being an entropy of capital weights) are shared by every covariance method and are not specific to this portfolio.\n\n2. tail_risk_parity: the lowest CRO risk (0.24) and the shallowest drawdown (-6.9%). Its reviewer found the arithmetic internally consistent. The sample-dependence concern about the 1993-2008 tail months is real but is the same kind of risk the others carry.\n\n3. maximum_diversification: the best backtest Sharpe (0.79) and a drawdown of -8.3%. Its weights use no return forecasts. The reviews show its premise, equal Sharpe across assets, is fragile in a recession, which is why it ranks below the first two.\n\n4. hierarchical_risk_parity: a 1.08 Sharpe and a clean, no-inversion method. Its reviewers flagged a heavy concentration in credit and EM debt, and the adversarial reviewer's attack on the usd_em_debt premise applies partly here too. It still gives a different structure from the first three.\n\n5. equal_weight: the volatility closest to the band among the non-optimised portfolios (5.71%), drawdown of -11.2% and CRO risk 0.28. Its reviewers found the execution correct. The cost is that capital is spread evenly while risk is concentrated in the cyclical sleeves.\n\nWhy first beats fifth: risk_parity equalises risk contributions, so it controls the risk concentration that equal_weight leaves in the ten cyclical sleeves. It also has a shallower drawdown, lower CRO risk and a higher backtest Sharpe (0.77 vs 0.73).\n\nI left out my own family's inverse_variance and volatility_targeting. Volatility targeting never acted, and the reviewers note it is plain equal weight. I also left out pc_researcher because its 1.52 Sharpe comes from a CMA-driven 37% EM debt tilt and its drawdown is -17%.\n\nBottom flag: max_sharpe. It is 100% in usd_em_debt, with three hard breaches and a -39.6% backtest drawdown. Its own reviewer admits the 2.01 Sharpe is an in-model figure and not a finding, and it should not be something the CIO leans on."
+  }
+}

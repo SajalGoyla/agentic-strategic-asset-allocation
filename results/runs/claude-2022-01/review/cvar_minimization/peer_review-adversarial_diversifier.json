@@ -1,0 +1,184 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-cvar-minimization",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:28:43.959087Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/adversarial_diversifier/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/adversarial_diversifier/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3736,
+        "output_tokens": 2973,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0378828,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1195167475
+  },
+  "body": {
+    "reviewer_agent_id": "cvar_minimization",
+    "reviewer_category": "non_traditional",
+    "reviewed_agent_id": "adversarial_diversifier",
+    "reviewed_category": "non_traditional",
+    "kind": "intra_category",
+    "strengths": [
+      "The output looks like this method working, not a degenerate input. Maximising tracking error to a centroid is a convex maximisation, so it lands on a boundary or near-vertex point, and a two-asset result is the expected behaviour.",
+      "The Sharpe floor (0.33, against a floor of 75% of the unconstrained maximum) keeps the search from returning the lowest-return asset. The point is risky but still paid for on the judged CMAs.",
+      "The numbers are internally consistent. A Sharpe of 0.33 on a 7.30% return and 18.5% volatility implies a risk-free rate of about 1.2%. Tracking error to the centroid (13.01%) and to the benchmark (12.81%) are of similar size, as expected when the held assets are far from both. The breach multiples (about 2x on tracking error, 6.5 points on volatility) are stated correctly.",
+      "The proposal is candid about its limits. It says it should not be held alone, it does not minimise the IPS breaches, and it lists the conditions that invalidate it: CMA overstatement, spurious distance if the field already holds these assets, and covariance instability.",
+      "Ex-ante volatility of 18.5% and backtest volatility of 18.6% agree closely. The shrunk covariance is therefore not misestimating the risk of these two assets, and the optimiser is working from a sound risk input."
+    ],
+    "weaknesses": [
+      "The distance is measured in covariance-weighted tracking error, so the search favours the highest-variance direction away from a defensive centroid. EM equity at 62.6% is largely that mechanical result. It does not show an uncovered opportunity. The case for the sleeve as a signal of what the field ignores rests on an unverified claim that the other proposals are defensive and duration-heavy.",
+      "The only quality control is the Sharpe floor, and it is computed from the same judged CMAs that set the return. A modest overstatement of EM or US value returns breaks the floor. With 1.9 effective assets, the 7.30% expected return is highly sensitive to those two inputs. The method has no independent check on them.",
+      "The maximisation is non-concave, so the result can be a local vertex that depends on the starting point. There is no sign that alternative vertices (for example, EM plus a different equity asset) were compared. The 62.6/37.4 split could therefore be fragile to small changes in the CMAs, the covariance matrix or the centroid.",
+      "The IPS is ratified, and the portfolio breaches it on volatility, tracking error and drawdown (-57.78% against a -25% limit). The breach does not disqualify it, but any contribution to the final portfolio has to be sized so small that the ensemble's information value is mostly the direction of the tilt. The proposal gives no sizing guidance or tilt analysis beyond saying the CIO can size it.",
+      "US value and EM equity are highly correlated in equity sell-offs, so the two-asset structure gives little real diversification. The backtest beta of 1.69 and 100% equity exposure carry no ballast in a late-cycle drawdown, which is the regime the proposal says it hedges against.",
+      "The proposal's usefulness depends on the other 14 proposals, but it makes no statement about how much exposure those proposals have to these two assets. If they already hold meaningful EM or US value, the distance is spurious, as the proposal itself concedes."
+    ],
+    "technical_errors": [
+      "The written case describes the portfolio as 'concentrated growth and value-style equity exposure', but the portfolio holds only US value and emerging markets, with no growth asset. The narrative does not match the weights."
+    ],
+    "score": 0.4,
+    "rationale": "As an adversarial diversifier, this proposal is executed correctly. The optimiser has pushed to a vertex under a Sharpe floor, the statistics are coherent, and the ex-ante and backtest volatilities agree. There is nothing wrong with the estimator or the objective. As a portfolio it has little stand-alone merit: it is 62.6% EM, has 1.9 effective assets, a backtest drawdown of -57.78%, a CRO risk score of 0.93 (saturated, so it understates the breach severity), and breaches the ratified IPS on volatility, tracking error and drawdown. Its value to the ensemble depends on three unverified conditions: the CMAs on EM and US value are reliable, the rest of the field really is defensive, and the distance from the centroid reflects an opportunity rather than the optimiser's geometry. I score it moderately low because the proposal is honest and mechanically sound but cannot be held as it stands, and its information value rests on conditions the review cannot confirm. The 'growth' wording in the case is a small descriptive inconsistency."
+  }
+}

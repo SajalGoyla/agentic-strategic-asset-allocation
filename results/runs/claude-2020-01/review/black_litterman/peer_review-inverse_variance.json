@@ -1,0 +1,184 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-black-litterman",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:29:13.540410Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/inverse_variance/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/inverse_variance/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3878,
+        "output_tokens": 3087,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0393068,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1786254804
+  },
+  "body": {
+    "reviewer_agent_id": "black_litterman",
+    "reviewer_category": "return_optimized",
+    "reviewed_agent_id": "inverse_variance",
+    "reviewed_category": "heuristic",
+    "kind": "inter_category",
+    "strengths": [
+      "The method is transparent and cheap to verify. Weights are 1/σ² from the diagonal alone, and no matrix is inverted, so the 'concentration from variance ranking, not from an unstable inverse' claim is credible. Effective N of 11.4 of 18 with 16 assets held is consistent with that.",
+      "It avoids return-forecast error entirely, which is a defensible stance when the CMAs are noisy. The proposal is honest that the 3.52% and 0.33 Sharpe are by-products of the judged CMAs, not objectives.",
+      "It reports its own breaches plainly. Volatility is 6.14% against the 8-12% band and real return is 1.88% against CPI+3%. It also explains why cash and short Treasuries were excluded, so the shortfall is not a cash artefact.",
+      "Ex-ante volatility (6.14%) and backtest volatility (6.17%) agree closely. Tracking error of 5.59% stays inside the 6% budget, so this is a real risk allocation and not a benchmark copy.",
+      "As a forecast-free, low-variance anchor it could be useful to an ensemble. Its breaches say what it would contribute: low risk and low return, with a large active underweight of US large cap."
+    ],
+    "weaknesses": [
+      "The premise is stronger than the write-up admits. Under mean-variance with zero correlations, the weight is μ_i/(λσ_i²). So 1/σ² is optimal only if all assets have the same expected return and are uncorrelated. In an expansion regime that means believing equities earn no more than Treasuries or HY. Its own CMAs (3.52% expected return) and the equity risk premium contradict that. 'Ignoring returns' is therefore an implicit equal-return forecast, not an absence of one.",
+      "Ignoring correlations is the central vulnerability. About 42% sits in IG, HY, international corporates and EM debt, and about 77% in fixed income. Low standalone variance in credit is largely a feature of spread-compression regimes. Credit, duration and equity can fall together, so the diagonal-only method cannot see the risk it concentrates. Effective N of 11.4 overstates diversification when seven bond sleeves share duration and credit beta.",
+      "The variance ranking is estimated from a 1993-2020 history dominated by falling yields. Measured bond variance is a friendly-regime number, and 1/σ² maximally rewards whatever looked calm in that sample. The backtest Sharpe of 0.70 against an ex-ante 0.33 shows how much of the historical result depends on that era, and it should not be read as evidence the tilt works.",
+      "It sits well below the volatility floor and the return target, and it has no mechanism to move toward them, because changing the exponent makes it a different method. Standing alone it is not a usable policy portfolio. Its value depends entirely on the CIO blending it with return-seeking proposals, and the proposal does not show how much equity risk such a blend would need.",
+      "The active bet is large and structural: about -56% in US large cap and about +37% in fixed income. With realised beta of 0.55, it lags sharply in an equity rally, which is the base case in expansion. Drawdown of -15.84% is also large for 6% volatility, which points to the credit book carrying tail risk that volatility understates.",
+      "Currency exposure of about 24.5% (international sovereigns, international corporates, international developed) has no stated hedge and is an unmodelled source of risk."
+    ],
+    "technical_errors": [
+      "The notes say the method 'is minimum-variance only if correlations were equal'. That is incorrect. With a constant non-zero correlation, minimum-variance weights are not proportional to 1/σ². Inverse-variance weights coincide with minimum variance only when all correlations are zero, and with equal correlations the proper comparison is a different formula. The proposer therefore misstates the assumption the method actually makes, and the true one (zero correlation) is a far less plausible assumption for bonds, credit and equities."
+    ],
+    "score": 0.45,
+    "rationale": "As a method applied to its own terms, this is clean: the estimator is correctly applied on the diagonal, the concentration is by design, and the numbers are internally consistent (ex-ante and backtest volatility match, sleeves sum to about 100%). The weakness lies in the premise. Inverse variance implicitly assumes equal expected returns across all assets and zero correlations, and it presents those as 'no forecast'. In an expansion regime, with 42% in credit and 77% in fixed income, that premise puts the portfolio on the wrong side of the main risks: credit-equity-duration co-movement and a rate regime unlike the 1993-2020 sample. It also misses both hard IPS limits with no lever to fix them. Those breaches matter less because the IPS binds on the CIO's final portfolio, and the low-risk anchor has some ensemble value. The proposer's misstatement of when 1/σ² equals minimum variance shows the correlation assumption is not well understood. I score it as a moderate-quality, transparent baseline: sound in execution, weak in premise, and not viable alone."
+  }
+}

@@ -26,6 +26,11 @@ for every LLM judgment.
   49 dates (mid-2011, end-2021) no allocation met the IPS, because record-low yields put the
   CMAs below the CPI + 3% floor, and the CIO escalated instead of recommending, as the IPS
   requires.
+- **Paid runs at historical dates** (§5.3, $20.8 for four): the LLM CMA judges sit about
+  0.4pp below the rule-based blend at every date, enough to make the IPS infeasible in January
+  2022 (the CIO escalated); in mid-2008 the volatility floor, measured on calm data, pushed the
+  portfolio into growth assets and it lost 18.4% against the benchmark's 12.6%; a repeat of the
+  reference run reproduced it within 3.4% of holdings.
 - **Stress** (§6, `docs/stress_test_memo.md`): the recommendation loses 6.8 points less than the
   benchmark in a 2008 replay and 16 points less in the dot-com bust; its weakness is duration
   (2013, a 200bp rate shock, 2022). The allocation is robust to the macro regime call; the IPS
@@ -156,13 +161,46 @@ would have to relax a limit or accept a breach; the pipeline hands that decision
 
 ### 5.3 The paid runs at historical dates
 
-Paid runs as of 2008-06-30, 2020-01-31 and 2022-01-31, and a repeat of `claude3`'s date to
-measure run-to-run variation, were attempted on 2026-11-29 and stopped at the first call: the
-Anthropic key in `.env` was rejected (HTTP 401), so nothing was spent. The commands are in
-`docs/status.md` ("Next, in order"); `saa-backtest summarize --name paid --runs ...` then puts
-them beside the free runs at the same dates. Until then, the evidence on what the LLM judgments
-add is §3: on the same inputs, the paid CIO chose blends (composite, regime-conditional) where
-the rule might have chosen one method, which §5.1 suggests is the better habit.
+Four paid runs on 2026-11-29 (`results/runs/claude-2008-06`, `claude-2020-01`, `claude-2022-01`,
+`claude4`), $20.8 in all; `results/backtests/paid/summary.md` aggregates them. Each is set
+beside the free pipeline at the same date (2008 from the free backtest; 2020 and 2022 rerun
+free for this comparison). Realised returns over the next 12 months, percent:
+
+| as of | macro call (confidence) | paid CIO | paid | free | 60/30/10 | cost |
+|---|---|---|---|---|---|---|
+| 2008-06-30 | recession (0.50) | composite score, 27.6% repaired | −18.4 (DD −34.5) | −15.7 | −12.6 (DD −25.0) | $4.72 |
+| 2020-01-31 | expansion (0.50) | meta-optimisation, no repair | 10.0 (DD −7.2) | 10.8 | 13.0 (DD −10.1) | $5.46 |
+| 2022-01-31 | late cycle (0.50) | escalated: no compliant ensemble | – | −10.1 | −9.0 | $5.15 |
+| 2026-10-01 (`claude4`) | expansion (0.35) | regime-conditional, 5% repaired | not yet observable | – | – | $5.50 |
+
+What the paid runs show:
+
+- **The LLM judges are consistently more conservative than the rule.** At every date the 18 CMA
+  judges set expected returns below the confidence-weighted auto-blend, by 0.39-0.45pp on
+  average (range −1.95 to +0.61pp). In January 2022 that decided the outcome: the real-return
+  floor was 4.9% nominal (expected inflation 1.86% + 3%), the free pipeline's best compliant
+  candidate cleared it at 4.97%, and on the judges' lower CMAs none that also met the
+  volatility and tracking limits did. The CIO escalated, as the IPS requires (§5.2).
+- **The volatility floor is pro-cyclical, and 2008 is the cost.** The covariance agent chose
+  the recent-volatility estimator on its record (error 0.19 against 0.27-0.29), and said in its
+  rationale that it would understate a volatility spike. On the calm 2003-07 data, every
+  averaging ensemble sat near 5% volatility; reaching the 8% floor moved 27.6% of the
+  portfolio into emerging-market equity, REITs and EM debt (all ensembles needed more than the
+  20% limit, so all were offered, decision 64). The result held 48% equity plus 11% REITs at a
+  forecast 8% volatility, realised 29%, and lost 18.4% in the next year against the
+  benchmark's 12.6%. The free pipeline made the same mistake for the same reason (−15.7%). The
+  memo disclosed the repair and named those positions as the risk to monitor.
+- **The repair limit works when there is an alternative.** In 2020 the six averaging ensembles
+  needed 23-39% repairs and were withheld; the CIO chose the meta-optimisation, which needed
+  none. It lagged the benchmark's rebound (10.0% against 13.0%) with a shallower COVID
+  drawdown (−7.2% against −10.1%).
+- **Run-to-run variation is small at the reference date.** `claude4` repeats `claude3`'s inputs
+  two months later and reproduces it: the same ensemble (regime-conditional), 6.77% against
+  6.74% expected return, 8.00% volatility, 14.9 against 14.8 effective assets, 37% equity in
+  both, and 3.4% of the portfolio different.
+- **LLM look-ahead** (§7) makes the 2008, 2020 and 2022 runs illustrations rather than clean
+  tests: the model knows what followed. Their value is in how the pipeline reasons and where its
+  rules bind, which is the same with or without hindsight.
 
 ## 6. Stress tests
 
@@ -219,11 +257,12 @@ Each step lists the command and what to expect. No step needs an API key except 
 ## 9. Technical appendix
 
 - **Commands**: `CLAUDE.md` (every stage), `README.md` (quickstart, backtests).
-- **Architecture**: `DESIGN.md`; decisions with their evidence: `docs/decisions.md` (70
+- **Architecture**: `DESIGN.md`; decisions with their evidence: `docs/decisions.md` (71
   entries); IPS: `docs/ips.md`; contracts: `docs/contracts.md`, `schemas/`.
 - **Code**: `src/saa/` (agents, skills, contracts, data, orchestration, backtest, viz);
-  tests: `tests/` (615, all offline).
-- **Runs**: `results/runs/` (tracked: claude1-3 and any later paid runs);
+  tests: `tests/` (616, all offline).
+- **Runs**: `results/runs/` (tracked: claude1-4 and the three historical paid runs);
   `results/backtests/` (tracked aggregates); `data/backtests/` (throwaway runs, git-ignored).
-- **Spend**: about $17-19 of the $210-290 budget across the three paid runs and earlier
-  development calls; each run's own spend is in its headers.
+- **Spend**: about $38-40 of the $210-290 budget: $17-19 across Phase 3 and earlier
+  development calls, $20.8 for the four Phase 4 paid runs; each run's own spend is in its
+  headers.

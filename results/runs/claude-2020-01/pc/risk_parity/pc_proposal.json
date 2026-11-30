@@ -1,0 +1,203 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_proposal",
+    "agent": "pc-risk-parity",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:22:57.929275Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 1390,
+        "output_tokens": 1370,
+        "cache_read_tokens": 7708,
+        "cost_usd": 0.0180216,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "risk_parity",
+    "method": "Risk parity (equal risk contribution)",
+    "category": "risk_structured",
+    "weights": {
+      "us_large_cap": 0.04361087890379112,
+      "us_small_cap": 0.03665952676337597,
+      "us_value": 0.04354759489206704,
+      "us_growth": 0.041432285548686755,
+      "intl_developed": 0.036097861749988885,
+      "emerging_markets": 0.02609642478303062,
+      "intermediate_treasuries": 0.17277059827044605,
+      "long_treasuries": 0.10249455049730172,
+      "ig_corporates": 0.09582781154244979,
+      "hy_corporates": 0.0697537743113808,
+      "intl_sovereigns": 0.07698346926387895,
+      "intl_corporates": 0.07188434792287658,
+      "usd_em_debt": 0.042129123554593015,
+      "reits": 0.03604347821296384,
+      "gold": 0.05495734750417973,
+      "commodities": 0.04971092627898919
+    },
+    "expected_return_pct": 3.9480247949050877,
+    "expected_volatility_pct": 6.7599343092711806,
+    "sharpe_ratio": 0.3621373644929725,
+    "effective_n": 13.971688802896214,
+    "ex_ante_tracking_error_pct": 5.195240124815691,
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.return",
+          "severity": "hard",
+          "message": "expected real return 2.30% is below the CPI + 3.0% target",
+          "observed": 2.3033357847932923,
+          "limit": 3.0,
+          "entity": null
+        },
+        {
+          "rule": "objectives.volatility",
+          "severity": "hard",
+          "message": "expected volatility 6.76% outside the 8.0-12.0% band",
+          "observed": 6.7599343092711806,
+          "limit": 8.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "Risk parity ignores the CMAs entirely, so none of the error in the judged expected returns reaches these weights. It uses only the covariance matrix, which is measured far more reliably than forecasts of return. The expansion regime does not favour return forecasts over risk structure. The expected-return inputs matter here because the portfolio's 3.95% nominal return, which is 2.30% real, falls short of the CPI + 3.0% target. That shortfall comes from the CMAs and the risk budget, not from a choice this method made.\n\nThe concentration is the method working as designed. Equal risk contribution puts more capital in lower-volatility assets, such as intermediate Treasuries, and less in equities, so no single asset dominates the risk budget. Equities have a small capital share but an equal risk share. A 14.0 effective-N out of 18 (16 held) is much more diversified than a Sharpe-optimised portfolio typically is, and the Herfindahl is 0.083. It holds a wide spread of bond, real-asset and equity exposures instead of betting on one forecast, which is the practical case for it in a regime where nobody can be sure which asset leads.\n\nThe portfolio breaches the IPS: volatility is 6.76% against an 8-12% band, and the real return is below target. The IPS is ratified, so these are hard breaches. The method has no parameter that moves volatility without turning it into a different method, and I did not tune it. Reaching the band would take leverage, which the IPS prohibits. The portfolio was also built without cash and short Treasuries (decision 61). Their zero weight is a design choice, not a view on liquidity; without that exclusion the method would hold most of the portfolio in them at very low volatility. Within a compliant ensemble this portfolio is a low-estimation-error risk-balanced sleeve. The CIO can blend it with return-seeking proposals to reach the band and the return target, and the ensemble would keep its balanced risk contributions. Its 5.20% tracking error to the benchmark also shows it is a genuine departure from the 60/40-style benchmark, because it removes the benchmark's equity dominance, so it is not a repackaging of it.",
+    "revision_of": null,
+    "notes": "Key assumption: Risk contributions can be balanced using a covariance matrix that is stable enough going forward, and no asset class has a risk-adjusted return high enough to deserve more than an equal risk share. In effect, Sharpe ratios are similar across assets, so the missing return forecast costs little. Main weakness: The portfolio is under-risked and under-returning against the policy. Volatility is 6.76% against the 8% floor and the real return is 2.30% against a 3.0% target. A risk-balanced mix with about 80% of its risk-weight in bonds is hurt most when stocks and bonds fall together, since the heavy Treasury, credit and foreign-bond holdings all lose when rates rise. Reaching the band would need leverage that the IPS rules out. It also ignores the CMAs, so it cannot use any real return signal that exists, and the 0.36 Sharpe is below what a return-aware method would claim. Preferred when: It is best when expected returns are weakly informative or poorly judged, when the covariance matrix is reasonably stable, and when the goal is balanced risk and robustness against forecast error more than hitting a return target. It is also the better contributor to an ensemble that adds return-seeking sleeves and then repairs the volatility shortfall at the ensemble level. It suits a reviewer who weights estimation-error robustness over return-target compliance. Invalidated if: It is the wrong choice if stock-bond correlations turn sharply positive, as in an inflation or rate shock, because the bond-heavy risk budget would lose its diversification and the covariance would be misestimated. It is also wrong if the CMAs prove reliable and show a large Sharpe dispersion across assets, since equal risk budgets would then give up return, or if the CIO cannot lift the ensemble volatility and real return into the IPS without leverage. If the vote treats the hard IPS breaches as disqualifying, this proposal should lose to compliant alternatives.",
+    "tuning": null
+  }
+}

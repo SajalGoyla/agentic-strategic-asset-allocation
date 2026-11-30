@@ -1,0 +1,80 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:06:27.579419Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/short_treasuries/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/short_treasuries/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/short_treasuries/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3578,
+        "output_tokens": 2268,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0624956,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/short_treasuries/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "short_treasuries",
+    "horizon_years": 3,
+    "expected_return_pct": 2.77,
+    "volatility_pct": 1.851,
+    "method_range": [
+      2.6571,
+      3.2263
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.7
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.3
+        }
+      ],
+      "expected_return_pct": 2.77,
+      "confidence": "medium_high",
+      "dispersion": "tight",
+      "regime_logic": "Stage 1 calls a recession with stagflationary pressure (medium confidence, recession probability 55-75%). For a 1-3 year Treasury sleeve, a recession usually brings further Fed easing and flight-to-quality demand. That gives a modest price gain on roughly 1.9 years of duration, which is why the regime-adjusted candidate sits above the starting yield. Two things limit how much that should count. First, energy-driven headline inflation constrains how far the Fed can cut from 2%, so the easing path is less certain than in a typical recession. Second, consideration 5 says reinvestment risk is the real exposure. Over a 3-year horizon, lower short rates mean coupons and maturities roll into lower yields, and that largely offsets the upfront price gain. The regime evidence is also thin: 14 recession months, already shrunk to a 0.19 credibility weight. So I give it a 30% tilt rather than letting it lead.",
+      "valuation_context": "Carry is the return (consideration 1). The starting yield, the mean of DGS1, DGS2 and DGS3 at 2.64%, is the best single predictor of return over a horizon near duration, so yield_building_block anchors the estimate at 70%. Credit loss is zero and the variance add-back is trivial at 1.85% volatility. The curve slopes upward, with the T-bill at 1.64% and the 3-year near 2.9%, so roll-down is positive (consideration 4). That adds modestly beyond the averaged yield and is a second, structural reason to sit slightly above 2.66 rather than exactly on it. The yield_level signal (-0.56) says yields are low against their own history, which caps expected returns and argues against the historical candidate. I gave historical_erp zero weight. Its +1.59% excess return comes from 1990-2008, a period of secular yield decline whose capital gains cannot repeat from a 2.6% starting yield. It also embeds a term premium larger than today's curve offers.",
+      "signal_alignment": "The composite is mildly bearish at -0.15, and the signals split by what they measure. The macro alignments are small positives (financial conditions +0.20, growth +0.12) and support the defensive-rally logic behind the regime tilt. Momentum (+0.37) and relative momentum (+0.22) mostly reflect the 2007-08 easing rally already banked in the 7.5% one-year return. That rally is past performance that lowered today's yield, not future return. The negative trend reading (-0.29) and the low yield level (-0.56) point the other way. Together they confirm that most of the rally is behind us and that carry from a low base is what remains. On balance the signals justify only a small move above the yield anchor, not a move toward the historical figure.",
+      "rationale": "Custom blend of 70% yield_building_block and 30% regime_adjusted gives 2.77%, inside the tight 2.66-3.23 range. It is slightly below the 2.82% auto-blend because historical_erp is excluded: it is backward-looking over a secular bond rally and redundant with the yield anchor. The estimate is essentially carry, plus a small allowance for positive roll-down and recession-driven easing, tempered by reinvestment risk over three years.\n\nDownstream flag (consideration 2): against the 1.64% T-bill and 1.85% volatility, this implies an excess return of about 1.1pp and an ex-ante Sharpe near 0.6. That is likely the highest in the universe, because the term premium is small but volatility is tiny. It is arithmetically correct, but return-optimised portfolio-construction methods will crowd into this sleeve.\n\nThis sleeve is also a near-substitute for cash (consideration 3). Large combined weights in both are effectively one position with little independent diversification.\n\nConfidence is medium-high: carry makes this one of the most reliable CMAs, but the recession easing path, and therefore reinvestment yields, is uncertain. Governing policy is config/ips.yaml, which is ratified."
+    }
+  }
+}
