@@ -65,6 +65,9 @@ ever fills a nested judgment model. Arithmetic is in scripts; judgment is in the
 | Covariance | "historical data and macro forecasts", unspecified | Agent choosing among 5 validated estimators | Faculty question, 2026-11-10 (decisions 63-65) |
 | Risk-only methods | not discussed | built without cash-like assets | Faculty's option 2 (decision 61) |
 | Meeting the volatility floor | the paper reports 7.54% | the CIO reweights candidates, at most 20% of the portfolio moved | Hard floor without leverage (decisions 62, 64) |
+| Black-Litterman Ω | not specified | Idzorek (2005) from the CMA judge's confidence; He-Litterman at medium | Industry standard (decision 73) |
+| CIO prose | trusted | every figure checked against its evidence, sent back once if invented | Hallucination screen (decision 72) |
+| Orchestration | not specified (plan: LangGraph/AutoGen) | plain Python `saa-run` over file contracts | A checkpointed DAG needs no agent framework (decision 74) |
 
 ## 3. Phase 3 results: three paid runs (as of 2026-10-01)
 
@@ -217,8 +220,11 @@ estimator.
   latest revision, so a past regime call sees some revisions it could not have seen.
 - **Proxies.** Before each ETF's launch, returns are documented proxies with 0.3-7%
   tracking error (`docs/asset_data_map.md`); commodities is the weakest (S&P GSCI).
-- **Run-to-run variation.** Two runs on the same inputs chose different ensembles (claude1,
-  claude2) with similar risk profiles; the vote was stable, the revisions were not.
+- **Run-to-run variation.** Two early runs on the same inputs chose different ensembles
+  (claude1, claude2) with similar risk profiles. Variation is accepted when each run is
+  compliant, reasoned and grounded (decision 72): the CIO's prose is checked figure by figure
+  against its evidence, and `claude3`, `claude4` and a CIO rerun chose the same ensemble with
+  3.4% of holdings different (`results/backtests/repeat-2026-10/compare.md`).
 - **Costs and taxes** are ignored; quarterly rebalancing at these turnovers costs a few basis
   points a year.
 - **Proposed thresholds.** About a dozen scoring and voting thresholds are ours and tagged
@@ -257,10 +263,10 @@ Each step lists the command and what to expect. No step needs an API key except 
 ## 9. Technical appendix
 
 - **Commands**: `CLAUDE.md` (every stage), `README.md` (quickstart, backtests).
-- **Architecture**: `DESIGN.md`; decisions with their evidence: `docs/decisions.md` (71
+- **Architecture**: `DESIGN.md`; decisions with their evidence: `docs/decisions.md` (74
   entries); IPS: `docs/ips.md`; contracts: `docs/contracts.md`, `schemas/`.
 - **Code**: `src/saa/` (agents, skills, contracts, data, orchestration, backtest, viz);
-  tests: `tests/` (616, all offline).
+  tests: `tests/` (all offline).
 - **Runs**: `results/runs/` (tracked: claude1-4 and the three historical paid runs);
   `results/backtests/` (tracked aggregates); `data/backtests/` (throwaway runs, git-ignored).
 - **Spend**: about $38-40 of the $210-290 budget: $17-19 across Phase 3 and earlier

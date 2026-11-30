@@ -120,9 +120,11 @@ limits are what binds.
   optimum when the covariance matrix is close to singular.
 - **`black_litterman`** reverse-optimises the market portfolio into equilibrium returns
   (π = δΣw, with ETF market values as the proxy for asset-class size), then blends them with
-  the judged CMAs as absolute views. P is the identity, so the posterior is closed-form, and
-  Ω = diag(τΣ) holds a view on a volatile asset less tightly than one on a stable asset —
-  Black and Litterman's own proportional specification. The posterior then goes through the
+  the judged CMAs as absolute views. P is the identity, so the posterior is closed-form. Ω
+  follows Idzorek (2005): ω_i = α_i τσ_i², α_i = (1 − c_i)/c_i, with c_i the CMA judge's
+  confidence in asset i (low 25%, medium 50%, medium-high 65%, high 80%; decision 73). At 50%
+  it is He and Litterman's (1999) diag(τΣ), the default when no confidence is given; either way
+  a view on a volatile asset is held less tightly than one on a stable asset. The posterior then goes through the
   same long-only mean-variance step as `max_sharpe`. Without views it collapses to the market
   portfolio, which is why it belongs in the return-optimized family.
 - **`inverse_volatility`** uses only the diagonal of the covariance matrix, so correlation

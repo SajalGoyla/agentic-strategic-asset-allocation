@@ -327,6 +327,28 @@ def test_a_thin_rationale_is_refused(full_run):
         run_cio(run, None, config=cfg, llm=llm, stage=stage, regime_labels=labels)
 
 
+def test_invented_figures_send_the_judgment_back_and_grounded_ones_are_recorded(full_run):
+    """Decision 72: figures in the prose must trace to the evidence; the first answer invents
+    five, the retry quotes none, and the decision records the check and the rule's choice."""
+    run, stage, labels, cfg = full_run
+    invented = "Expected return 91.37%, volatility 47.21%, drawdown -63.88%, TE 29.44%, 77.77%. "
+    bad = {
+        "ensemble_method": "meta_optimization",
+        "rationale": invented + "R" * 320,
+        "invalidation_conditions": ["a regime change"],
+        "board_memo": memo_payload(),
+    }
+    good = {**bad, "rationale": "R" * 320}
+    fake = FakeAnthropic([bad, good])
+    run_cio(run, None, config=cfg, llm=LlmClient(fake), stage=stage, regime_labels=labels)
+    assert len(fake.messages.calls) == 2
+    retry = str(fake.messages.calls[1]["messages"])
+    assert "appear nowhere in the evidence" in retry and "91.37%" in retry
+    body = read("cio_decision", run.path("cio_decision")).body
+    assert body.grounding is not None and body.grounding.unsupported == []
+    assert body.rule_choice is not None
+
+
 def test_a_cio_must_say_what_would_make_it_wrong():
     with pytest.raises(ValidationError, match="no longer be valid"):
         CioJudgment(
