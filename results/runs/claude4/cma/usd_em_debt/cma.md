@@ -1,0 +1,31 @@
+# CMA — usd_em_debt
+
+**Expected return:** 7.18% (3y, nominal, arithmetic)  
+**Volatility:** 13.99%  
+**Confidence:** medium  
+**Selection:** custom_blend — bl_equilibrium 15%, historical_erp 10%, regime_adjusted 10%, yield_building_block 65%  
+**Candidate range:** 6.45% to 10.33% (moderate); -0.61pp vs. the auto-blend  
+**Regime:** expansion
+
+## Candidates
+
+| method | estimate % | confidence | components | rationale |
+|---|---|---|---|---|
+| `historical_erp` | 10.33 | 0.30 | risk_free_pct +4.03, excess_return_pct +6.30, months +400.00 | +6.30% mean excess return over T-bills across 400 months since 1993-06, plus the 4.03% T-bill yield. |
+| `regime_adjusted` | 9.74 | 0.25 | risk_free_pct +4.03, regime_excess_return_pct +5.46, unconditional_excess_return_pct +6.37, regime_months +155.00, credibility_weight +0.72 | After the 155 past months labelled expansion, excess returns over the next 3 years averaged +5.46% a year (all months +6.37%); credibility weight 0.72, plus 4.03% T-bill. |
+| `bl_equilibrium` | 6.55 | 0.40 | risk_free_pct +4.03, implied_excess_return_pct +2.52, market_weight_pct +0.90, risk_aversion +2.50 | Equilibrium excess return +2.52% at a 0.9% market weight and risk aversion 2.50, plus 4.03% T-bill. Weights are ETF sizes (fund snapshot AUM, 2026-10-01), a proxy for asset-class size. |
+| `inverse_gordon` | – | – | – | unavailable: not applicable to fixed_income |
+| `implied_erp_cape` | – | – | – | unavailable: not applicable to fixed_income |
+| `survey_consensus` | – | – | – | unavailable: no public consensus forecast for this asset; the judge may use the macro agent's view instead (the paper's alternative) |
+| `yield_building_block` | 6.45 | 0.56 | yield_pct +6.47, credit_loss_pct -1.00, variance_addback_pct +0.98 | 6.47% starting yield - 1.00% expected credit loss + 0.98% variance add-back (mean of BAMLEMCBPIEY; proxy yield). |
+| `auto_blend` | 7.79 | 0.41 | weight:historical_erp +0.20, weight:regime_adjusted +0.17, weight:bl_equilibrium +0.26, weight:yield_building_block +0.37 | Confidence-weighted average of 4 methods: historical_erp 20%, regime_adjusted 17%, bl_equilibrium 26%, yield_building_block 37%. |
+
+## Judgment
+
+**Regime logic.** Stage 1 calls a marginal expansion at the late-cycle boundary, but only at low confidence (0.35), with sticky above-trend inflation and a 20-30% recession probability. For EM sovereign debt that mix matters on both legs. Restrictive policy (monetary_policy -0.22) and sticky inflation keep US rate risk alive on a roughly seven-year duration. A late-cycle turn would widen sovereign spreads, especially if the dollar strengthened on risk-off. Late-cycle logic favours the valuation anchor (the starting yield) over backward-looking methods. The regime-adjusted candidate (9.74%) rests on 155 expansion months from a history that starts only in 1993. That is the thinnest history in the universe, and it is dominated by the post-Brady spread-compression era. Its credibility weight of 0.72 overstates how much that sample says about today, so I cut it to 10%, below its auto-blend share.
+
+**Valuation context.** The yield-building-block candidate starts from a 6.47% yield, less a 1.00% expected credit loss, plus a 0.98% variance add-back, giving 6.45%. It is the natural anchor here. I separate it into its two legs. The US rate leg is attractive: DGS10 sits high against its own history, and the yield_level signal is +0.80. The spread leg is less clean. The CMA used the EM corporate yield (BAMLEMCBPIEY) because no free EMBI sovereign yield exists, and EMB holds sovereigns, so the anchor is a proxy. The signal layer substitutes the US IG spread. On credit loss, the 1.00% deduction is a corporate-style default-times-recovery figure. Sovereign defaults are negotiated restructurings with bargained recoveries, so that number is uncertain in both directions. I take it as given rather than adjusting it a second time, and I do not net out any further loss. The 3-year horizon is shorter than the roughly 7-year duration, so the realised return will depend partly on where yields go, not only on carry. That is a modest reason to sit somewhat above the pure yield anchor, not a reason to adopt the 10.33% historical figure. The historical figure embeds three decades of falling Treasury yields and compressing EM spreads, which cannot repeat from here.
+
+**Signal alignment.** The composite is mildly positive at +0.26, but its components split. Valuation is clearly supportive: the yield level scores +0.80, consistent with a yield-anchored estimate in the mid-6s to low-7s. Technicals lean negative: trend is -0.47, mean reversion -0.31 after a strong 3-year run of 8.8%, and 12-1 momentum is about -0.04. That argues against tilting toward the high, backward-looking candidates. The macro alignments are near zero, apart from a small positive from easy financial conditions (+0.11). Easy conditions also imply a dollar that is not currently squeezing issuer funding. That is the main indirect dollar channel for this hard-currency asset, and it shows up through spreads rather than FX. Overall the signals confirm the yield anchor and hedge against the historical methods; they do not justify a move far from 6.5-7%.
+
+**Rationale.** I weight yield_building_block at 65%, the strongest single candidate for a bond sleeve, and I lift it above its 37% auto-blend share. I keep bl_equilibrium at 15%; it lands close to the yield figure at 6.55%, though it is an ETF-size CAPM proxy. Historical_erp gets 10% and regime_adjusted 10%. Both are reduced because the 1993-onward sample is short and dominated by secular yield and spread compression, so they overstate forward returns. The small residual weight on them reflects three things: a 3-year horizon shorter than duration, real uncertainty in the proxied EM-corporate yield and the corporate-style credit-loss deduction, and the chance that today's elevated US yields drift lower. The blend is 7.18%, about 0.7pp above the yield anchor and 0.6pp below the auto-blend, within the [6.45, 10.33] range. Confidence is medium: the anchor is a proxy, sovereign credit risk is political rather than statistical, and both the rate leg and the spread leg are exposed in a late-cycle, sticky-inflation setting. The IPS is ratified, and this estimate is set under it.

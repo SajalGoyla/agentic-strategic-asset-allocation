@@ -1,0 +1,159 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "vote",
+    "agent": "vote-adversarial-diversifier",
+    "pipeline_run_id": "claude4",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-11-30T02:44:23.525831Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 329,
+        "output_tokens": 1453,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.0447005,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "adversarial_diversifier",
+    "top_five": [
+      "resampled_efficient_frontier",
+      "black_litterman",
+      "cvar_minimization",
+      "inverse_volatility",
+      "risk_parity"
+    ],
+    "bottom_flag": "market_cap_weight",
+    "rationale": "IPS status: the prompt and the reviews both treat config/ips.yaml as ratified, so I judged breaches as real. My four hard-limit-clean candidates are resampled_efficient_frontier, black_litterman, cvar_minimization and inverse_volatility, and they take the top four places. The fifth place goes to risk_parity, which is nearly compliant, so the top five span all four families. 1) resampled_efficient_frontier: no hard breaches, Sharpe 0.42, effective N 13, and the CMA-noise damping is a coherent premise. Its reviews found no technical error, only the fair point that it inherits any CMA bias. Its -24.5% backtest drawdown is close to the -25% limit, so I rank it first with that caveat. 2) black_litterman: compliant, Sharpe 0.41, drawdown -21.6%. The only technical errors found are stale text about the drawdown test and loose gamma wording, which are presentation issues. The ETF-AUM prior is a real weakness. 3) cvar_minimization: compliant and has the best drawdown among the compliant set (-18.7%). Its effective N of 2.9 and the vertex-solution risk from a thin 95% tail (about 20 observations) cap its rank. It also gives the CIO a tail-aware, non-normal sleeve. 4) inverse_volatility: compliant, effective N 14.8, and needs no forecasts. The reviews flagged that it assumes equal correlations, which fails for the credit cluster, but that does not breach the IPS. 5) risk_parity: it uses only the covariance structure, which suits a late-cycle regime, and its drawdown is -20.3%. It is only a mild volatility breach (7.56% vs the 8% floor). Why first beats fifth: resampled_efficient_frontier clears every hard limit, has a higher Sharpe (0.42 vs 0.37) and still carries a return view. Risk_parity breaches the volatility floor and its equal-risk claim depends on how the universe is sliced, as its reviewers noted. Bottom flag: market_cap_weight has a -40.6% backtest drawdown against the -25% limit, 11.78% volatility, the worst CRO risk score (0.80) and the lowest Sharpe (0.31). Its reviewers found the ETF-AUM inputs skew it to 73% equity. I would not want the CIO to lean on it. I did not flag my own family or reflexively flag peers on mandate-fit grounds."
+  }
+}

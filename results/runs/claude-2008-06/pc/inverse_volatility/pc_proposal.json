@@ -1,0 +1,195 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_proposal",
+    "agent": "pc-inverse-volatility",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:09:56.055112Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 1342,
+        "output_tokens": 1456,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.036514,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "inverse_volatility",
+    "method": "Inverse volatility",
+    "category": "heuristic",
+    "weights": {
+      "us_large_cap": 0.05287018619689097,
+      "us_small_cap": 0.04062068327707707,
+      "us_value": 0.05506196810598621,
+      "us_growth": 0.045363076929559216,
+      "intl_developed": 0.04496773074001436,
+      "emerging_markets": 0.026822610965816583,
+      "intermediate_treasuries": 0.08685414761092032,
+      "long_treasuries": 0.06791467121458095,
+      "ig_corporates": 0.11426368982933904,
+      "hy_corporates": 0.07857727819101892,
+      "intl_sovereigns": 0.08242731420454057,
+      "intl_corporates": 0.08006611175020865,
+      "usd_em_debt": 0.12538863158481456,
+      "reits": 0.03122118676160587,
+      "gold": 0.0314694552100924,
+      "commodities": 0.03611125742753435
+    },
+    "expected_return_pct": 6.948341044588459,
+    "expected_volatility_pct": 5.139637343161488,
+    "sharpe_ratio": 0.9413779069502022,
+    "effective_n": 14.438847291050976,
+    "ex_ante_tracking_error_pct": 3.968742687771312,
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.volatility",
+          "severity": "hard",
+          "message": "expected volatility 5.14% outside the 8.0-12.0% band",
+          "observed": 5.139637343161488,
+          "limit": 8.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "Inverse volatility never reads the CMAs. It only needs each asset's own volatility, so it carries none of the forecast error that return-optimized methods inherit, and correlation estimation error never reaches it either. As of 2008-06-30 the macro regime is recession. That is when return forecasts are least trustworthy and when covariances shift fastest, so a method that does not depend on either forecast is easier to defend. Expected return (6.95%) and Sharpe (0.94) are computed from the judged CMAs for the scorecard only. They did not shape the weights, so the Sharpe is a by-product and not evidence the method found anything.\n\nThe portfolio is broad: 14.4 effective assets out of 18, with 16 held. The concentration is the method working as designed. Lower-volatility fixed income (ig_corporates, usd_em_debt, intl_sovereigns, intl_corporates) gets more weight than equities, commodities and REITs, and emerging-market equity gets the least. Nothing is single-name concentrated, and the Herfindahl is low at 0.076. That diffuseness is the practical reason to hold it. If the CMAs are wrong, no single bad forecast drives the outcome.\n\nThe portfolio is outside the IPS volatility band at 5.14%, against a floor of 8%. The IPS is ratified, and this is a hard breach. The only parameter is the exponent on volatility, and turning it changes the method into something else, so I propose it as it is. The breach binds on the CIO's recommendation and not on this candidate. What it contributes to a compliant ensemble is a diversified, forecast-free, low-risk sleeve. Blended with higher-risk, return-seeking proposals, it can pull an ensemble's estimation-error exposure down while the other components bring volatility up into the band. Its tracking error against the benchmark is 3.97%, so it is a real departure from the benchmark and not a relabelled copy of it.\n\nCash and short Treasuries are excluded by design (decision 61) and sit at zero weight. Without that exclusion the method would have held most of the portfolio in them at far lower volatility. Zero cash here is a design choice and not the method's view of liquidity. The portfolio has no liquidity buffer of its own, and the CIO would have to supply one if the mandate needs it.",
+    "revision_of": null,
+    "notes": "Key assumption: Each asset's own volatility is a usable guide to how much capital it should receive, and the cross-asset correlations and return differences are too noisy to be worth estimating. In effect, the method assumes risk-adjusted returns are roughly similar across assets, so equal risk-based weights lose little relative to optimised ones. Main weakness: The volatility is 5.14%, well below the IPS floor of 8%. The method cannot reach the band without leverage, which the IPS rules out, or without changing the method. It also ignores correlations. Eight of the 16 held assets are credit, sovereign or EM debt (ig_corporates, hy_corporates, intl_sovereigns, intl_corporates, usd_em_debt and the Treasuries), and in a recession these can sell off together as spreads widen. The method's diagonal-only view would treat them as diversifiers, so the 5.14% could understate the real downside. It also tilts heavily toward credit, with usd_em_debt the largest holding at 12.5%, and that is a bet on credit risk that the method does not recognise it is taking. Preferred when: It should be preferred when expected-return forecasts are poorly measured, which a recession regime often implies. It also fits when the covariance matrix is unstable or poorly conditioned, and when the CIO wants a transparent, forecast-free component in an ensemble. It is best as a diversifying, low-estimation-error sleeve combined with proposals that supply the missing volatility, and not as a standalone recommendation for a mandate with an 8-12% volatility requirement. Invalidated if: It is the wrong choice if credit and emerging-market debt correlations jump toward one in this recession, so that the 5.14% volatility is a large underestimate. It is also wrong if the CMAs prove reliable and the return differences across assets are large, since an optimiser would then earn a better return per unit of risk. Finally, if the CIO cannot find offsetting higher-volatility components that bring an ensemble into the 8-12% band, the standalone breach would make this sleeve unusable.",
+    "tuning": null
+  }
+}

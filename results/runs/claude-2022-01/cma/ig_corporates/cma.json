@@ -1,0 +1,80 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:20:47.855486Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/ig_corporates/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/ig_corporates/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/ig_corporates/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3765,
+        "output_tokens": 2123,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0603436,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/ig_corporates/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "ig_corporates",
+    "horizon_years": 3,
+    "expected_return_pct": 2.15,
+    "volatility_pct": 6.5089,
+    "method_range": [
+      0.9232,
+      3.984
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.8
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.2
+        }
+      ],
+      "expected_return_pct": 2.15,
+      "confidence": "medium",
+      "dispersion": "moderate",
+      "regime_logic": "The late-cycle read (medium confidence, 0.50) comes with an inflation squeeze and imminent Fed tightening. For an asset with roughly eight years of duration and a three-year horizon, that matters mainly through the Treasury leg. Rising yields over a horizon shorter than duration bring mark-to-market losses early, and higher reinvestment yields only partly recoup them by year three. So the realised return is more likely to fall short of the starting yield than exceed it. Late cycle also tends to precede spread widening, with recession probability put at 15-25%, which adds downside on the spread leg. On regime-adjusted logic I would normally tilt toward the regime_adjusted candidate here, but it is still built from 1990-2021 excess returns. Over that period yields fell secularly, which inflates its 3.66%, so I did not weight it.",
+      "valuation_context": "Through the asset's lens both legs are expensive. The yield_level signal is -0.71, meaning the starting BAA yield sits near the bottom of its history, and the IG spread is near cycle tights. Decomposed, the roughly 2.35% proxy starting yield is mostly the Treasury leg, with only around a percentage point of spread. Expected credit loss is just 0.10%, consistent with consideration 2 that IG losses are small and the spread mostly pays for illiquidity and mark-to-market risk. That makes the yield the right anchor, and the 0.10% loss is netted once and not subtracted again. Consideration 4 applies directly: tight spreads cap the upside from compression while leaving widening risk intact. Consideration 3 also applies: the index is now about half BBB, so the 3.8% historical excess return was earned on a higher-quality index during a secular rate decline. Both points argue against historical_erp, which I excluded. The valuation view here is chiefly about the Treasury leg, rates rising from low levels, with the spread leg as an asymmetric secondary risk.",
+      "signal_alignment": "The composite is -0.42 and every technical signal is negative: momentum -0.56, mean reversion -0.46, trend -0.24. The 1-year return of -1.84% shows the rate repricing has already begun. The macro alignment signals are essentially zero, so the bearish tilt rests on valuation and technicals rather than factor exposure. These signals argue against the two backward-looking candidates near 3.7-4.0% and support shading the estimate slightly below the starting-yield building block. I used a 20% weight on the 0.92% equilibrium figure as a hedge for that, not as a standalone forecast.",
+      "rationale": "For a duration-near-horizon bond asset the starting yield is the strongest single candidate. I anchor 80% on yield_building_block (2.46%: 2.35% yield, less 0.10% credit loss, plus the 0.21% variance add-back). I add 20% bl_equilibrium (0.92%) to shade for a specific reason. Over a three-year horizon shorter than the ~8-year duration, the late-cycle tightening and rising-rate path implies capital losses that the starting yield does not capture. Tight spreads also cap upside (consideration 4). The BL figure is a CAPM artifact driven by ETF-size weights, so it gets only a small hedging weight. I gave historical_erp and regime_adjusted zero weight. Both embed the 1990-2021 secular fall in yields and a higher-quality, pre-BBB-heavy index (consideration 3), so their 3.7-4.0% would flatter IG today. One caveat on the anchor: it uses a WRDS proxy yield rather than ICE, which lowers my confidence slightly. The result, 0.8 x 2.46 + 0.2 x 0.92 = 2.15%, sits within [0.92, 3.98] and slightly below the auto-blend's 2.56%. It represents a Treasury-leg view of rising rates plus a thin credit kicker. Consideration 5 is noted for portfolio construction: equity correlation of 0.58, rising in stress, means this is not a Treasury substitute for hedging. Governing policy is config/ips.yaml, whose status is ratified."
+    }
+  }
+}

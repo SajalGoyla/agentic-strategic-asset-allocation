@@ -1,0 +1,31 @@
+# CMA — hy_corporates
+
+**Expected return:** 2.30% (3y, nominal, arithmetic)  
+**Volatility:** 8.54%  
+**Confidence:** medium  
+**Selection:** custom_blend — bl_equilibrium 15%, regime_adjusted 25%, yield_building_block 60%  
+**Candidate range:** 1.82% to 4.55% (tight); -0.41pp vs. the auto-blend  
+**Regime:** late_cycle
+
+## Candidates
+
+| method | estimate % | confidence | components | rationale |
+|---|---|---|---|---|
+| `historical_erp` | 4.55 | 0.30 | risk_free_pct +0.19, excess_return_pct +4.36, months +384.00 | +4.36% mean excess return over T-bills across 384 months since 1990-01, plus the 0.19% T-bill yield. |
+| `regime_adjusted` | 3.64 | 0.25 | risk_free_pct +0.19, regime_excess_return_pct +3.19, unconditional_excess_return_pct +3.84, regime_months +88.00, credibility_weight +0.59 | After the 88 past months labelled late_cycle, excess returns over the next 3 years averaged +3.19% a year (all months +3.84%); credibility weight 0.59, plus 0.19% T-bill. |
+| `bl_equilibrium` | 1.97 | 0.40 | risk_free_pct +0.19, implied_excess_return_pct +1.78, market_weight_pct +2.12, risk_aversion +2.50 | Equilibrium excess return +1.78% at a 2.1% market weight and risk aversion 2.50, plus 0.19% T-bill. Weights are ETF sizes (CRSP market value, 2021-12-31), a proxy for asset-class size. |
+| `inverse_gordon` | – | – | – | unavailable: not applicable to fixed_income |
+| `implied_erp_cape` | – | – | – | unavailable: not applicable to fixed_income |
+| `survey_consensus` | – | – | – | unavailable: no public consensus forecast for this asset; the judge may use the macro agent's view instead (the paper's alternative) |
+| `yield_building_block` | 1.82 | 0.56 | yield_pct +3.96, credit_loss_pct -2.50, variance_addback_pct +0.36 | 3.96% starting yield - 2.50% expected credit loss + 0.36% variance add-back (mean of wrds:high_yield; proxy yield). |
+| `auto_blend` | 2.71 | 0.41 | weight:historical_erp +0.20, weight:regime_adjusted +0.17, weight:bl_equilibrium +0.26, weight:yield_building_block +0.37 | Confidence-weighted average of 4 methods: historical_erp 20%, regime_adjusted 17%, bl_equilibrium 26%, yield_building_block 37%. |
+
+## Judgment
+
+**Regime logic.** Late-cycle with an inflation squeeze and imminent Fed tightening, at medium confidence (0.50) and a 15-25% recession probability. For high yield this is a credit-cycle call, not a rate call (consideration 4). Duration of three to four years limits the Treasury sell-off to a modest mark-to-market loss that the higher reinvestment yield recovers within the 3-year horizon. The real risk is the tail: if tightening tips growth over, HY trades like equity with a coupon (consideration 3, 0.72 correlation with US large cap). Spreads would then widen from tight levels and defaults would rise. Late-cycle logic tilts toward the valuation anchor (the yield building block) and the regime-adjusted method. The regime method's 3.19% forward excess return after past late-cycle months, below the 3.84% unconditional figure, already encodes that late-cycle entry points deliver below-average credit returns. I give it 25% as the forward-looking cross-check. I give no weight to the unconditional historical premium.
+
+**Valuation context.** Valuations are stretched. In January 2022 HY spreads sat near post-GFC tights and all-in yields near record lows. The building block nets the 3.96% starting yield down by a 2.50% expected credit loss, consistent with roughly 4% defaults at 40% recovery (consideration 1). I did not subtract losses a second time. Today's realised default rate is unusually low, and the liquid index excludes the weakest issuers (consideration 5), which argues for a smaller haircut. The call asymmetry (consideration 2) and a late-cycle default normalisation argue for keeping the full long-run haircut, so I left it as computed. One caveat: the yield is a WRDS proxy rather than the ICE series, which may understate the effective yield somewhat. That is a reason to cap the method at 60% rather than use it alone, and a reason for a modest uplift from the other candidates. It is not a reason to discard it. The 4.55% historical_erp reflects 1990-2021, a period of much higher starting yields and secular spread and rate compression. A 4.36% excess return over bills is inconsistent with a starting spread of roughly 3.5-4% less expected losses, so I give it zero weight.
+
+**Signal alignment.** The composite signal is slightly bearish at -0.05. Own momentum (-0.24), mean reversion (-0.22, after a strong 3-year run of 7.3% a year) and trend (-0.09) all point to fading returns. Relative momentum (+0.22) only says HY has held up better than rate-sensitive peers. The macro alignment scores are near zero, so the macro signals add no directional information. The signals therefore confirm the valuation methods pointing low and do not support leaning toward the historical premium. I hedge toward the lower end of the range rather than the auto-blend's 2.71%.
+
+**Rationale.** For a bond sleeve at a horizon near its duration, the yield building block is the strongest single candidate. It is also the only candidate that handles the asset's most common error: yield is not return, so it nets out the ~2.4-2.5pp expected credit loss. I weight it 60%. The other 40% goes to two forward-looking cross-checks: regime_adjusted (25%) and bl_equilibrium (15%). They partly offset the risk that the WRDS proxy yield understates the true starting yield, and they reflect the late-cycle environment. historical_erp gets zero weight because its 4.36% excess return comes from a period of falling yields and spread compression that cannot repeat from today's tight spreads. The weighted result is 0.60×1.82 + 0.25×3.64 + 0.15×1.97 = 2.30%. That is inside [1.82, 4.55] and below the 2.71% auto-blend, which overweights the stale historical premium through its confidence-only weighting. Against 8.54% volatility this implies a thin Sharpe of about 0.25 over T-bills. Note that bills themselves are expected to rise from 0.19%, so the realised excess return may be thinner still. The distribution is left-skewed beyond what volatility shows (callability, equity-like behaviour in a growth shock). The governing IPS (config/ips.yaml) is ratified.

@@ -1,0 +1,88 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:06:27.564143Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/us_value/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/us_value/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/us_value/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3617,
+        "output_tokens": 2500,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.099763,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/us_value/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "us_value",
+    "horizon_years": 3,
+    "expected_return_pct": 9.9,
+    "volatility_pct": 13.0529,
+    "method_range": [
+      8.9261,
+      11.548
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "historical_erp",
+          "weight": 0.3
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.35
+        },
+        {
+          "method": "inverse_gordon",
+          "weight": 0.2
+        },
+        {
+          "method": "implied_erp_cape",
+          "weight": 0.15
+        }
+      ],
+      "expected_return_pct": 9.9,
+      "confidence": "low",
+      "dispersion": "tight",
+      "regime_logic": "Stage 1 calls a recession with stagflationary pressure: growth is deeply negative (-0.59), financial conditions are tight (-0.56), and recession odds are 55-75%. Energy-driven headline inflation limits further Fed easing. For US Value this regime hits through its sector mix, not through a style premium in the abstract. Financials are the largest weight and sit at the centre of the credit stress. Industrials are cyclical. Energy is the only sleeve the stagflationary tilt helps. Exhibit 4 tilts recession toward regime-adjusted and Black-Litterman. Black-Litterman is unavailable (no full ETF market sizes in 2008), so regime_adjusted carries the largest single weight (0.35). Its credibility weight is only 0.19 on 14 recession months, so it is mostly the unconditional premium, and I do not treat it as a strong regime signal. The rates sensitivity matters here too. Value is the short-duration equity sleeve that gains from higher rates. An easing cycle compresses bank net interest margins only partly, because the curve has steepened, so the rates channel offers no offset to the growth and credit damage.",
+      "valuation_context": "The two valuation methods (11.5-11.6%) look cheap on the surface, but both rest on trailing 2008-05 WRDS data that this environment is about to invalidate. The 8.18% aggregate earnings yield uses trailing earnings for a financials-heavy index before most of the credit write-downs were booked, so forward earnings are likely well below it. The inverse-Gordon build includes a 2.91% net buyback yield. Banks and brokers have halted buybacks and are issuing equity to recapitalise, which makes net issuance dilutive and likely turns that component negative over the horizon. The 2.54% dividend yield is also at risk from bank dividend cuts. Key consideration 4 says the dividend-heavy Gordon build is more reliable for value than for growth, and in normal conditions I would weight it most. Here its buyback and payout inputs are stale in a predictable direction, so I cut inverse_gordon to 0.20 and implied_erp_cape to 0.15. On book value (consideration 3), I read the wide book-based value spread as partly an artefact. Intangible-light screens are one reason. The more pressing one in mid-2008 is that bank book values are overstated pending marks, so value looks cheaper on book than it really is. I do not treat the spread as an opportunity signal.",
+      "signal_alignment": "The composite is bearish (-0.34). Momentum (-0.76), relative momentum (-0.78) and trend (-0.55) are all strongly negative, consistent with the financials sell-off; the trailing 1-year return is -12.4%. The macro alignment signals are only mildly negative because value's measured correlations with the dimension scores are small. The only positive signal is mean reversion (+0.39). That points to an eventual rebound, but over a 3-year horizon beginning in an unresolved credit crisis it does not override the weak trend. The signals point to the lower half of the candidate range, so I hedge the high-confidence-weighted valuation methods rather than follow them. I stop short of the historical floor because entry valuations are lower than average and mean reversion supports some recovery within three years.",
+      "rationale": "Dispersion is tight (2.62pp), so the choice moves the estimate by roughly 1pp at most. The candidates split into two pairs: the backward-looking pair (historical 8.93%, regime 9.08%) and the valuation pair (Gordon 11.55%, CAPE-style 11.53%). The auto-blend (10.33%) weights the valuation pair at 52% based on their self-stated confidence. That confidence does not account for one problem specific to this asset in June 2008: their inputs are trailing earnings, buybacks and dividends from a financials-dominated index entering a recapitalisation phase, and they are biased upward. I therefore use a custom blend: historical_erp 0.30, regime_adjusted 0.35, inverse_gordon 0.20, implied_erp_cape 0.15. This gives 9.90%, inside [8.93, 11.55] and about 0.4pp below the auto-blend. I kept meaningful weight on the valuation methods because entry prices after a 15.7% drawdown are genuinely lower, and value's dividend-heavy return makes the Gordon build structurally useful (consideration 4). That implies an excess return of about 8.3% over a 1.64% T-bill at 13.05% volatility, a Sharpe ratio near 0.63. That is not conservative in absolute terms, and the hard range does not let me go below 8.93%. This is why confidence is low. The return depends heavily on bank margins and the oil price (consideration 2), and the downside scenario should lean well below the floor of the range. For portfolio construction, note that Russell splits some names across the Value and Growth indices (consideration 5), so combined us_value and us_growth weights double-count those holdings. Governing policy is config/ips.yaml, which is ratified as of this run."
+    }
+  }
+}

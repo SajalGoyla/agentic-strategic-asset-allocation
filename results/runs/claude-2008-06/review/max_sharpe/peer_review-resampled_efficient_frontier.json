@@ -1,0 +1,183 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-max-sharpe",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:14:54.081822Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/resampled_efficient_frontier/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/resampled_efficient_frontier/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4016,
+        "output_tokens": 3698,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.045692800000000006,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 2383690419
+  },
+  "body": {
+    "reviewer_agent_id": "max_sharpe",
+    "reviewer_category": "return_optimized",
+    "reviewed_agent_id": "resampled_efficient_frontier",
+    "reviewed_category": "return_optimized",
+    "kind": "intra_category",
+    "strengths": [
+      "The arithmetic is internally consistent. Weights sum to 100%. The effective-N of 6.1 reproduces from the exp-entropy of the stated weights. Active weights tie out: equity is -26.5% active and real assets +25.2%, matching the CRO's figures. The implied risk-free rate is about 2.1%, and it is the same in the 0.97 and 1.98 Sharpe figures.",
+      "The proposal is candid. It says the tuned Sharpe of 0.97 is not comparable with the default's 1.98. It says resampling removes random noise, not bias in the CMAs. It does not claim IPS compliance. The CRO confirms these caveats are accurate.",
+      "It avoids max-Sharpe corner solutions: 11 of 18 assets are held and the largest weight is about 41%, not 100%. The method is a reasonable response to treating judged CMAs as exact in a recession.",
+      "The breach disclosure is precise: tracking error is 6.24% against the 6.0% budget. The suggestion to blend with benchmark-like or covariance-driven members is a concrete route back inside the budget."
+    ],
+    "weaknesses": [
+      "The portfolio holds no defensive fixed income. All bond exposure is USD EM debt (40.7%) and HY (0.6%), with no Treasuries or investment-grade core. In a recession with credit stress, the whole fixed-income sleeve behaves like equity beta. The 40% benchmark bond sleeve is replaced by credit-spread risk.",
+      "Resampling did not remove the dominance of one input. A 41% weight surviving 200 draws means EM debt ranks well on the CMA return/risk ratio in almost every draw. That shows the CMA for that asset is dominant, not that the position is robust. Resampling cannot detect bias in that CMA.",
+      "Diversification is overstated. EM debt, EM equity, REITs, commodities and US value make up about 88% of the book and are a correlated risk-on cluster. The 6.1 effective assets overstates true diversification when stress correlations rise.",
+      "The ex-ante risk figures are not credible for this portfolio. Backtest volatility is 12.6% against 8.0% ex-ante, above the IPS 12% ceiling. Max drawdown is -30.4% against the -25% limit. The proposal's statement that volatility is in range holds only on the understated covariance. Ex-ante tracking error is probably understated too, so the realised breach is likely larger than 0.24 points.",
+      "The proposal calls the breach 'small' and 'not a covariance pathology'. The 4.6-point volatility gap is evidence of exactly a covariance understatement. The tracking-error breach comes from the same shrunk matrix that understates co-movement.",
+      "Moving gamma to reach the 8-12% volatility band is target-seeking. The band was met on the ex-ante figure, which sits at the floor and is unreliable. A portfolio tuned to just clear a floor on an understated volatility estimate gives little margin and is not a natural output of the method."
+    ],
+    "technical_errors": [
+      "The method description mixes two objectives. The average is described as 200 per-draw tangency portfolios, but a long-only, fully-invested tangency portfolio is independent of risk aversion gamma. A gamma of 1.467 changes the result only if each draw maximises mean-variance utility, not Sharpe. The tuned portfolio is therefore an average of utility-maximisers, not the tangency average whose 3.23% volatility and 1.98 Sharpe are quoted as the 'untuned' baseline. Describing it as moving along the same frontier is loose. This is also not Michaud's rank-associated frontier averaging. The proposal should state which objective each draw solves."
+    ],
+    "score": 0.42,
+    "rationale": "The execution is mechanically sound. The weights, effective-N and active weights all reconcile, and the author is honest about the method's limits. The result looks like resampled optimisation being pushed to a risk target, not a degenerate input: no corner solutions, and the weights are diversified across the CMA-favoured assets. The score is held down by three things. First, the objective description is inconsistent, since gamma is described as acting on a tangency average. Second, the portfolio is dominated by one CMA-driven credit position, with no defensive fixed income, in a recession. Third, its own ex-ante statistics are not credible: realised volatility and drawdown breach the IPS and the tracking-error breach is probably understated. Tuning gamma to reach the band on an understated covariance does not make the portfolio robust. As an ensemble member it offers return-seeking exposure that needs a strong offsetting defensive sleeve. It would not be usable alone under the ratified IPS."
+  }
+}

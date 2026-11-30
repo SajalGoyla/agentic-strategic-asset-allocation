@@ -1,0 +1,182 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_proposal",
+    "agent": "pc-cvar-minimization",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:22:57.932414Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 1124,
+        "output_tokens": 1226,
+        "cache_read_tokens": 7708,
+        "cost_usd": 0.0160496,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "cvar_minimization",
+    "method": "CVaR minimisation",
+    "category": "non_traditional",
+    "weights": {
+      "us_large_cap": 0.36659873683492467,
+      "us_value": 0.06924374590958252,
+      "intermediate_treasuries": 0.019549806181302216,
+      "long_treasuries": 0.4132429535749583,
+      "reits": 0.043302783272530045,
+      "gold": 0.0880619742267023
+    },
+    "expected_return_pct": 5.162639639848178,
+    "expected_volatility_pct": 8.000876661660431,
+    "sharpe_ratio": 0.4577797902321453,
+    "effective_n": 3.8374111765027004,
+    "ex_ante_tracking_error_pct": 4.588240793639444,
+    "ips_compliance": {
+      "compliant": true,
+      "violations": [],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "This is minimum-CVaR at a tuned setting, not the pure method. The unconstrained minimum-CVaR portfolio is a cash fund, with 0.63% volatility and a Sharpe of 0.01. It sits far below the IPS 8-12% band and is useless as an SAA. Rockafellar and Uryasev's own mean-CVaR formulation has a return-target parameter. I raised minimum_return_pct to 8.761, taking the portfolio to the 8.00% band edge. This moves it along the mean-CVaR frontier toward more risk. The method's tail-loss objective is unchanged, but the target now forces it to take risk. The return target is computed from historical scenario means and does not use the judged CMAs. Because the target is scenario-based, the 5.16% expected return and 0.46 Sharpe shown above are scored with the CMAs and are not what the method optimised. The two return measures diverge, and I would not treat the 5.16% as a forecast the method produced.\n\nWhat it offers a reviewer is a portfolio built on a different notion of risk from the variance-based methods. It looks at the 95% monthly expected shortfall over the 1993-onward scenarios, so skew and fat tails count. The result is a barbell of large-cap equity and long Treasuries, with gold and REITs as small diversifiers. Long Treasuries are the main tail hedge against equity drawdowns, and a covariance-only method would value them mainly through their correlation. The portfolio clears the ex-ante IPS limits on return, volatility and tracking error (4.59%). Drawdown is a backtest measure that the CRO still has to check. A barbell of equity and long duration will be the first thing the CRO tests. In an expansion regime that ignores forecasts, it is a defensible hedge-heavy complement to return-led proposals, with the caveat that its hedge is a bet on the stock-bond correlation staying negative.",
+    "revision_of": null,
+    "notes": "Key assumption: The historical monthly scenarios since 1993 are representative of future tail behaviour. In particular, long Treasuries keep paying off when equities fall, and the historical mean return used for the target is a fair guide to what the portfolio will earn. Main weakness: Concentration and rate sensitivity: about 3.8 effective assets, with roughly 41% in long Treasuries and 37% in US large cap. The 1993-2020 sample covers a long bond bull market and a negative stock-bond correlation in crises. If inflation or rate shocks make both fall together, the hedge fails and the tail estimate was wrong. The 8.761% return target is also set by historical means that include the rally in bonds, so the method has to be pushed toward risk to reach the band and then holds duration to get there. Preferred when: When return forecasts are unreliable, when tail asymmetry matters more than variance, and when the committee wants a portfolio that is explicitly hedged against equity sell-offs. It also adds value to an ensemble as a source of long-duration and gold exposure that variance-based heuristics tend to underweight, even if the CIO does not hold it alone. Invalidated if: It is the wrong choice if the stock-bond correlation turns positive, for example in an inflationary regime where rates rise and equities fall, since the long Treasury hedge then adds tail risk rather than removing it. It is also wrong if the CRO's drawdown backtest breaches the IPS limit, or if the 1993-onward bond rally is judged unrepresentative so that the historical mean overstates what the 8.761% target implies. If the unconstrained minimum-CVaR portfolio is the only version a reviewer thinks is faithful to the method, they should discount this proposal as a tuned variant.",
+    "tuning": {
+      "parameter": "minimum_return_pct",
+      "value": 8.761003343004466,
+      "untuned_volatility_pct": 0.6272804653998044,
+      "reached_band": true,
+      "untuned_sharpe": 0.010112021126534674
+    }
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-hierarchical-risk-parity",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:29:13.543321Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/equal_weight/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/equal_weight/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4244,
+        "output_tokens": 4054,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.049708800000000004,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1786254804
+  },
+  "body": {
+    "reviewer_agent_id": "hierarchical_risk_parity",
+    "reviewer_category": "risk_structured",
+    "reviewed_agent_id": "equal_weight",
+    "reviewed_category": "heuristic",
+    "kind": "inter_category",
+    "strengths": [
+      "The proposal states its premise plainly: the CMAs and covariance matrix are too noisy to be worth acting on. It is also candid about where that premise costs it, including the return dilution from cash and short Treasuries and the IPS breaches.",
+      "The weights use no forecast, so no CMA or covariance estimation error enters them. That makes it a clean, falsifiable reference for what the other methods add. The CRO's check supports this: ex-ante volatility of 7.90% and backtest volatility of 7.93% agree, so the reported risk is not an artefact of a fitted estimator.",
+      "The 18 weights are arithmetically consistent: 1/18 is about 5.6% each, and the active weights against the 60/30/10 benchmark are correct (-54.4, -24.4, -4.4). There is no hidden concentration in the weights.",
+      "The proposal does not claim to be a standalone recommendation. It pitches itself as a forecast-free sleeve inside an ensemble. That is a realistic use given the breaches, and the volatility shortfall of 0.10 points is small enough to close by blending.",
+      "The CRO shows a benchmark beta of 0.80 and a tracking error of 4.46%, inside the 6% budget. The portfolio is therefore a real departure from the benchmark but not an extreme one."
+    ],
+    "weaknesses": [
+      "The proposal says it uses no forecast, but equal weighting is the optimal answer only if all 18 assets have equal expected returns and risks and uniform correlations. That is a strong implicit view, and the data in this proposal contradict it. The CRO notes that risk contributions are very unequal, with emerging markets, small caps, commodities, REITs and high yield driving most of the variance. The statement that no single covariance quirk drives the result confuses weight diversification (effective N of 18.0) with risk diversification.",
+      "The universe definition acts as a hidden forecast. us_large_cap, us_value and us_growth overlap heavily, and three Treasury maturities, IG corporates and two international bond sleeves cover similar exposures. Equal weighting over overlapping sleeves is not neutral. It overweights US equity style exposure and duration relative to what a count of distinct risk exposures would give. It also gives cash, gold and commodities the same weight as the core equity and bond sleeves because they happen to be in the list. If the universe were cut differently, the portfolio would be different, and the proposal never acknowledges this.",
+      "The case is silent on the most binding breach. The proposal discusses the return and volatility shortfalls but never mentions the -26.65% maximum drawdown against the -25% limit. Blending with a higher-volatility proposal fixes the volatility floor but is more likely to worsen than fix the drawdown. The CRO's view that the 'diversified weights' have a 'materially non-diversified crash profile' undercuts the robustness pitch.",
+      "The method gives up the expansion-regime risk premium by construction. It is far from the equity-heavy benchmark, with a beta of 0.80, and it keeps 11% in cash and short Treasuries plus 5.6% each in gold and commodities, which have low carry. The expected real return of 2.91% sits just under CPI+3.0% with no cushion. If the CMAs are even slightly optimistic, this portfolio is further from the target, and nothing in the method can correct that.",
+      "The DeMiguel, Garlappi and Uppal (2009) evidence is stretched. That paper's finding is strongest against sample-based mean-variance rules, not against every optimised or structured method. Citing it for 'few optimised portfolios reliably beat 1/N' overgeneralises. Using it to justify ignoring the covariance matrix, which the CRO finds stable between ex-ante and realised risk, is also weak here.",
+      "The tail is under-tested. The backtest ends before the 2020 crash and omits 1970s-style inflation. The 28% in duration-sensitive bonds and the 16.7% in real assets are held at equal weight regardless of regime, so a stagflation scenario could hit bonds and equities together. The proposal offers no robustness argument for that case."
+    ],
+    "technical_errors": [
+      "The proposal calls the real-return shortfall 'moderate'. The numbers do not support that: 2.91% against a 3.0% target is a 0.09-point gap, which the CRO correctly calls 'a hair under'. This is a mischaracterisation of its own figure, and it understates how little change would close the return gap while overstating how structural it is. Its volatility 'shortfall' of 0.10 points is similarly small."
+    ],
+    "score": 0.5,
+    "rationale": "This is an honest and internally consistent benchmark proposal. Its weights are arithmetically correct and need no forecast, and it is explicit about its limits. It therefore has real value as a reference point and as an ensemble component, and I do not penalise it for being unlike a model-driven portfolio. On the premise, though, equal weighting carries a strong hidden belief of equal returns and risks across an uneven, overlapping 18-asset list. The CRO's risk-contribution evidence shows this belief is wrong in practice. The 'effective N of 18' claim measures weight spread, not risk spread, so the robustness case is weaker than presented. All three IPS limits are breached: return, volatility and drawdown. The volatility and return misses are small and could be fixed by blending, but the drawdown breach is not fixable that way, and the proposal does not discuss it. The expansion regime is also where the method's indifference to risk premia costs the most. I score it as a useful but mediocre standalone proposal: sound as a reference, weak as a recommendation."
+  }
+}

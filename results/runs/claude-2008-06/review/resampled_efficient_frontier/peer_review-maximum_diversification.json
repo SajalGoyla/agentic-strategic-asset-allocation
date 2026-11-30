@@ -1,0 +1,182 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-resampled-efficient-frontier",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:14:54.106352Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/maximum_diversification/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/maximum_diversification/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3938,
+        "output_tokens": 3637,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0449268,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 2383690419
+  },
+  "body": {
+    "reviewer_agent_id": "resampled_efficient_frontier",
+    "reviewer_category": "return_optimized",
+    "reviewed_agent_id": "maximum_diversification",
+    "reviewed_category": "risk_structured",
+    "kind": "inter_category",
+    "strengths": [
+      "The method is honest about what it uses. Weights depend only on the shrunk covariance matrix, so forecast error in the judged CMAs does not enter the weights. That is a real advantage when return forecasts are weakest, and the proposal states its Sharpe of 0.69 is computed after the fact.",
+      "The proposal is candid about its limits. It names the 5.80% volatility shortfall against the 8.0% floor, says it cannot be recommended standalone, and makes no attempt to tune the method into compliance. This is the right stance toward a breach and it makes the candidate more usable as an ensemble component.",
+      "The covariance model describes the realised path reasonably well. Ex-ante volatility is 5.80% against 6.30% in the backtest, and the CRO composite risk score of 0.29 is low. Drawdown (-8.27%) and monthly 95% VaR (2.37%) are modest.",
+      "The portfolio is spread across three risk sources: duration, growth equity and real assets. It holds 13 of 18 assets with 8.6 effective names, so it is not a one-asset bet. The role it proposes, a CMA-free low-volatility ballast for the CIO to combine, follows coherently from the method.",
+      "The proposal states its invalidation conditions: reliable CMAs, or breakdown of the bond-equity and real-asset correlations. That makes the premise testable."
+    ],
+    "weaknesses": [
+      "The core premise is that every asset earns a return proportional to its volatility (equal ex-ante Sharpe), and that the historical covariance structure is stable. A recession is exactly when both fail. Correlations rise, and cyclical assets are repriced for demand collapse rather than diversification. Ignoring CMAs is not a neutral stance, because it implicitly asserts that return differences are zero.",
+      "The CMA-free claim is overstated. The proposal says that without excluding cash and short Treasuries (decision 61) the method would have gone almost entirely into cash. So a return/liquidity judgment made outside the optimiser decides which universe the covariance is applied to. The result is a covariance-driven portfolio on a universe selected by a view, not a view-free one.",
+      "The real-asset sleeve (33.7%: commodities 13.2%, REITs 9.8%, gold 10.7%) is held for low historical correlation, not for any expected payoff. Commodities and REITs are growth-sensitive. In a demand-driven recession, which is the regime flagged here, they are more likely to fall with equities than to hedge them. The argument that real assets carry independent drivers is the opposite of the usual recession behaviour for commodities and REITs, and only gold has a clearer safe-haven claim. The 1993-2008 sample contains the commodity run-up but no full bust, so the covariance probably understates the downside co-movement.",
+      "The solution shows signs of corner and estimation-error effects. us_value 0.2% against us_growth 16.5%, emerging_markets 0.7%, and an exact 20.0% in intermediate Treasuries (a cap or constraint binding) mean the covariance matrix and constraints, not an economic view, decide which equity exposures survive. Max diversification is itself an error-maximising optimiser on the covariance inputs, and the proposal treats the concentration as working as designed without separating that from noise in correlation estimates between near-substitute assets such as growth and value.",
+      "The portfolio holds only about 19% equity against a 60% benchmark, with beta of roughly 0.52. It therefore carries active-weight risk (tracking error 5.33%, with the CRO's tracking-error component at 0.89) and a large dependence on bonds and real assets holding their hedging role. About 37% sits in Treasuries that hedge growth shocks but not inflation or term-premium shocks. That is a bet on a particular recession type, not a neutral diversification.",
+      "The suggestion that the CIO can scale this anchor against higher-volatility proposals to reach the 8-12% band is circular. Any scaling has to come from other proposals or from leverage, which brings back the forecast error that was the main selling point. The tracking error of 5.33% shows the portfolio is different from the benchmark, not that it is good. The 5.80% volatility, 2.2 points below the floor, is a hard breach that must be fixed outside the method."
+    ],
+    "technical_errors": [],
+    "score": 0.55,
+    "rationale": "I judge the premise, not the distance from my own approach. The method is coherently executed and honestly presented. The ratio it maximises is the right one for a covariance-only construction, the volatility forecast matches the backtest (5.80% vs 6.30%), and the case admits the IPS breach and its own failure modes. I found no numerical or methodological error. The weights sum to about 100%, and the active equity (-40.6) and real-asset (33.7) figures reconcile with the weight table and benchmark. The score is held back by premise risk. The method needs stable, low correlations and equal return per unit of volatility. The macro regime is a recession, where correlations are least reliable and commodities and REITs are the assets most likely to sell off with equities. The CMA-free claim is weaker than stated, because the cash exclusion injects a return view and the portfolio holds a third of its weight in real assets for diversification reasons that may vanish in a downturn. The corner solutions (us_value 0.2%, intermediate Treasuries at exactly 20%) suggest the covariance noise and constraints are shaping the result. The IPS volatility breach is not itself a reason to mark the proposal down. It means the portfolio can only contribute as a low-risk component, and that role depends on a hedge structure the regime does not support with confidence. Taken together I rate it as a moderate-quality, transparent, but premise-fragile candidate."
+  }
+}

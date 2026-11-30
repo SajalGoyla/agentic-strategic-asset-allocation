@@ -8,9 +8,9 @@ free (`saa-run`, decision 66); three paid runs (`claude1`-`claude3`) have produc
 Phase 4 added the out-of-sample evaluation and stress tests (decision 67), a 49-date free
 backtest 2001-2025 (decision 68), the regime and sensitivity stress tests (decision 69) and the
 dashboard (decision 70). Results: `docs/final_report.md`, `docs/stress_test_memo.md`,
-`results/backtests/`. **Open: paid historical runs** at 2008-06, 2020-01 and 2022-01 and a
-repeat of `claude3`'s date, blocked on 2026-11-29 because the Anthropic key in `.env` was
-rejected (401); the command is in "Next, in order". `main` is the only source of truth.
+`results/backtests/`. The four paid Phase 4 runs (2008-06, 2020-01, 2022-01 and `claude4`, a
+repeat of `claude3`'s date) ran on 2026-11-29 for $20.8; results in `docs/final_report.md` §5.3.
+`main` is the only source of truth.
 
 ## By pipeline stage
 
@@ -422,16 +422,10 @@ the shortlist for the first time; the backtest drawdown of −23.3% passes the h
 
 ## Next, in order
 
-1. **Replace the Anthropic key** in `.env` (the current one returns 401), check it with
-   `uv run saa-agent llm-check`, then run the paid historical runs and the repeat (about $22):
-   ```bash
-   uv run saa-run --as-of 2008-06-30 --run-id claude-2008-06 --cap-usd 8
-   uv run saa-run --as-of 2020-01-31 --run-id claude-2020-01 --cap-usd 8
-   uv run saa-run --as-of 2022-01-31 --run-id claude-2022-01 --cap-usd 8
-   uv run saa-run --as-of 2026-10-01 --run-id claude4 --cap-usd 8
-   uv run saa-backtest summarize --name paid --runs results/runs/claude-2008-06 results/runs/claude-2020-01 results/runs/claude-2022-01
-   ```
-   then compare each with the free backtest at the same date (`docs/final_report.md` §5).
+1. Decide what the 2008 and 2022 paid runs say about the IPS (`docs/final_report.md` §5.3):
+   the hard 8% volatility floor adds risk after calm periods, and the CPI + 3% floor is
+   infeasible on the LLM judges' CMAs when real yields are low. Both are policy questions for
+   the adviser, not code changes.
 2. Real-time macro vintages for more than 8 of the 62 series, so a past regime call sees only
    what was published then.
 3. Calibrate the remaining `[proposed]` thresholds against more paid runs.

@@ -1,0 +1,84 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude4",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-11-30T02:35:19.778381Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/commodities/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/commodities/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/commodities/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3654,
+        "output_tokens": 2734,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0721196,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/commodities/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "commodities",
+    "horizon_years": 3,
+    "expected_return_pct": 5.61,
+    "volatility_pct": 19.0997,
+    "method_range": [
+      4.5607,
+      6.5386
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "historical_erp",
+          "weight": 0.4
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.4
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.2
+        }
+      ],
+      "expected_return_pct": 5.61,
+      "confidence": "low",
+      "dispersion": "tight",
+      "regime_logic": "Stage 1 calls a marginal expansion at the late-cycle boundary, with sticky above-trend inflation, but only at low confidence (0.35). It also puts recession probability at 20-30%. For commodities this cuts both ways. Late-cycle, inflation-heavy phases are historically where an energy-weighted futures basket does best, which argues against leaning fully on regime_adjusted. That method's -0.49% forward excess return after expansion months is also conditioned on a label the macro view itself holds weakly. Against that, the forward-looking construction (3 years after each expansion month) captures what tends to follow broad expansions for commodities, including the 2008 and 2014-15 collapses, and a 20-30% recession probability is a real downside for a growth-positive, oil-dominated asset. I therefore give regime_adjusted equal weight with the historical premium rather than discounting it. The credibility weighting already shrinks it toward the +3.17% unconditional premium.",
+      "valuation_context": "Per key consideration 5, commodities have no yield or earnings, so no valuation anchor exists. Inverse_gordon, implied_erp_cape, survey_consensus and yield_building_block are correctly unavailable, and nothing here is cheap or expensive in a cash-flow sense. The closest substitutes are curve shape, inventories and marginal cost, and we have no sourced curve or inventory data, so I make no roll-yield or backwardation claim. On key considerations 1 and 2: the historical_erp candidate is built from the fund/index total-return series, so it already embeds roll yield and collateral, not spot appreciation. The oil and copper spot series enter only the signal layer and were not used to raise the estimate. Because T-bills are 4.03% today, the collateral leg is mechanically higher than its post-1990 average. The excess-return-plus-current-T-bill construction handles that correctly. On key consideration 4, the basket is largely an oil position, so its equity-beta-driven Black-Litterman premium is a weak description of its risk. That premium also rests on a 0.1% ETF market weight, a thin proxy for asset-class size. I cut its weight from the blend's 31% to 20%.",
+      "signal_alignment": "The composite is +0.34, but it is almost entirely technical. The 1-year return is +48%, relative momentum ranks first of 18 (+1.00), trend is +0.56 and 12-1 momentum is +0.67. The macro alignment signals are near zero, and inflation alignment is only +0.01 despite this being the most inflation-sensitive asset in the universe. Momentum in commodity futures decays well inside a 3-year horizon. The 36-month mean-reversion signal (-0.42) flags that the run is stretched and that the recent 13-14% 3- and 5-year returns are unlikely to repeat. I therefore do not chase the signals toward the 6.54% top of the range. I hedge against them by keeping the regime-adjusted figure at full equal weight, which lands slightly below the auto-blend.",
+      "rationale": "The final estimate is 5.61%, a custom blend of 40% historical_erp (6.54), 40% regime_adjusted (4.56) and 20% bl_equilibrium (5.87). That is within [4.56, 6.54] and 0.11pp below the 5.72% auto-blend.\n\nDispersion is tight (1.98pp), so the choice matters little numerically. The adjustments are deliberate but small:\n- Black-Litterman is down-weighted because its premium comes from a 0.1% ETF-size weight and CAPM covariance with an equity-heavy market. This is a poor fit for an oil-dominated basket.\n- Historical and regime-adjusted are set equal. The low-confidence regime call is roughly offset by the post-rally mean-reversion risk and the 20-30% recession probability.\n\nNone of the candidates uses spot price appreciation as the return history, so the roll trap in key consideration 2 does not inflate the number.\n\nAt 19.1% volatility, the estimate implies a Sharpe of about 0.08, consistent with the roughly 0.09 ex-ante figure in key consideration 3. The case for holding commodities should be made as an inflation hedge, not a return case, and the estimate deliberately takes no credit for the strong momentum.\n\nConfidence is low:\n- there is no valuation anchor;\n- only three historical or equilibrium candidates exist;\n- the regime call is weak.\n\nGoverning policy is config/ips.yaml, which the header records as ratified."
+    }
+  }
+}

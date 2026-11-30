@@ -1,0 +1,31 @@
+# CMA — usd_em_debt
+
+**Expected return:** 4.56% (3y, nominal, arithmetic)  
+**Volatility:** 14.47%  
+**Confidence:** low  
+**Selection:** custom_blend — bl_equilibrium 65%, historical_erp 35%  
+**Candidate range:** 2.76% to 8.14% (moderate); -1.21pp vs. the auto-blend  
+**Regime:** late_cycle
+
+## Candidates
+
+| method | estimate % | confidence | components | rationale |
+|---|---|---|---|---|
+| `historical_erp` | 7.91 | 0.29 | risk_free_pct +0.19, excess_return_pct +7.72, months +343.00 | +7.72% mean excess return over T-bills across 343 months since 1993-06, plus the 0.19% T-bill yield. |
+| `regime_adjusted` | 8.14 | 0.25 | risk_free_pct +0.19, regime_excess_return_pct +7.98, unconditional_excess_return_pct +7.90, regime_months +88.00, credibility_weight +0.59 | After the 88 past months labelled late_cycle, excess returns over the next 3 years averaged +7.98% a year (all months +7.90%); credibility weight 0.59, plus 0.19% T-bill. |
+| `bl_equilibrium` | 2.76 | 0.40 | risk_free_pct +0.19, implied_excess_return_pct +2.57, market_weight_pct +1.98, risk_aversion +2.50 | Equilibrium excess return +2.57% at a 2.0% market weight and risk aversion 2.50, plus 0.19% T-bill. Weights are ETF sizes (CRSP market value, 2021-12-31), a proxy for asset-class size. |
+| `inverse_gordon` | – | – | – | unavailable: not applicable to fixed_income |
+| `implied_erp_cape` | – | – | – | unavailable: not applicable to fixed_income |
+| `survey_consensus` | – | – | – | unavailable: no public consensus forecast for this asset; the judge may use the macro agent's view instead (the paper's alternative) |
+| `yield_building_block` | – | – | – | unavailable: BAMLEMCBPIEY has no observation by 2022-01-31 |
+| `auto_blend` | 5.77 | 0.33 | weight:historical_erp +0.31, weight:regime_adjusted +0.27, weight:bl_equilibrium +0.43 | Confidence-weighted average of 3 methods: historical_erp 31%, regime_adjusted 27%, bl_equilibrium 43%. |
+
+## Judgment
+
+**Regime logic.** The macro view is late-cycle, with an inflation squeeze and imminent Fed tightening, at only medium confidence (0.50). Exhibit 4 tilts late-cycle toward regime-adjusted and valuation methods. Here the regime-adjusted candidate (8.14%) is not a credible tilt. Its 88 late_cycle months all sit in the post-1993 sample, which is the shortest history in the universe (Key consideration 4). They are dominated by forward windows that captured post-Brady spread compression and a secular fall in Treasury yields. Its excess return (+7.98%) is barely different from the unconditional +7.90%, so it adds almost no regime information. I set its weight to zero. The rate leg (Key consideration 3) is the main late-cycle concern. With duration near seven years, a tightening cycle starting from a 10y Treasury yield near its historic lows is a direct headwind. The spread leg is the second channel: Fed hikes and a firmer dollar tighten EM issuers' dollar funding, so spreads tend to widen with the rate move rather than offset it (Key consideration 1). Both legs argue for the lower part of the range.
+
+**Valuation context.** The asset's natural anchor, yield_building_block, is unavailable at this date because BAMLEMCBPIEY has no observation before 2022-01-31. The CMA therefore relied on no EM spread series at all. The signal layer's valuation read is the DGS10 yield level (-0.46), with the US IG spread standing in for EM spread (Key consideration 5). Starting Treasury yields are low against their own history, which is the dominant predictor of bond returns. The 1993-2021 average therefore overstates the forward return: that sample began with Brady-era spreads and Treasury yields far above today's. The trailing 10-year return of 4.55% is a better guide than the 9.19% full-sample figure. Because no default-rate-times-recovery adjustment entered any available candidate, nothing is netted twice. I did not import a corporate-style loss calculation either, since sovereign losses are negotiated restructurings rather than statistical events (Key consideration 2). Black-Litterman (2.76%) is low partly because it is a CAPM equilibrium on ETF weights, where EMB is only a 2% share. It still acts as a forward-looking counterweight to the backward-looking historical premium.
+
+**Signal alignment.** The composite signal is -0.31 (bearish). Momentum (-0.62), relative momentum (-0.44), trend (-0.30) and the DGS10 yield-level valuation signal (-0.46) all point down, consistent with the -2.2% trailing 1-year return as rates began rising. Mean reversion (+0.24) is the only positive, and it is weak. The macro alignment signals are near zero, because measured correlations to the dimension scores are small. The signals therefore confirm leaning away from the historical and regime-adjusted candidates toward the lower end of the range. They do not justify going all the way to the BL floor, given that EM sovereign yields still carry a meaningful spread over Treasuries. No fund-flow or positioning view is claimed, since none can be sourced in this pipeline.
+
+**Rationale.** The candidate range is 2.76-8.14% (moderate dispersion, 5.38pp). The split is between two backward-looking estimates near 8% and a forward-ish equilibrium near 2.8%. That disagreement reflects the environment, not noise. The historical premium was earned in a 1993-2021 window of falling Treasury yields and collapsing EM spreads from Brady-era levels, which cannot repeat from today's starting point. I weight bl_equilibrium 0.65 and historical_erp 0.35, giving 4.56%. The regime-adjusted candidate gets zero weight because its thin, era-concentrated sample adds no regime information beyond the unconditional premium. I do not use the auto-blend (5.77%) because it weights methods by self-stated confidence and takes no view on whether the historical premium's assumptions hold now. The result sits near the trailing 10-year return (4.55%). It sits slightly below a plausible carry estimate from a low Treasury base plus an EM sovereign spread, and that discount reflects both the rate and spread legs facing a tightening cycle. Confidence is low: the fixed-income anchor (yield_building_block) is unavailable, the spread signal is proxied by US IG, and no survey consensus exists for this asset. The governing IPS is ratified.

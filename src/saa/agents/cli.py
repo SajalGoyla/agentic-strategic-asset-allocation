@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 from saa.config import load_config
+from saa.console import utf8_output
 from saa.data.store import DataStore
 
 
@@ -442,6 +443,7 @@ def _run_pc(args, config) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    utf8_output()
     parser = argparse.ArgumentParser(prog="saa-agent", description="Agentic SAA pipeline agents")
     parser.add_argument("-v", "--verbose", action="store_true", help="debug logging")
     parser.add_argument(

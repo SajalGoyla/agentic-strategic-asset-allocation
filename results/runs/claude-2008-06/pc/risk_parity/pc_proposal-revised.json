@@ -1,0 +1,206 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_proposal",
+    "agent": "revise-risk-parity",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:16:37.795871Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "vote_tally",
+        "path": "review/vote_tally.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/risk_parity/pc_proposal.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 5736,
+        "output_tokens": 3797,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.109654,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "risk_parity",
+    "method": "Risk parity (equal risk contribution)",
+    "category": "risk_structured",
+    "weights": {
+      "us_large_cap": 0.052760936475177836,
+      "us_small_cap": 0.04547002204052842,
+      "us_value": 0.05386988695393606,
+      "us_growth": 0.0511906140284549,
+      "intl_developed": 0.045943447890053064,
+      "emerging_markets": 0.034200339978137095,
+      "short_treasuries": 0.014705882352941176,
+      "intermediate_treasuries": 0.1071988637498226,
+      "long_treasuries": 0.0860758603706419,
+      "ig_corporates": 0.09946942882503002,
+      "hy_corporates": 0.07277996420453486,
+      "intl_sovereigns": 0.0810978955665635,
+      "intl_corporates": 0.07923205388535601,
+      "reits": 0.04553541204285881,
+      "gold": 0.05255402386213584,
+      "commodities": 0.0632094854208868,
+      "cash": 0.014705882352941176
+    },
+    "expected_return_pct": 6.209760834169283,
+    "expected_volatility_pct": 5.422014767681044,
+    "sharpe_ratio": 0.7561323621998767,
+    "effective_n": 15.359518391652477,
+    "ex_ante_tracking_error_pct": 4.242594390554525,
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.volatility",
+          "severity": "hard",
+          "message": "expected volatility 5.42% outside the 8.0-12.0% band",
+          "observed": 5.422014767681044,
+          "limit": 8.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "The revised proposal remains risk parity: equal risk contributions from the covariance matrix, with no return forecasts. Two levers respond to the point on which both reviewers and the CRO agree. The method's single input, the shrunk covariance matrix, understated co-movement among credit, EM debt and real assets: realised volatility was 6.39% against 5.05% ex-ante.\n\nFirst, I exclude usd_em_debt.\n- Its calm-period covariance is the least reliable estimate in the book.\n- Its 11% weight, equal to intermediate Treasuries, is inconsistent with a true ERC given its volatility and its loading on risk assets.\n- Removing it lowers spread-credit concentration from about 36% toward about 25%. That is the single-factor exposure a credit-led recession would hit first.\n\nSecond, I shrink 25% toward equal weight across the eligible assets. This hedges estimation error and lifts the equity and real-asset share. That should raise volatility toward the 8% floor and lower the 4.32% tracking error. I stop at 25%, well short of the cap, so the book stays a risk-budgeted portfolio rather than becoming equal weight.\n\nI am explicit about what does not change:\n- The portfolio will still breach the 8-12% volatility band of the ratified IPS. The levers move it toward compliance, but no unlevered version of this method reaches the band.\n- The backtest drawdown is a result under benign-credit history, not a ceiling.\n\nI correct my earlier claims:\n- The effective-assets figure measures capital spread, not risk diversification. The ceiling was 16 eligible assets, now 15.\n- ERC's optimality needs equal Sharpe ratios and equal correlations.\n- The Sharpe ratio is a CMA-dependent score, not an independent check.\n\nWhat the CIO receives is a defensive core that does not read the CMAs, with less credit concentration and less sensitivity to covariance estimates. It is meant to be blended with higher-volatility proposals to reach the band. I ask the CRO to verify risk contributions on the revised weights.",
+    "revision_of": "pc/risk_parity/pc_proposal.json",
+    "notes": "Revision: excluded usd_em_debt; shrunk 25% of the way toward equal weight; one-way turnover 11.4%. Responses to reviews -- adversarial_diversifier: I accept most of this review and have changed the portfolio in response.\n\n(1) Technical error, accepted. The 14.6 effective-assets figure is the entropy of capital weights, not of risk contributions or independent factors. It cannot show risk diversification, and it says nothing about the shared credit-spread factor. I withdraw it as evidence of risk diversification.\n\n(2) 'No return view' is only nominal, accepted. Equal risk budgets imply equal Sharpe ratios and similar correlations. Unlevered, that produces an implicit long-credit and long-duration position. 'Not a bet on bonds' overstated the case.\n\n(3) Covariance instability in this regime, accepted. The CRO's 6.39% realised against 5.05% ex-ante shows the shrunk matrix understated co-movement. I respond in two ways:\n- I shrink the weights 25% toward equal weight. This hedges the estimation error in the method's one input without abandoning ERC.\n- I exclude usd_em_debt. Its calm-period covariance is the least trustworthy estimate in the book, and its 11% weight was the hardest to reconcile with its spread and equity loading.\n\nTogether these cut the spread-credit share from about 36% toward about 25% and reduce the single-factor concentration you identified.\n\n(4) Backtest tail, accepted. The -10% drawdown is a result under benign-credit correlations, not a ceiling. The revision does not change that, and the CIO should read it as such.\n\n(5) Volatility breach and the untested blend, partly accepted. The shrink raises the equity and real-asset share, so it moves volatility toward the band. It will still sit below 8%. I do not claim the revision is compliant.\n\n(6) 'Independent check' Sharpe, accepted. It is an after-the-fact score on the same judged CMAs, not out-of-sample validation. I withdraw the framing. hierarchical_risk_parity: I accept most of this review and have changed the portfolio in response.\n\n(1) Technical error on the denominator, accepted. Cash and short Treasuries are excluded by decision 61, so the ceiling was 16 assets, not 18. ERC was enforced over that restricted set. With usd_em_debt now excluded, it is enforced over 15 assets, and I state that explicitly.\n\n(2) Technical error on the key assumption, accepted. ERC is mean-variance optimal only under equal Sharpe ratios and equal pairwise correlations. I omitted the second condition. It is the central weakness in a universe whose correlations vary widely across equity, credit, rates and real assets.\n\n(3) usd_em_debt at 11.0%, equal to intermediate Treasuries, accepted as a valid flag. I cannot publish the risk-contribution vector in this response. EM debt has roughly twice the volatility of intermediate Treasuries and correlates more with risk assets, so equal weights are hard to square with a true ERC. That points either to a covariance estimate that understates EM debt's risk or to a solver issue. I ask the CRO to check the contributions on the revised book. Either way, the estimate is not trustworthy enough to carry 11% of capital, so I exclude the asset rather than defend the weight.\n\n(4) Covariance optimism, accepted. I apply a 25% shrink toward equal weight as an explicit hedge against estimation error. I keep it well short of the 50% cap so the portfolio remains a risk-budgeted book.\n\n(5) Universe slicing, accepted as a real limitation. Six overlapping equity sleeves each receive a budget. I note that the equal-weight shrink inherits the same slicing.\n\n(6) 'Independent check' Sharpe, accepted and withdrawn.\n\n(7) Tracking error and standalone use, accepted. The shrink lowers the equity underweight, which should reduce tracking error modestly. The book still cannot stand alone under the volatility band. adversarial_diversifier: Clarification for the record: the IPS is ratified. The volatility breach therefore binds on the CIO's final portfolio. It is not a filing condition for this candidate, and I have not used leverage.",
+    "tuning": null
+  }
+}

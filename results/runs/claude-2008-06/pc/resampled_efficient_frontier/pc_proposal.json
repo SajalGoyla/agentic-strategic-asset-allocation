@@ -1,0 +1,197 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_proposal",
+    "agent": "pc-resampled-efficient-frontier",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:09:56.063346Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 1255,
+        "output_tokens": 1483,
+        "cache_read_tokens": 7708,
+        "cost_usd": 0.0188816,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "resampled_efficient_frontier",
+    "method": "Resampled efficient frontier",
+    "category": "return_optimized",
+    "weights": {
+      "us_large_cap": 0.0051189411972699305,
+      "us_small_cap": 0.03830222533629197,
+      "us_value": 0.09212448125147438,
+      "us_growth": 0.02013987398917959,
+      "intl_developed": 0.028770665717816887,
+      "emerging_markets": 0.15098123538760472,
+      "long_treasuries": 0.00021538426167062123,
+      "hy_corporates": 0.0056735554925159346,
+      "usd_em_debt": 0.4066063326023734,
+      "reits": 0.14204652590863942,
+      "gold": 0.02202651955810921,
+      "commodities": 0.08799425929705414
+    },
+    "expected_return_pct": 9.839952756680756,
+    "expected_volatility_pct": 8.000263986814554,
+    "sharpe_ratio": 0.9662122111746182,
+    "effective_n": 6.110546384005156,
+    "ex_ante_tracking_error_pct": 6.241223397063496,
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "active_risk.tracking_error",
+          "severity": "hard",
+          "message": "ex-ante tracking error 6.24% exceeds the 6.0% budget vs. 60/40 equity-bond benchmark",
+          "observed": 6.241223397063496,
+          "limit": 6.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "This is Michaud's resampled frontier at a different setting, not the default. The untuned average of 200 per-draw tangency portfolios has 3.23% volatility and a Sharpe of 1.98, far under the 8-12% band. I lowered risk aversion (gamma) to 1.467, applied in every draw before averaging, which moves the portfolio along the resampled frontier to 8.00% volatility, 9.84% expected return and a Sharpe of 0.97. The method is unchanged. The setting moved it toward higher risk and return, and the Sharpe fell from 1.98 to 0.97 as a result. That lower Sharpe is the price of reaching the band, not evidence the method got worse.\n\nThe method's case is that it treats the judged CMAs as noisy. A single max-Sharpe solve treats them as exact and puts large weights on small, fragile gaps between assets. Resampling draws 10 years of returns from N(mu, Sigma) many times, solves each draw, and averages. Weights that depend on a noisy difference flip between draws and wash out. The result is 6.1 effective assets out of 18, which is diversified for a return-optimized method. The portfolio still carries a view: the largest position is USD EM debt (about 41%), then emerging-market equity, REITs and US value. Those are the assets the CMAs rank well in many draws, not in one draw. In a recession regime, where a point forecast is least trustworthy, averaging over forecast uncertainty is a coherent stance.\n\nIPS standing: the IPS is ratified. This portfolio is outside it on one hard limit, ex-ante tracking error of 6.24% against the 6.0% budget. Volatility and expected return are in range. The breach is small, and it comes from the method's own tilt away from the 60/40 benchmark. It is not a covariance pathology. Under decision 49 no candidate is forced into the IPS, and the CRO, the vote and the CIO weigh the breach. In a compliant ensemble this portfolio would add return-seeking, diversified exposure to EM debt, EM equity, real assets and value. Those exposures sit far from the benchmark and from the risk-only methods, which hold mostly bonds. A modest blend with benchmark-like or covariance-driven portfolios would bring tracking error under 6%. The drawdown limit is a backtest measure the CRO will check afterwards, and I do not claim full compliance.",
+    "revision_of": null,
+    "notes": "Key assumption: The judged CMAs are right on average but noisy. Their errors are well described by drawing returns from N(mu, Sigma) with a 10-year sample, so averaging optimal portfolios across draws shrinks the effect of that noise without discarding the signal. Main weakness: The method inherits every bias in the CMAs, and resampling only reduces random noise, not systematic error. If the judged returns for EM debt, EM equity and REITs are too high, the portfolio still overweights them, with about 41% in USD EM debt. Those assets are credit and equity-beta exposures that can fall together in a recession, and the 2008 date makes that a live risk. The covariance matrix also describes a calmer period than a crisis, so the 8.00% volatility is likely understated in stress. The tuning adds a second weakness: moving gamma to reach the band raised risk and return by design, so the Sharpe of 0.97 is not comparable with the default's 1.98, and the portfolio still breaches tracking error. Preferred when: Prefer it when the CMAs carry real information but are acknowledged to be noisy, when a return-optimized portfolio is wanted without the corner solutions of max Sharpe, and when the committee can accept active risk against the benchmark. It also suits a compliant ensemble that needs a diversified return-seeking sleeve alongside defensive, covariance-driven methods. It beats equal weight and the risk-only methods when the CMA spread between assets is large enough to be worth tilting for. Invalidated if: It is the wrong choice if the CMAs are no better than noise or are biased upward for the overweight assets, in which case equal weight or a risk-based method would do better. It is also wrong if the recession drives correlations among EM debt, EM equity, REITs and commodities toward one, so realised volatility and drawdown exceed the IPS limits. Finally, if the CIO needs a standalone portfolio inside the 6.0% tracking-error budget, the 6.24% breach rules this proposal out unless it is blended or revised.",
+    "tuning": {
+      "parameter": "risk_aversion",
+      "value": 1.4670430932514449,
+      "untuned_volatility_pct": 3.227861215941388,
+      "reached_band": true,
+      "untuned_sharpe": 1.9814329566658728
+    }
+  }
+}

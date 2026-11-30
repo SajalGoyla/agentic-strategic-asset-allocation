@@ -1,0 +1,204 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cro_report",
+    "agent": "cro",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:11:51.627823Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 2574,
+        "output_tokens": 4799,
+        "cache_read_tokens": 4116,
+        "cost_usd": 0.053961199999999994,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "portfolio_agent_id": "volatility_targeting",
+    "method": "Volatility targeting",
+    "category": "heuristic",
+    "ex_ante_volatility_pct": 6.045585473827641,
+    "backtest_volatility_pct": 7.202271910708448,
+    "var_95_pct": 2.775758919660002,
+    "cvar_95_pct": 4.17388731711459,
+    "max_drawdown_pct": -11.926453607338615,
+    "backtest_sharpe": 0.7257195919130238,
+    "ex_ante_tracking_error_pct": 4.19342993663799,
+    "backtest_months": 180,
+    "effective_n": 17.0,
+    "concentration_hhi": 0.058823529411764705,
+    "factor_tilts": {
+      "active_cash": 0.0,
+      "active_equity": -0.24705882352941172,
+      "active_fixed_income": 0.07058823529411762,
+      "active_real_assets": 0.1764705882352941,
+      "benchmark_beta": 0.713396957102427
+    },
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.volatility",
+          "severity": "hard",
+          "message": "expected volatility 6.05% outside the 8.0-12.0% band",
+          "observed": 6.045585473827641,
+          "limit": 8.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": []
+    },
+    "risk_score": 0.2976920103627743,
+    "risk_score_components": {
+      "volatility": 0.0,
+      "concentration": 0.00346020761245675,
+      "drawdown": 0.4770581442935446,
+      "tail": 0.4871512982104662,
+      "tracking_error": 0.6989049894396651
+    },
+    "judgment": {
+      "key_risks": [
+        "Tracking error is the binding component (0.70 of 1). The book sits 24.7 points underweight equity (us_large_cap alone is -54.1 against the benchmark) and 17.6 points overweight real assets (reits, gold, commodities, each 5.9% against none in the benchmark). A benchmark-relative shortfall is the most likely way this book disappoints, especially in an equity rebound.",
+        "Growth-sensitive sleeves carry most of the variance. us_small_cap, us_value, us_growth, emerging_markets, hy_corporates, usd_em_debt, reits and commodities are each held at the same weight as short_treasuries. In a recession, correlations among these converge and the equal-weight book loses the diversification its 17-asset count suggests.",
+        "Real-asset exposure rests on thin tail evidence. Gold, commodities and reits total 17.6%, and commodities and gold have worst episodes (1970s inflation) outside the 1993 panel. Their contribution to drawdown is understated.",
+        "Credit and duration exposure is not scaled to risk: hy_corporates, usd_em_debt, intl_corporates and long_treasuries each get 5.9%. Credit spread widening in a recession hits the first three, and long_treasuries carry the largest rate sensitivity of any fixed-income holding.",
+        "The volatility target did not act. The weights are fully invested (active_cash +0.0%) at exactly 1/17 each, so this is an unscaled equal-weight book. The method's defining feature (regime responsiveness) is not visible in the allocation, and the book carries no protection that adjusts if volatility rises."
+      ],
+      "concentration_assessment": "There is no weight concentration (Herfindahl 0.059, which is 1/17), and that is the method working as designed. Equal weighting cannot concentrate, and no near-singular covariance matrix is driving the result. Effective N of 17 overstates the number of independent bets, though. Four of the six equity sleeves are US equity (large, small, value, growth), so US equity is about 23.5% and those sleeves overlap heavily. Roughly ten of the 17 holdings are growth- or credit-sensitive, so risk concentrates in that cluster even though weights do not. The concentration component (0.00) is a fair reading of weights but not of risk sources.",
+      "tail_risk_assessment": "The monthly CVaR is about 1.5 times the VaR, which is a heavier left tail than a normal distribution would give (about 1.25), so the loss is not a simple scaling of volatility. The -11.93% drawdown is well inside the -25% limit, but it comes from a sample that ends at the as-of date of 2008-06-30. That sample has the 1994 bond rout, 1998, and the 2000-02 equity bear, where the 47% fixed-income sleeve offset equity losses. It has no systemic credit event and no 1970s inflation. In a stagflationary shock, equities and bonds fall together and the offset the backtest relies on would not appear. The drawdown and tail components (0.48, 0.49) should be read as a lower bound, most clearly for hy_corporates, usd_em_debt, reits, commodities, gold and long_treasuries.",
+      "ips_assessment": "The IPS is ratified, so the breach is real policy and will bind on the CIO's final portfolio, not on this proposal. The single hard violation is volatility: ex-ante 6.05% against the 8.0-12.0% band. This is a shortfall, not excess risk, and the risk score correctly gives the volatility component 0.00. The backtest (7.20%) is also below the floor, so the breach is not an artefact of the covariance estimate. For an ensemble, this candidate would pull blended volatility down, and the CIO would need higher-risk components to reach the band. The proposer says the method can only scale down and cannot lever. In the weights, that means the scaler was capped at full investment with the target out of reach, which is why the portfolio equals the unscaled equal-weight book. I cannot see the trailing 12-month realised volatility, so I cannot confirm the proposer's explanation of the gap to the target. All other limits were evaluated and none breached.",
+      "commentary": "The binding risk is benchmark-relative: tracking error uses 70% of its component scale, driven by the equity underweight and real-asset overweight, with a benchmark beta of 0.71. Absolute risk is modest, and every other component is under 0.5. The composite of 0.30 is low mainly because volatility and concentration score zero. That low score reflects the portfolio sitting below the volatility floor and being evenly weighted, not a robust tail.\n\nOn which volatility figure to trust, I would lean on the backtest at 7.20% over the ex-ante 6.05%. The gap of about 1.15 points suggests the shrunk covariance understates how correlated the cyclical sleeves become in stress, and the backtest includes the 1998 and 2000-02 episodes. Both figures are below the floor, so the conclusion on the IPS does not change. In a recession regime, I would expect forward volatility to be closer to the higher figure or above it. The panel is also silent on a credit-led or inflationary shock, so the backtest is not a ceiling either.\n\nTwo points in the proposer's case need correcting for readers. The Sharpe in the computed table is 0.73, from realised history, not from the CMAs, and the proposer's 0.78 does not match it. And the portfolio is equal-weight with the volatility target inactive, so regime responsiveness is a claim about the method, not something this allocation demonstrates. The portfolio's main contribution to an ensemble is broad diversification across 17 names, with the caveat that most of its variance sits in a cluster of growth- and credit-sensitive assets."
+    }
+  }
+}

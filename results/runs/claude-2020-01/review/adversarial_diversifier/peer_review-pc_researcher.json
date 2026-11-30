@@ -1,0 +1,186 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-adversarial-diversifier",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:29:13.530346Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/pc_researcher/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/pc_researcher/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3752,
+        "output_tokens": 3051,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0386948,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1786254804
+  },
+  "body": {
+    "reviewer_agent_id": "adversarial_diversifier",
+    "reviewer_category": "non_traditional",
+    "reviewed_agent_id": "pc_researcher",
+    "reviewed_category": "pc_researcher",
+    "kind": "inter_category",
+    "strengths": [
+      "The portfolio matches its stated objective. A long-only minimum-variance solve gives about 4.95% ex-ante volatility, and the CRO's backtest volatility of 4.91% agrees closely. The covariance input is therefore consistent with the sample.",
+      "The method is return-blind. That avoids the expected-return estimation error that dominates mean-variance methods, and it is an honest position when the CMAs are weak.",
+      "Absolute risk is low and clearly measured: 95% monthly VaR of 1.60%, maximum drawdown of -8.96%, and composite risk score of 0.35, which comes mostly from tracking error and concentration. As a defensive, low-beta component it could give the CIO an anchor to blend with higher-return candidates.",
+      "The three IPS breaches (return, volatility, tracking error) trace to one cause, too little risk-asset exposure. That makes the portfolio's contribution easy to read, so the CIO can treat it as a sleeve, not a standalone answer.",
+      "The CRO flagged the mismatch between the written case and the portfolio, and the weights and active weights are internally consistent. Active equity of about -52.8% follows from 7.2% held against a 60% benchmark."
+    ],
+    "weaknesses": [
+      "The premise is that the covariance matrix is stable and that Treasuries keep diversifying equity-like risk. Both the ex-ante and backtest figures come from the same post-1993 falling-rate sample. If inflation or real rates rise from the January 2020 starting level, Treasuries and credit could fall together, and 65% in intermediate Treasuries has no offset. The low volatility figure is a statement about the sample, not a guarantee.",
+      "Return-blindness has a price when starting yields are low. The portfolio holds duration and carry at low yields and tight spreads, and the expected real return of 1.11% against the CPI+3% target is a structural shortfall that the method accepts by design. In an expansion regime it is positioned defensively, so it lags in a risk-on rally.",
+      "About 21% in HY corporates looks like a covariance artifact. HY is the portfolio's main equity-beta and spread exposure, and the optimizer likely picked it for low sample volatility and low correlation to Treasuries. Its drawdown in a spread-widening episode depends on this one sleeve, and liquidity worsens exactly then.",
+      "Several small positions (commodities 3.0%, intl corporates 3.3%, US small cap and value about 2% each, gold and intl sovereigns about 0.1%) are probably noise from marginal correlation fits. They add little diversification but would shift under a re-estimate. GMV is known for corner solutions, and the effective N of 3.0 out of 18 shows heavy concentration.",
+      "The weights are likely unstable across estimation windows and shrinkage choices, because the solution depends on the covariance inverse and the sample is not stress-diverse. The proposal gives no sensitivity or resampling evidence for this.",
+      "The ex-ante Sharpe of 0.25 and the backtest Sharpe of 0.78 differ by a wide margin. The backtest figure reflects the falling-rate period and should not be read as evidence of forward quality.",
+      "The proposal fails all three hard IPS tests (real return, volatility band, tracking error of 7.14% vs the 6.0% budget). These limits bind on the CIO's final portfolio, so as a standalone it would need substantial re-risking. Its value is as a blending input, not as a finished portfolio."
+    ],
+    "technical_errors": [
+      "The written case describes a different method. It argues for maximum entropy with a Sharpe floor, but the portfolio is global minimum variance. Its claims that the portfolio 'spreads capital', 'uses expected returns' and 'hedges estimation error in the CMAs' do not follow from a return-blind minimum-variance solve with effective N of 3.0. The case therefore gives reviewers no valid account of this portfolio.",
+      "The 'gap in the registry' argument, a breadth-versus-Sharpe dial, was written for maximum entropy and does not justify GMV. No argument is made for what GMV adds that other low-volatility methods do not."
+    ],
+    "score": 0.4,
+    "rationale": "On its own logic, GMV is correctly executed. Ex-ante and backtest volatility agree, risk is low, and the breaches have a single cause. My score is held down for three reasons. First, the premise needs the Treasury-equity diversification relationship and the covariance structure to hold, and the only evidence is a falling-rate sample. Second, the portfolio is two-thirds duration with a 21% HY sleeve carrying the credit and equity risk. Third, it breaches every hard IPS return, volatility and tracking-error test by a wide margin. The written case also argues for a different method, so the proposal has no valid defence of the portfolio it submits. It is a coherent defensive anchor, not a mandate-compatible candidate. Its main use is as a low-risk ingredient, and the breaches say it must be combined with risk-asset exposure to be viable."
+  }
+}

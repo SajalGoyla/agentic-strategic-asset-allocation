@@ -1,0 +1,88 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:06:27.575728Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/emerging_markets/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/emerging_markets/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/emerging_markets/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3700,
+        "output_tokens": 2382,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0652636,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/emerging_markets/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "emerging_markets",
+    "horizon_years": 3,
+    "expected_return_pct": 11.08,
+    "volatility_pct": 23.4814,
+    "method_range": [
+      10.3204,
+      12.1311
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "implied_erp_cape",
+          "weight": 0.35
+        },
+        {
+          "method": "inverse_gordon",
+          "weight": 0.3
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.2
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.15
+        }
+      ],
+      "expected_return_pct": 11.08,
+      "confidence": "low",
+      "dispersion": "tight",
+      "regime_logic": "Stage 1 classifies mid-2008 as recession with stagflationary pressure at only medium confidence (0.50), with a 55-75% recession probability and financial conditions at -0.56. Exhibit 4 tilts recession toward regime-adjusted and Black-Litterman. Black-Litterman is unavailable here because the ETF universe was not fully listed before 2010. The regime-adjusted candidate rests on just 14 past recession months, so its credibility weight is only 0.19. Its +18% forward excess return mostly reflects the post-2001 EM boom, a single episode that followed a period when EM started cheap after the 1997-98 crises. That is a thin and episode-specific basis, so I give it less weight than the auto-blend does (15% against 30%). The asset itself has the strongest dollar and global-liquidity sensitivity in the universe. A global recession with tightening financial conditions is exactly when dollar funding stress and multiple compression hit EM hardest, and the regime-adjusted average does not capture that risk.",
+      "valuation_context": "Unlike the 2026 setting in Key consideration 4, EM in June 2008 is not the cheapest market in the universe. The WRDS aggregate earnings yield of 5.49% implies roughly 18x earnings, after a five-year run of about 33% a year. Neither valuation method applies a valuation-drift term, because there is no long anchor history for EM. That makes both candidates conservative only in their yield inputs. A full de-rating over three years would push returns below 10.3%, but the range constraint forbids going lower. The Gordon candidate counts dividends only, with no buyback data. That matters less for EM, where net issuance and dilution are common, so counting zero buybacks is roughly right. It applies US SPF real growth of 2.75% to EM, which understates EM GDP growth, but dilution historically keeps per-share growth well below GDP growth, so I do not adjust it. Both valuation methods include a 2.76pp variance add-back at about 23.5% volatility. That add-back is a large part of each number and is appropriate for an arithmetic mean. Given stretched recent returns, I put the largest combined weight (65%) on the two valuation-based methods.",
+      "signal_alignment": "The composite signal is only +0.07, and it is internally split. Relative momentum is strong at +0.78, because EM was still among the top performers in early 2008, helped by the commodity spike flowing through Brazil and Russia. Against that, mean reversion is -0.55, after a 3-year return near 32% a year at 20% volatility. Trend is flat at -0.02, as the index sat at its 10-month average after an 18.6% drawdown. The macro alignment signals are small but negative on financial conditions and growth. Read together, the signals do not confirm the backward-looking candidates near 12%. The stretched multi-year run and deteriorating conditions argue for leaning toward the lower, yield-based end of the range, which the blend does. I take no position on fund flows or positioning, because those were not sourced.",
+      "rationale": "Dispersion is tight at 1.81pp, so the choice moves the estimate by under a point. I nonetheless shade below the 11.35% auto-blend to 11.08%. The weights are 35% implied ERP from CAPE, 30% inverse Gordon, 20% historical ERP and 15% regime-adjusted. The two backward-looking candidates are inflated by the exceptional 2003-2008 EM run: the 10-year history shows a -44% drawdown and the full sample a -54% drawdown, a reminder of how violently those gains can reverse. The regime-adjusted figure also rests on 14 months from one favourable episode. The valuation methods are forward-looking and better suited to late-cycle and recession conditions after a strong run. The asset is the most volatile in the universe at 23.5%, so the estimate implies a Sharpe ratio of about 0.40 over the 1.64% T-bill. That is unremarkable, and risk-based portfolio construction will size the position modestly regardless. The position is largely a bet on China policy and the Taiwan/Korea semiconductor cycle, plus, in 2008, commodity exporters. All of these are exposed to a global recession and to a dollar rebound. No carry or local-rate reasoning from USD EM debt is used, because this is unhedged equity. Confidence is low because of the recession regime and the high volatility. The governing IPS in config/ips.yaml is ratified."
+    }
+  }
+}

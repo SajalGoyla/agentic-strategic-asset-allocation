@@ -88,7 +88,16 @@ through the same floor: a matrix that sees less risk forces more equity to reach
   exceeds 20% (decision 64), and the regime blend gives the agent a "macro forecasts" option
   that does not condition on calm months alone (decision 65).
 
-## 5. Limits
+## 5. The real 2008, with the paid agents
+
+The replay in §1 applies today's weights to 2008. The paid run as of 2008-06-30
+(`results/runs/claude-2008-06`, `docs/final_report.md` §5.3) asks the harder question, what the
+pipeline would have held then. On the calm 2003-07 covariance the 8% volatility floor moved
+27.6% of the portfolio into emerging-market equity, REITs and EM debt; the allocation realised
+29% volatility and lost 18.4% over the next year (drawdown −34.5%) against the benchmark's
+−12.6% (−25.0%). The floor is pro-cyclical: it adds risk exactly when measured risk is low.
+
+## 6. Limits
 
 The shocks are ours, sized from history and duration arithmetic, not estimated. The historical
 replays apply today's weights to past returns, including pre-ETF proxies before each fund's

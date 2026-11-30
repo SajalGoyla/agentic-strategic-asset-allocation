@@ -1,0 +1,84 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:20:40.018029Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/cash/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/cash/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/cash/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3892,
+        "output_tokens": 2396,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.06631160000000001,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/cash/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "cash",
+    "horizon_years": 3,
+    "expected_return_pct": 1.5,
+    "volatility_pct": 0.6184,
+    "method_range": [
+      1.4461,
+      2.749
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.6
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.2
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.2
+        }
+      ],
+      "expected_return_pct": 1.5,
+      "confidence": "medium_high",
+      "dispersion": "tight",
+      "regime_logic": "The regime is a mature expansion extended by the Fed's three 2019 insurance cuts (funds target 1.50-1.75%), with a flat curve, a goods-sector soft patch and a 20-30% recession probability. Over a 3-year horizon the risk to the overnight-rate path is asymmetric to the downside. A resumed hiking cycle is unlikely with policy just eased and inflation near target. A slowdown would bring further cuts, and in a recession they would be fast and deep. Cash has a positive rates sensitivity and no growth or inflation exposure, so the regime matters only through the expected policy path. That path argues for averaging slightly below today's 1.54% bill yield, not above it. The regime-adjusted candidate (1.45%) agrees: after past expansion months, bills slightly lagged their starting yield. This is a policy-path effect, not a risk premium.",
+      "valuation_context": "Cash has no valuation in the equity sense. Its lens is the policy path (DTB3 1.54%, DGS1MO and DFF near the 1.55-1.60% effective rate). Key consideration 2 says the CMA must be the expected average overnight rate over 3 years, not today's quote. In January 2020 the front end priced roughly one more cut, with 1-2 year yields around 1.3-1.5%. That implies a 3-year average modestly under the current bill yield. The yield_building_block (1.54%) is the anchor because it is the starting point of that path. The survey_consensus (2.75%) is SPF BILL10, a 10-year average that assumes eventual normalisation. Its horizon does not match ours, and it sits above both the forward curve and the current funds rate, so I give it zero weight. The yield_level signal (-0.02) confirms yields sit near the middle of their own post-1990 history once the zero-bound decade is included, so this is neither a stretched nor a depressed reading.",
+      "signal_alignment": "The composite (-0.10) is mildly negative but mostly irrelevant to a T-bill. Relative momentum (-0.89) only says risk assets outran cash, which carries no information about the bill path. The informative pieces are the macro alignments. Monetary_policy_alignment (-0.08) and inflation_alignment (-0.21) lean against higher short rates, and regime_fit (-0.24) shows cash returns in expansions below their unconditional mean. All of these point to a flat-to-lower overnight path. That confirms tilting slightly below the starting yield and rejects the survey's higher normalisation path. Trend and 12-1 momentum are small positives that reflect the 2018-19 rate level already locked in, not the forward path.",
+      "rationale": "Final estimate: 1.50%. It is 60% yield_building_block (1.54%), 20% historical_erp (1.45%) and 20% regime_adjusted (1.45%), sitting at the lower end of the tight 1.45-2.75% range.\n\nWhy this blend:\n- Cash has no risk premium (consideration 2). The two historical methods are used only because each equals the current bill yield less a ~0.1pp drag. That drag approximates the forward curve's mild downward slope and the downside skew of late-cycle policy. I do not treat them as estimates of a premium.\n- I set survey_consensus to zero despite its 0.50 confidence. It is a 10-year normalisation forecast, and its inclusion lifts the auto-blend to 1.79%. That would overstate the 3-year average rate by ~0.3pp.\n\nWhy getting this right matters:\n- Per decision 38 (consideration 1), this number is the pipeline's risk-free rate. An inflated cash CMA would lower every other asset's Sharpe ratio and distort the return-optimised rankings. A rate consistent with the 1.54% bill yield keeps cash's Sharpe near zero rather than negative, so it is no longer mechanically dominated.\n\nConsequences for portfolio construction:\n- Volatility is 0.62%, the floor of the universe (consideration 3). Variance-minimising PC methods will gravitate toward cash unless the IPS imposes floors and caps. That is a property of the asset's risk, not of this CMA.\n- At 1.50% nominal against roughly 2% expected CPI, cash's real return is slightly negative. It cannot meet the CPI + 3% objective of the ratified IPS (consideration 4). Its role is funding and liquidity optionality, which no expected-return figure captures (consideration 5).\n\nConfidence is medium-high: the path is near-mechanical, and the residual uncertainty is how far the Fed cuts if the late-cycle risk materialises."
+    }
+  }
+}
