@@ -1,0 +1,159 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "vote",
+    "agent": "vote-resampled-efficient-frontier",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:15:45.650602Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 316,
+        "output_tokens": 1848,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.045082,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "resampled_efficient_frontier",
+    "top_five": [
+      "risk_parity",
+      "tail_risk_parity",
+      "maximum_diversification",
+      "hierarchical_risk_parity",
+      "cvar_minimization"
+    ],
+    "bottom_flag": "max_sharpe",
+    "rationale": "IPS status: ratified per the header supplied to me. I treat the 8-12% volatility band as a hard constraint. I rank covariance-structure methods first, in line with the late-cycle finding in §4.3, and I discount my own return-optimised family. 1) risk_parity: it has a low CRO risk (0.27), a -10.0% backtest drawdown, a 14.6 effective N and a 0.77 backtest Sharpe. Its reviews found the numbers reconcile and raised only caveats (covariance understating stress co-movement, a labelling error on effective N), not errors in the construction. 2) tail_risk_parity: it has the lowest CRO risk (0.24) and shallowest drawdown (-6.9%), and uses no return forecasts. Its main risk is a short, benign 1993-2008 sample for the semicovariance. 3) maximum_diversification: it has the best backtest Sharpe among the clean candidates (0.79) and a -8.3% drawdown. Its reviewers' critique is the equal-Sharpe premise failing in a recession, which applies to every covariance method. 4) hierarchical_risk_parity: Sharpe 1.08 and a modest drawdown, but the reviews flagged heavy EM-debt and credit concentration (USD EM debt 20.3%) that does not match the claimed low-variance logic, and the volatility breach is the largest of this group. 5) cvar_minimization: it is the only candidate that actually sits in the volatility band (8.0%) and breaches only tracking error. It is the CIO's route to a band-compliant sleeve, but its -19.5% drawdown, higher CRO risk (0.46) and the reviewers' point that its 11.57% return target is an implicit forecast keep it last. My first choice beats my fifth because risk_parity gets its risk control from covariance structure alone and gives about half the drawdown and a CRO risk of 0.27 against 0.46, at the price of a volatility breach, whereas cvar_minimization meets the band only by relying on a trailing return that sits about 3 points above the judged CMAs. Bottom flag: max_sharpe. It is 100% USD EM debt, breaches volatility, drawdown and tracking error, has a -39.6% backtest drawdown and the highest CRO risk (0.69). Its own reviewers called the 2.01 Sharpe an in-model artefact of one CMA and one variance entry, so the CIO should not lean on it. I did not flag the adversarial diversifier, because its orthogonality has ensemble value, though I left it out of my five because of its three hard IPS breaches."
+  }
+}

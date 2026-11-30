@@ -1,0 +1,184 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-volatility-targeting",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:14:54.102074Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/cvar_minimization/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/cvar_minimization/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3815,
+        "output_tokens": 3189,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0402008,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 2383690419
+  },
+  "body": {
+    "reviewer_agent_id": "volatility_targeting",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "cvar_minimization",
+    "reviewed_category": "non_traditional",
+    "kind": "inter_category",
+    "strengths": [
+      "The proposal is candid about what the method is. It states that this is a tuned point on the mean-CVaR frontier, not the unconstrained minimum-CVaR portfolio, and that the default 0.57% volatility cash-like portfolio was changed by the return target. The reader is not misled about the risk appetite behind the weights.",
+      "CVaR is a coherent premise for a recession mandate. It targets loss in the tail directly and does not assume symmetric returns, so it suits a regime where return forecasts are unreliable and the worry is downside asymmetry.",
+      "The proposal reports the 8.40% return and 0.79 Sharpe as an outside check from judged CMAs the optimiser never saw, rather than as something it maximised. This avoids a circular claim of efficiency.",
+      "Its caveats are specific and match the CRO's findings: the sample ends in June 2008, the 95% CVaR rests on few tail observations, and REITs and commodities had a strong 2003-2008. The invalidation condition is concrete (REITs and commodities falling together with equities), so it can be checked against what happens next.",
+      "Long Treasuries at 11.5% are a deliberate recession hedge. Effective N of 4.7 is reported honestly as the method following the sample's tail structure, not passed off as diversification.",
+      "The tracking-error breach (7.63% vs 6.0%) is disclosed and not hidden. The proposal explains it as structural (+55.3% real assets, -44.7% equity vs the 60/40 benchmark) and suggests a partial-weight use that dilutes active risk. That is a sensible reading of a breach that binds only on the final portfolio."
+    ],
+    "weaknesses": [
+      "The premise is weakest in the current regime. For this portfolio to make sense, the 1993-June 2008 tail structure must persist. In that sample REITs and commodities had favourable mean-to-tail trade-offs, driven largely by 2003-2008. In a recession with a liquidity-driven sell-off, REITs, commodities, EM USD debt and value equity (about 89% of the book) are pro-cyclical and tend to fall together, and the sample contains no such episode. The optimiser is effectively betting on diversification among assets that share a growth/inflation factor.",
+      "The claim to be 'return-agnostic' and independent of forecasts does not hold up. The 11.57% minimum return target is the historical scenario mean, and that is an implicit forecast that the 1993-2008 returns will persist. It sits more than 3 points above the 8.40% from the judged CMAs. That gap suggests the tuned point on the frontier is positioned on returns the assets may not deliver, and the proposal gives no justification for why 11.57% is the right target.",
+      "Estimation error is exploited, not controlled. A 95% monthly CVaR on about 180 months rests on roughly 9 tail observations. Minimising a statistic that noisy selects assets whose few bad months happened to be mild, so the reported CVaR (5.27%) is biased low, and 55% in REITs and commodities is the natural symptom. There is no shrinkage, resampling or robust-CVaR safeguard.",
+      "Hedging is thin and one-sided. The 11.5% Treasury sleeve works only if the recession is deflationary. In a stagflationary or credit-stress recession it would not offset the cluster, and with commodities at 25.1% the portfolio is exposed to a demand collapse with no cash-flow anchor.",
+      "The backtest drawdown (-19.49%) and tail figures are in-sample for weights fitted to that same sample, so they cannot validate the portfolio. The pass against the -25% drawdown limit is therefore weak evidence. The CRO's 0.46 composite is best read as a lower bound.",
+      "The proposal says the portfolio is the 'least 95% expected shortfall available' for the return target, but it also says the portfolio sits on the 8.00% volatility floor. If that floor binds, the solution carries an extra constraint, and the optimality claim holds only conditional on it. The proposal does not say whether the 11.57% target was actually met or which constraint was active.",
+      "The hard tracking-error breach is large and structural, not marginal. Standalone it cannot be adopted, and its usefulness depends on the CIO blending it with other portfolios. A blend would dilute the active bet but also dilute the tail protection the method was chosen for."
+    ],
+    "technical_errors": [],
+    "score": 0.45,
+    "rationale": "I judge this on the method's own logic, not on how far it sits from a benchmark. The execution is internally consistent. The effective number of assets (about 4.7), active weights (+55.3% real assets, -44.7% equity) and the roughly 89% cyclical cluster all follow from the stated weights, and the CRO's figures are consistent with the proposal. The author states the assumptions candidly. The problem is the premise. A mean-CVaR optimiser run on 1993-June 2008 scenarios must assume that the historical mean and the tail ordering of REITs, commodities and EM debt persist. In a recession regime that is the assumption most likely to fail, because those assets tend to correlate in a liquidity-driven sell-off and the sample holds no such episode. The 'forecast-free' claim is weakened by the 11.57% historical-mean return target, and the optimiser exploits a CVaR estimate built from about nine observations. The IPS breach is not what lowers my score. Tracking error can be diluted in a blend, and I treat it as evidence about the active bet. The lower score reflects that the quantities the method appears to control (tail loss and drawdown) are the ones the sample cannot measure, so the stated risk is probably understated. The proposal has real value as a tail-aware, non-Gaussian diversifier in a limited weight, but as a standalone recession portfolio it is fragile. I put it at a below-midpoint score."
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_proposal",
+    "agent": "pc-market-cap-weight",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:23:11.263832Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 1102,
+        "output_tokens": 1378,
+        "cache_read_tokens": 7708,
+        "cost_usd": 0.0175256,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "market_cap_weight",
+    "method": "Market-cap weight",
+    "category": "heuristic",
+    "weights": {
+      "us_large_cap": 0.44838931842639645,
+      "us_small_cap": 0.06838746610085109,
+      "us_value": 0.05940203622388403,
+      "us_growth": 0.07837498011604765,
+      "intl_developed": 0.056481331430095,
+      "emerging_markets": 0.02865202760737873,
+      "short_treasuries": 0.020417787443174698,
+      "intermediate_treasuries": 0.017449339620000243,
+      "long_treasuries": 0.01949123523468184,
+      "ig_corporates": 0.03857477513710017,
+      "hy_corporates": 0.021216786543919723,
+      "intl_sovereigns": 0.0009463785724679505,
+      "intl_corporates": 0.00015545665990713585,
+      "usd_em_debt": 0.01975611696283782,
+      "reits": 0.049352171126606476,
+      "gold": 0.056841854714031706,
+      "commodities": 0.0027002362800677138,
+      "cash": 0.01341070180055162
+    },
+    "expected_return_pct": 5.181593660468292,
+    "expected_volatility_pct": 11.94394031288847,
+    "sharpe_ratio": 0.3392175073159314,
+    "effective_n": 7.9997407405125305,
+    "ex_ante_tracking_error_pct": 4.220522264238558,
+    "ips_compliance": {
+      "compliant": true,
+      "violations": [],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "Market-cap weighting is the one portfolio here that needs no forecasts: no expected returns, no covariance inversion, no tuning. It holds the 18 ETFs in proportion to market value, which is the same proxy Black-Litterman reverse-optimises. The case for it is Sharpe's (1964) argument. If markets clear, the cap-weighted portfolio is the mean-variance efficient one, and it is the portfolio every investor holds collectively. It is therefore the natural null that any CMA-driven or risk-structured proposal has to beat after estimation error.\n\nThe regime matters here. In a late-cycle regime the paper (§4.3) found agents leaning toward covariance-based methods over return forecasts. Market-cap weight sits on the same side of that divide because it uses no return forecasts, but it also ignores the covariance structure, so it does not even get credit for risk awareness. Its protection against estimation error is real, but it is the protection of simply not trying.\n\nThe ex-ante statistics are respectable and not accidental. Volatility of 11.94% sits inside the IPS band, though near the 12% ceiling, and the portfolio is compliant on the ex-ante limits of return, volatility and tracking error (the drawdown limit is a backtest measure the CRO will check). Sharpe of 0.34 is modest, and expected return and Sharpe are computed from the judged CMAs, which the method itself never saw, so they are not evidence the method works. Tracking error against the benchmark is 4.22%, meaning the portfolio departs materially from the IPS benchmark.\n\nThe cost is concentration. Effective N is 8.0 of 18, and a large share is in US large cap, so this is an equity-beta portfolio with a thin bond sleeve. That concentration is the method working as designed, because it reflects where ETF market value sits and not any view on risk. But it is a risk-blind portfolio at the tail of a late-cycle regime, with a large exposure to the asset class most exposed to a drawdown. Market values are also a proxy: ETF sizes are not asset-class sizes, so the cap weights reflect fund-flow history, not the investable universe.\n\nWhat it contributes to a compliant ensemble is a low-cost, forecast-free anchor with a diversified equity and real-asset sleeve. The risk-only methods build over the universe minus cash-like assets and lean toward bonds, so market-cap weight supplies the equity-heavy counterweight and a sanity check on whether CMA-driven tilts add anything.\n\nGoverning IPS status is ratified, so the compliance result above stands as policy, not a draft.",
+    "revision_of": null,
+    "notes": "Key assumption: Prices already reflect available information, so ETF market values are a reasonable proxy for the efficient portfolio, and no forecast of returns or risk would improve on holding the market. Main weakness: It is risk-blind. Weights follow ETF market values, so nearly half the portfolio sits in US large cap and volatility (11.94%) lands near the 12% cap by accident, not design. After a long equity run, cap weights are most concentrated just before drawdowns, and the method has no mechanism to respond. The ETF-size proxy also does not equal true asset-class capitalisation. Preferred when: When return forecasts are poorly measured and covariance estimates are unstable, and the committee wants a cheap, transparent, low-turnover benchmark-like portfolio. It should also be preferred when the investor's mandate emphasises capturing the market risk premium and the regime is not signalling an imminent equity drawdown. As part of an ensemble, it is useful as a forecast-free anchor. Invalidated if: It is the wrong choice if the late-cycle regime reflects an imminent equity drawdown or valuation compression, since the heavy US large-cap weight would take the damage. It is also wrong if the CRO's backtest shows the drawdown limit breached, if the ETF-size proxy materially misstates asset-class capitalisation, or if the risk-structured and return-optimized portfolios deliver a clearly higher Sharpe at similar volatility without relying on fragile inputs.",
+    "tuning": null
+  }
+}

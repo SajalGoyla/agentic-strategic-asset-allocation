@@ -1,0 +1,182 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-resampled-efficient-frontier",
+    "pipeline_run_id": "claude4",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-11-30T02:43:36.900371Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/max_sharpe/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/max_sharpe/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3576,
+        "output_tokens": 2964,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0374728,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 3020730856
+  },
+  "body": {
+    "reviewer_agent_id": "resampled_efficient_frontier",
+    "reviewer_category": "return_optimized",
+    "reviewed_agent_id": "max_sharpe",
+    "reviewed_category": "return_optimized",
+    "kind": "intra_category",
+    "strengths": [
+      "The execution is internally consistent. The effective-N of 3.0 and the Herfindahl of 0.366 both follow from the stated weights. The implied risk-free rate of about 3.7% (7.51% less 0.48 × 8.00%) fits the tangency figures of 1.83% volatility and 0.75 Sharpe.",
+      "It is honest about the objective. It says outright that this is a gamma-tuned frontier point and not the tangency portfolio, that Sharpe fell from 0.75 to 0.48, and that it is not fully compliant because the drawdown limit is a backtest measure. Reviewers are not misled about what they are reading.",
+      "Moving along the long-only frontier to the 8% volatility floor is a legitimate way to meet the IPS band. The result is the best-return portfolio at that risk level, so no efficiency is lost beyond what the band itself forces.",
+      "Ex-ante volatility of 8.00% against backtest volatility of 7.89% shows the covariance matrix is well calibrated for this mix over the sample. Ex-ante tracking error of 4.16% is well inside the 6% budget.",
+      "The notes name the key assumption (CMA gaps and the stock-bond correlation sign), the main weakness, and falsifiable invalidation conditions, which makes the case easy to audit."
+    ],
+    "weaknesses": [
+      "Half the portfolio sits in us_value, on 3.0 effective assets of 18. The weights are set by one CMA gap, so a modest error in the us_value forecast, or a small change in its covariances, reshapes the portfolio. This is the usual unconstrained mean-variance failure, and nothing in the proposal damps it.",
+      "Its own invalidation test is met. The proposal says it is the wrong choice if the CRO's backtest finds a drawdown breach, and the backtest shows -25.36% against the -25.0% limit. The breach is small, but the proposal does not say how the weights would change to cure it. It would take a modest de-risking of us_value, and the 8% floor leaves no room to do that without breaching the volatility band.",
+      "The hedge depends on a negative stock-bond correlation. The 23.8% in long_treasuries offsets us_value only while that correlation holds. The backtest sample is a falling-rate era that flatters the bond sleeve and has no 1970s-style inflation episode. The 23.6% in short_treasuries adds no equity protection and mostly acts as cash. Gold at 2.3% is too small to matter as a diversifier.",
+      "The portfolio sits exactly on the 8.00% floor, and backtest volatility of 7.89% is slightly below it. Any matrix revision or lower realised volatility pushes it out of the band. The IPS check lists only the drawdown breach, so it is unclear whether the volatility band is applied ex-ante only.",
+      "The ex-ante Sharpe of 0.48 against a backtest Sharpe of 0.64 means the point is not risk-efficient, as the proposal concedes. The backtest figure is also not independent evidence for the CMAs, since realised returns can differ from the forecasts for reasons unrelated to them.",
+      "The proposal is not stress-tested against input noise. It names resampling as a test of whether the concentration is stable, but gives no sensitivity, such as how the us_value weight moves for a ±1% change in its expected return. That leaves the central claim, that optimising on the CMAs beats ignoring them, asserted and not shown."
+    ],
+    "technical_errors": [],
+    "score": 0.55,
+    "rationale": "As an intra-family audit, the mechanics hold up. The effective-N, HHI, implied risk-free rate and ex-ante/backtest volatility agreement are all consistent, and the move from the tangency point (1.83% volatility, Sharpe 0.75) to the 8% band floor is a correct use of the frontier. I found no misapplied estimator and no number that fails to follow from the stated method. The label 'Maximum Sharpe ratio' describes the family and the starting point, not the 0.48-Sharpe portfolio delivered. The proposal discloses this, so I treat it as a labelling caveat and not an error. The concentrated corner solution is the method behaving as designed. It is also a sign that the optimiser is amplifying one forecast gap, with no regularisation or sensitivity analysis to show the weights are stable. The portfolio also meets its own stated invalidation condition: the -25.36% drawdown breaches the -25% limit. Under the ratified IPS this breach binds only the final portfolio, so it does not disqualify the candidate. It does show that the candidate has no drawdown slack, and its value to an ensemble depends on other components diluting the us_value and duration exposure. I score it as a clear, honest and internally consistent proposal that is fragile to input error and thin on diversification."
+  }
+}

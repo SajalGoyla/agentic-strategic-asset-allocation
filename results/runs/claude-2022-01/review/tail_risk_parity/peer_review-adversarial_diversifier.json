@@ -1,0 +1,184 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-tail-risk-parity",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:28:43.947557Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/adversarial_diversifier/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/adversarial_diversifier/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3737,
+        "output_tokens": 3483,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.050814,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1195167475
+  },
+  "body": {
+    "reviewer_agent_id": "tail_risk_parity",
+    "reviewer_category": "non_traditional",
+    "reviewed_agent_id": "adversarial_diversifier",
+    "reviewed_category": "non_traditional",
+    "kind": "intra_category",
+    "strengths": [
+      "It does what its stated objective asks. The two-asset corner is the expected outcome of maximising distance from a centroid under a Sharpe floor, and it does not look like a degenerate input. Ex-ante volatility of 18.5% is consistent with a 37/63 US value/EM mix at the high pairwise correlation the CRO describes. The backtest volatility of 18.6% confirms the covariance estimate is not misstating risk.",
+      "It is candid about its purpose. It says it is a diagnostic and an ensemble component, not a stand-alone holding, and it does not minimise the breaches. The sizing guidance (hold a bounded sleeve, never alone) is the correct way to use it.",
+      "Its notes report the distance to the centroid of the other 14 proposals (13.01%), which is the quantity its objective targets. It also names its invalidation conditions clearly: overstated CMAs on EM or US value, a late-cycle equity drawdown, and an unstable covariance estimate.",
+      "Its ex-ante Sharpe (0.33) and the CRO's backtest Sharpe (0.42) are in the same range. That suggests the floor is not resting on an implausible forward return for these two assets."
+    ],
+    "weaknesses": [
+      "Distance from the ensemble centroid is determined by what the other proposals hold. The centroid is defensive and duration-heavy, so EM and equity are the far corner almost by construction. The result therefore tells us more about the centroid's composition than about an uncovered opportunity. Its value as a diagnostic depends on the other 14 methods, not on the CMAs.",
+      "The recommendation rests entirely on the judged CMAs for two assets, with an effective N of 1.9. A small overstatement of the EM or US value expected return takes the portfolio below the Sharpe floor, and the weights could jump to a different corner. The proposal gives no sensitivity analysis or CMA perturbation test of the solution, so it cannot show the corner is stable rather than an estimation artefact. This bites hardest when the CMAs for EM are the least certain.",
+      "The breaches are far outside the limits, so as a standalone candidate it is unusable. Volatility is 18.5% against the 8-12% band and tracking error is about twice the budget. The backtest drawdown of -57.8% is more than twice the limit, and the composite risk score is saturated at 0.93. The ratified IPS makes these hard limits on the final portfolio. Its contribution survives only if the CIO scales it down to a small sleeve, and the proposal gives no concrete sizing rule.",
+      "The sleeve argument undersells the correlation problem. In an equity sell-off EM and US value fall together, and EM adds currency and geopolitical risk on top. A small tilt toward this corner is an equity-beta increase, and the proposal does not separate that from any genuine diversification benefit.",
+      "A Sharpe of 0.33 against 18.5% volatility is thin compensation. The 'Sharpe floor' is also relative to the unconstrained maximum (75%), and a floor defined relative to the maximum inherits the CMA noise that determines that maximum."
+    ],
+    "technical_errors": [
+      "The proposal conflates two different distances. It presents the 12.8% tracking error against the 60/40 benchmark, together with volatility, as a measure of how far the feasible set extends beyond the other 14 methods. Benchmark TE measures distance from 60/40, not from the ensemble. The relevant figure is the 13.01% distance to the centroid. The two are close here, but the argument is mislabelled.",
+      "The description does not match the holdings. The case calls the portfolio 'concentrated growth and value-style equity exposure', but it holds only US value and emerging markets, with no growth sleeve. The holdings are value and EM, and that is the exposure the CIO would be sizing.",
+      "The claim that the other methods 'cluster in low-volatility, duration-heavy, defensive allocations' is asserted in the narrative as the premise. It is only indirectly supported, by the 13.01% centroid distance. That distance shows the ensemble differs from this corner, but not that it is duration-heavy or that it lacks EM exposure."
+    ],
+    "score": 0.3,
+    "rationale": "As an execution audit within the shared framework, the mechanics largely hold. The corner solution is what maximising distance from a centroid under a Sharpe floor should produce, and the ex-ante and backtest volatilities agree. I found no error in the optimisation or the risk arithmetic. The weaknesses are in the interpretation. The 'uncovered opportunity' reading confuses distance from the other proposals with value, and the rationale mislabels benchmark tracking error as ensemble distance and calls the equity exposure growth and value when it holds US value and EM. The portfolio has an effective N of 1.9 and depends on two CMAs, with no sensitivity analysis. Under the ratified IPS it breaches volatility, tracking error and drawdown by large margins, and the CRO's risk score is saturated, so those margins are understated. The proposal is useful only as a signal for a small, bounded tilt, so I score it low-moderate. It is honest and internally coherent, but not a reliable candidate on its own merits."
+  }
+}

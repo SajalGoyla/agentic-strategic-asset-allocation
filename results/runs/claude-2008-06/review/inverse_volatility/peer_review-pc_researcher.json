@@ -1,0 +1,184 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-inverse-volatility",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:14:54.095844Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/pc_researcher/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/pc_researcher/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3746,
+        "output_tokens": 3295,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0411228,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 2383690419
+  },
+  "body": {
+    "reviewer_agent_id": "inverse_volatility",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "pc_researcher",
+    "reviewed_category": "pc_researcher",
+    "kind": "inter_category",
+    "strengths": [
+      "The method is clearly specified: maximise Shannon entropy subject to full investment, IPS constraints and an ex-ante Sharpe floor. The gap it claims in the registry (CMA-informed but broad) is real and is argued from the other methods' effective-N and Sharpe figures.",
+      "The written case is candid about its own weaknesses. It names the discretionary floor, entropy being measured on capital rather than risk, and dependence on the same CMAs that produce max_sharpe's one-asset result.",
+      "The portfolio is long-only, fully invested and holds all 18 assets, with no zero-weight corner solutions. Its realised behaviour is moderate: backtest volatility 7.74%, VaR 2.46%, drawdown -17.01% (inside the limit) and a CRO composite of 0.37.",
+      "It takes a defensive stance for a recession regime: equity-light, with about 18% in cash and short treasuries. That is a coherent response to the as-of date and not an accident of the optimiser.",
+      "The ex-ante IPS breach is on volatility only and is on the low side, so it is informative to the ensemble and not disqualifying. This is a low-risk sleeve that the CIO could scale or blend."
+    ],
+    "weaknesses": [
+      "The premise is weaker than advertised. To work, the method needs (a) CMA expected returns accurate enough to set a Sharpe floor that forces tilts, and (b) a covariance matrix that is stable and correctly describes each asset's stress behaviour. In a mid-2008 recession regime, with credit and EM stress still unfolding, neither assumption is well supported.",
+      "The result is a single dominant bet, not a minimum-information portfolio. usd_em_debt is 37.4%, against about 5.6% under equal weight, while emerging_markets equity is 0.1%. The CMAs and the floor, not the entropy objective, choose this tilt. The claim that it departs from equal weight only as far as needed is hard to square with a Sharpe of 1.52 against equal weight's 0.78. The floor appears set far above equal weight and is doing the work.",
+      "The effective N of 9.7 of 18 is misleading as a diversification measure. exp(entropy) barely penalises one large weight alongside many small ones. The CRO notes that the tracking error and drawdown components trace to this one sleeve and that the book's behaviour will largely be that sleeve's behaviour.",
+      "Credit-linked sleeves (usd_em_debt, hy_corporates, ig_corporates, intl_corporates) total about 52% of the book. They are a single correlated spread-and-funding factor that spreads through the entropy weights. The 0.62 realised beta against roughly 0.40 equity weight shows this. In a credit crisis these assets widen together and the Treasury and cash offsets are small.",
+      "The ex-ante volatility of 3.50% is less than half the backtest 7.74%. The ex-ante Sharpe of 1.52 is therefore largely an artefact of a shrunk covariance that makes usd_em_debt look diversifying. Because the floor is evaluated on that same covariance, the constraint is easier to satisfy on paper than in reality, which is a circular feature of the method. The realised Sharpe of 0.73 is closer to equal weight's 0.78 than to the floor.",
+      "The proposal's claim of built-in robustness to estimation error is overstated. Entropy on capital weights hedges nothing when the binding Sharpe constraint is itself a function of the noisy CMAs and covariance. The estimation risk moves into the choice of floor, which the proposal admits is discretionary and largely determines the answer.",
+      "Its own stated weakness (inheriting an equity-like risk tilt) does not match the portfolio it produced, which is equity-light with a credit and EM-debt tilt. The discussion of the risk the portfolio actually carries is therefore not specific to the output. The 4.85% tracking error also looks low next to a 3.50% portfolio volatility and a roughly 60% equity benchmark, given that TE is at least the gap between the two volatilities. It should be checked against the benchmark vol used.",
+      "The 3.50% ex-ante volatility is far outside the 8-12% IPS band. It is not disqualifying, but the CIO could not adopt this portfolio as is. It would need to be scaled or blended, and the portfolio's value to the ensemble depends on the covariance error being benign when the sleeve is scaled up. The backtest also excludes the autumn 2008 episode, so the realised numbers flatter it."
+    ],
+    "technical_errors": [],
+    "score": 0.38,
+    "rationale": "The idea is coherent and fills a gap: a CMA-informed portfolio that avoids max_sharpe's single-asset bet. In this instance, however, the premise fails in the regime where it is used. The Sharpe floor relies on the same shrunk covariance that the CRO shows understates risk by more than 2x, and it pushes 37.4% into one credit and EM-debt sleeve. The effective N of 9.7 shows diversification in capital terms but hides that concentration. The written case also does not describe the portfolio it produced. The realised Sharpe of 0.73 is no better than a naive equal-weight benchmark in the proposal's own comparison, so the floor appears to add little real value for the risk of a hidden bet. Credit is not a hedge in a recession regime, and the backtest omits the severe drawdowns still to come. The low-volatility IPS breach is informative and fixable by scaling, and it does not drive the score. The portfolio is moderately credible as an input to the ensemble but not as a standalone candidate."
+  }
+}

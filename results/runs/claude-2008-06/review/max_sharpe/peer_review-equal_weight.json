@@ -1,0 +1,183 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-max-sharpe",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:14:54.108419Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/equal_weight/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/equal_weight/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4048,
+        "output_tokens": 3163,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0404068,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 2383690419
+  },
+  "body": {
+    "reviewer_agent_id": "max_sharpe",
+    "reviewer_category": "return_optimized",
+    "reviewed_agent_id": "equal_weight",
+    "reviewed_category": "heuristic",
+    "kind": "inter_category",
+    "strengths": [
+      "The proposal states its premise plainly: it assumes forecasts and covariances are too noisy to exploit in this regime. It does not hide the 5.71% volatility breach, and it admits that equal capital is not equal risk.",
+      "The weights use no CMAs or covariance, so a bad forecast cannot move any position by more than 1/18. This is a real robustness property at a recession-date break. The ex-ante and CRO statistics are computed after the fact and are not circular.",
+      "The reported figures are internally consistent. The active weights against the 60/30/10 benchmark are correct (-54.4, -24.4, -4.4). The cash plus short-Treasury share (11.1%), the cyclical block (about 55%) and the credit total (about 22%) all follow from 1/18 weights.",
+      "It is a useful yardstick: its 6.59% return and 0.73-0.78 Sharpe show what a no-information portfolio earns, against which any method's added value can be judged.",
+      "The CRO's tail risk score is low (0.28) and the backtest drawdown of -11.19% is modest. The portfolio is not fragile on its face and has no single-name or single-sleeve concentration."
+    ],
+    "weaknesses": [
+      "1/N is not assumption-free. It is optimal only if all assets have the same expected return, volatility and correlation. Here volatilities run from roughly 1% (cash) to over 20% (EM equity, commodities), so the identical-risk premise is plainly false. The DeMiguel et al. result was mainly for similar-risk equity universes, and it transfers poorly to a mixed-asset set like this one.",
+      "The universe definition carries hidden views. Four overlapping US equity sleeves (large, small, value, growth) against one international developed sleeve, plus three Treasury sleeves and cash, mean the 1/N weights decide the portfolio's risk mix by how the sleeves were enumerated rather than by any deliberate choice. The result is about 55% cyclical, risk-on capital.",
+      "The 'effective number of assets = 18.0' figure is trivially true for 1/N and measures capital spread, not risk spread. Offering it as evidence of diversification is misleading. The CRO notes that the equity-like, credit and commodity sleeves carry most of the variance, so the risk-based effective number is much lower.",
+      "In a recession with widening spreads, equities, HY, EM debt, REITs and commodities tend to fall together, and 1/N does nothing to hedge that cluster. Its low-volatility look comes from the 11% in cash and short Treasuries, not from tail protection. The CRO also flags that a 1993-onward sample flatters the gold and commodity holdings.",
+      "Ex-ante volatility is 5.71% against a backtest of 6.80%, so the shrunk covariance probably understates co-movement. The true shortfall against the 8% floor is therefore uncertain, and correlations rising in a recession could push realised volatility higher while still leaving it under the band.",
+      "The IPS volatility breach (5.71% against the 8-12% band) is a hard breach under a ratified policy, and there is no internal lever to fix it. The claim that other sleeves can 'lever up' to the band is speculative. It depends on a higher-volatility partner existing in the ensemble and on leverage or blending being permitted, and it dilutes the proposal's forecast-free feature once blended.",
+      "The 4.15% tracking error comes from a 54-point cut in US large cap with no view behind it. It is within the 6% budget but is entirely unintended active risk, and it is the largest component of the composite risk score (0.69)."
+    ],
+    "technical_errors": [],
+    "score": 0.5,
+    "rationale": "Judged on its premise, 1/N makes a defensible bet that estimation error is the dominant risk when forecasts and correlations are unreliable, and it is honest about its costs. However, the premise requires assets to be roughly interchangeable in risk, which this 18-sleeve universe contradicts (cash and short Treasuries beside EM equity and commodities). The result is an under-risked, volatility-breaching portfolio whose real risk is a concealed ~55% cyclical block, plus 4.15% of tracking error that nobody chose. The recession regime strengthens the argument against trusting forecasts, but it does not make the identical-risk assumption any more valid, and it raises the risk that the risk-on sleeves will fall together. The breach is evidence about what the portfolio contributes, not grounds for dismissal. It is a transparent, robust anchor and a good benchmark, but a mediocre standalone proposal. I found no technical errors, since the numbers follow from the stated method. The score reflects limited standalone usefulness combined with real value as a reference point."
+  }
+}

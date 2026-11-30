@@ -1,0 +1,88 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude4",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-11-30T02:35:19.760730Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/intl_sovereigns/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/intl_sovereigns/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/intl_sovereigns/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3762,
+        "output_tokens": 2243,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0627316,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/intl_sovereigns/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "intl_sovereigns",
+    "horizon_years": 3,
+    "expected_return_pct": 4.05,
+    "volatility_pct": 8.4545,
+    "method_range": [
+      3.55,
+      5.3234
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.6
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.25
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.15
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.0
+        }
+      ],
+      "expected_return_pct": 4.05,
+      "confidence": "low",
+      "dispersion": "tight",
+      "regime_logic": "The stage-1 call is a marginal expansion at the late-cycle boundary, with sticky inflation, and it carries low confidence (0.35, recession probability 20-30%). The framework tilts toward regime-adjusted methods late in the cycle. For an unhedged ex-US sovereign basket, the regime that matters most is the dollar regime, and the regime candidate captures it indirectly. In the three years after past expansion months, this index earned -0.84% a year over T-bills, consistent with the dollar tending to firm when US growth outpaces the rest of the world. Low regime confidence argues against leaning on it alone. I gave it 25% as a counterweight to the equilibrium and historical figures, not as the anchor. Sensitivities are negative to growth, rates, inflation and especially the dollar. With inflation sticky and policy restrictive, a fall in global yields large enough to deliver duration gains over the horizon is not the base case.",
+      "valuation_context": "The primary lens is local long yields. The basket of German, Japanese, UK, French and Canadian 10-year yields averages 3.64%. That is high against the index's own post-2014 history (the yield_level signal is +0.45), but still roughly 40bp below the 4.03% US T-bill. Key consideration 2 applies directly: the historical figure of +1.29% excess since 1990 was earned during a three-decade fall in yields, including a decade of zero and negative yields in Japan and the euro area, which cannot repeat from here. I gave historical_erp zero weight. The yield building block is the anchor (60%). It translates the local yield directly into return and assumes no FX drift, which is my explicit dollar assumption: spot exchange rates flat over three years. I do not assume uncovered interest parity, which would imply foreign currencies appreciating by the roughly 40bp yield gap, nor a dollar trend in either direction. Key consideration 1: this is a currency position wearing a bond label. Most of the 8.45% volatility is FX, so the realised return will be dominated by the dollar's path, not by this yield anchor. The estimate is the unhedged expectation. Hedged-index evidence, with its very different carry and roughly 3-4% volatility, was not used (consideration 4).",
+      "signal_alignment": "The composite signal is near flat (+0.03), but its parts disagree. The one bullish input is valuation: local yields are elevated against their own history. Every technical signal is bearish: trend -0.43, 12-1 momentum -0.27 and relative momentum -0.78, the last near the bottom of the 18 assets. The 1-, 5- and 10-year trailing returns are all negative. This pattern fits a strong-dollar phase still in progress, not a cheap bond about to rally. Macro alignments are essentially zero. Taken together, the signals argue against the higher equilibrium and historical candidates and support the yield-anchored estimate, shaded slightly lower by the regime candidate. They do not justify going below the yield anchor by more than the regime weight provides.",
+      "rationale": "I set 4.05% through a custom blend: yield_building_block 60%, regime_adjusted 25%, bl_equilibrium 15%, historical_erp 0%. Dispersion is tight (1.77pp), so the choice moves the number only modestly, but the reasons are specific. (1) Starting yield is the best single predictor for a bond basket at a horizon near its duration, so it anchors the estimate. (2) historical_erp is structurally inapplicable under key consideration 2, because the post-1990 carry and yield decline cannot recur from today's lower ex-US starting point. I excluded it rather than let its 30% confidence pull the auto-blend up. (3) bl_equilibrium is kept at only 15%. Its +1.08% premium rests on a 0.08% ETF-size weight and on the covariance of currency exposure with an equity-heavy ETF market portfolio, which is a thin basis for a return view. (4) regime_adjusted adds the empirical tendency for this unhedged index to lag after expansion months, plausibly a dollar effect, weighted modestly because regime confidence is low. The result sits about 46bp below the auto-blend (4.51%) and essentially at the 4.03% T-bill. That implies an ex-ante Sharpe of about 0.00 at 8.45% volatility, the weakest risk-adjusted profile in the universe (consideration 3, previously about 0.05 on the blend). Portfolio construction should treat any allocation as a currency-diversification decision, not a source of return. The currency leg overlaps intl_corporates (consideration 5), so holding both adds less diversification than two line items suggest. The key risk is the dollar: a 10% dollar decline over the horizon would add about 3pp a year, and a renewed rally would subtract a similar amount. Governing policy is config/ips.yaml, reported as ratified for this run. Confidence is low."
+    }
+  }
+}

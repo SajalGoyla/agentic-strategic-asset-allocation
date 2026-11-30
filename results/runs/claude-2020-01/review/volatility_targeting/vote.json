@@ -1,0 +1,159 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "vote",
+    "agent": "vote-volatility-targeting",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:30:15.543813Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 326,
+        "output_tokens": 1671,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.050267,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "volatility_targeting",
+    "top_five": [
+      "cvar_minimization",
+      "resampled_efficient_frontier",
+      "tail_risk_parity",
+      "risk_parity",
+      "hierarchical_risk_parity"
+    ],
+    "bottom_flag": "adversarial_diversifier",
+    "rationale": "IPS status: ratified, per the task input. Under that policy hard breaches count, so I weighted compliance and robustness heavily. 1) cvar_minimization is the only candidate with no IPS breach. It has the best backtest Sharpe (0.82), a -19.8% drawdown inside the -25% limit, and a CRO risk of 0.43. Its reviewers' main attack is that the 1993-2020 sample was a bond bull market with a negative stock-bond correlation, which is a real caveat. It is also a disclosed tuned variant, which is honest. 2) resampled_efficient_frontier is the best return-side candidate. It holds all 18 assets (effective N 14.7), has the lowest tracking error among the optimised methods (4.01%) and Sharpe 0.45. Its only breach is a modest -28.3% drawdown, and its reviewer found no corner solution. It uses the CMAs without the error-maximisation seen in max_sharpe. 3) tail_risk_parity is diversified (effective N 14.1), has a -19.5% drawdown, and its reviewers found the execution consistent. Its breaches are low return and volatility, which the CIO can fix with other sleeves. 4) risk_parity is a covariance-based method with a -18.7% drawdown. Its reviewers' technical errors (the '80% of risk in bonds' claim and the per-asset versus per-sleeve wording) are narrative slips that do not touch the weights. 5) hierarchical_risk_parity has numbers its intra-category reviewer verified and a -15.6% drawdown. Its return and volatility shortfalls and its dependence on the stock-bond correlation keep it last. The first choice beats the fifth because cvar_minimization meets every IPS limit with materially higher backtest Sharpe (0.82 vs 0.69) and return (5.2% vs 3.4%). HRP leaves the CIO to fix both the return and volatility floors. I flag adversarial_diversifier. It has a -65.6% backtest drawdown against a -25% limit, breaches volatility and tracking error, holds only 1.6 effective assets, and has a CRO risk score of 0.95. Its own reviewers say the return figure is an upper bound that depends on exactly two CMAs. It is useful as a probe of the feasible set, but the CIO should not lean on it as a core holding."
+  }
+}

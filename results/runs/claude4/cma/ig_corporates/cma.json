@@ -1,0 +1,88 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude4",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-11-30T02:35:19.753164Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/ig_corporates/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/ig_corporates/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/ig_corporates/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3762,
+        "output_tokens": 2504,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0679516,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/ig_corporates/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "ig_corporates",
+    "horizon_years": 3,
+    "expected_return_pct": 5.94,
+    "volatility_pct": 7.1355,
+    "method_range": [
+      5.0059,
+      6.7064
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.8
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.2
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.0
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.0
+        }
+      ],
+      "expected_return_pct": 5.94,
+      "confidence": "medium",
+      "dispersion": "tight",
+      "regime_logic": "Stage 1 calls a marginal expansion at the late-cycle boundary with sticky above-trend inflation, at low confidence (0.35), with a 20-30% recession probability. For a roughly 8-year-duration IG index this cuts both ways. Sticky inflation and a restrictive policy score (-0.22) are headwinds to the Treasury leg, given the Rates (--) and Inflation (-) sensitivities. A late-cycle turn would rally the Treasury leg but widen the spread leg. Late-cycle logic in Exhibit 4 favours valuation and yield methods over backward-looking ones. The regime_adjusted candidate (6.65%) is built from expansion months in a 1990-2026 sample dominated by falling yields. The regime label itself is low-confidence, and the method shrinks heavily toward the unconditional premium anyway. I therefore give it no weight. The regime view argues for a modest haircut to the starting yield for spread-widening risk, not for any premium above it.",
+      "valuation_context": "The starting yield is the anchor (Key consideration 2). The yield_building_block nets a 6.02% effective yield down by a 0.10% expected credit loss, which is appropriately small for IG, and adds 0.25% variance add-back for 6.17%. I do not subtract credit losses again, because the spread already prices them and the candidate has netted them once. The yield_level signal (+0.46) says yields are high against their own history. Most of that comes from the Treasury leg, and my view on the Treasury leg is simply to take the yield at face value. My adjustment concerns the spread leg (Key consideration 1). Financial conditions are loose (+0.35), which is consistent with spreads that are not wide. Mean-reverting spreads make the payoff asymmetric (Key consideration 4): little room to tighten, full room to widen if the late-cycle risk materialises. The 3-year horizon is also shorter than the ~8-year duration, so the yield is a looser anchor than it would be at duration. Both points justify a small tilt below 6.17% via bl_equilibrium. The historical candidates (6.71% and 6.65%) were earned on a higher-quality index during a secular fall in yields. Today's index is roughly half BBB (Key consideration 3), so a long-run premium flatters it, and I set both to zero weight.",
+      "signal_alignment": "The composite signal is close to neutral (+0.04), but it masks a split. Valuation (yield_level +0.46) is clearly positive. Technicals are clearly negative: trend -0.65, relative momentum -0.67, 12-1 momentum -0.32. The macro alignment signals are near zero. The weak technicals reflect the past year's yield rise (1y return -4.03%), and that rise is exactly what lifted the starting yield. For a bond, the higher entry yield dominates forward return, and price momentum over a 3-year horizon is a weak predictor. So I do not extrapolate the technicals into a lower yield-based estimate. I do read them, together with the late-cycle regime, as confirming that the risk sits on the downside rather than in the historical premia. That supports landing slightly below the yield building block rather than at the auto-blend or above it.",
+      "rationale": "The governing IPS (config/ips.yaml) is ratified. Dispersion is tight (1.70pp), so the choice is about tilt, not rescue. I put 80% on yield_building_block (6.17%), the strongest candidate for an IG bond fund, and 20% on bl_equilibrium (5.01%), giving 5.94%. The auto-blend (6.07%) assigns 31% combined weight to historical_erp and regime_adjusted. Both rest on a 1990-2026 sample that rode a secular fall in yields and a higher-quality index than today's BBB-heavy one, so I zero them out. The departure from the pure yield candidate is about 0.2pp, made deliberately for one specific reason: spread-leg risk. Spreads are mean-reverting and appear non-wide under loose financial conditions. The regime sits at the late-cycle boundary with a 20-30% recession probability, and the 3-year horizon is shorter than duration, so mark-to-market losses from spread widening are not fully earned back through carry. bl_equilibrium is an imperfect proxy, because ETF AUM shares stand in for market size, so I do not lean on it more heavily. It does provide a lower-return anchor within the permitted range. On the Treasury leg I take the starting yield at face value. Confidence is medium: the yield anchor is strong, but regime confidence is low and the horizon is short of duration. For portfolio construction, note Key consideration 5: equity correlation is 0.58 and rises in stress, so this 5.94% comes with equity-like tail behaviour and should not be treated as a Treasury-style hedge."
+    }
+  }
+}

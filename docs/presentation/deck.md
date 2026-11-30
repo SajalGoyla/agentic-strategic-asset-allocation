@@ -97,6 +97,20 @@ happened next:
 
 ---
 
+## The paid agents at past dates ($20.8 for four runs)
+
+| As of | Paid CIO | Next 12 months: paid | free | 60/30/10 |
+|---|---|---|---|---|
+| Jun 2008 | blend, 28% repaired to the 8% floor | −18.4% | −15.7% | −12.6% |
+| Jan 2020 | meta-optimisation, no repair | 10.0% | 10.8% | 13.0% |
+| Jan 2022 | **escalated**: nothing met CPI + 3% | – | −10.1% | −9.0% |
+
+- LLM CMA judges sit **~0.4pp below** the rule-based blend at every date
+- A hard volatility floor on calm data **adds risk before a crisis** (2008)
+- Repeat of the reference run: same ensemble, **3.4%** of holdings different
+
+---
+
 ## Stress tests (`claude3`)
 
 | Scenario | Recommendation | 60/30/10 |
@@ -134,7 +148,9 @@ past date, in about two minutes
 
 - LLM look-ahead: the model has read about 2008, 2020 and 2022
 - Macro data: 8 of 62 series have real-time vintages
-- Run-to-run variation in the revisions and the CIO's choice
-- Next: paid historical runs at more dates; real-time macro vintages; costs and taxes
+- Run-to-run variation in the revisions and the CIO's choice (small at the reference date)
+- Policy questions the runs raise: a volatility floor that adds risk after calm periods;
+  a real-return floor that low yields make infeasible
+- Next: paid runs at more dates; real-time macro vintages; costs and taxes
 
 Code, runs and every decision with its evidence: the repository (`docs/final_report.md`).

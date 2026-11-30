@@ -1,0 +1,190 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_proposal",
+    "agent": "pc-cvar-minimization",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:09:56.071628Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 1152,
+        "output_tokens": 1416,
+        "cache_read_tokens": 7708,
+        "cost_usd": 0.0180056,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "cvar_minimization",
+    "method": "CVaR minimisation",
+    "category": "non_traditional",
+    "weights": {
+      "us_value": 0.1528423412598216,
+      "long_treasuries": 0.11472644679288856,
+      "usd_em_debt": 0.17985674900884674,
+      "reits": 0.30203260290618755,
+      "commodities": 0.25054186003225565
+    },
+    "expected_return_pct": 8.397769386770488,
+    "expected_volatility_pct": 8.000059401069825,
+    "sharpe_ratio": 0.785965337448575,
+    "effective_n": 4.722982815998752,
+    "ex_ante_tracking_error_pct": 7.625872665067959,
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "active_risk.tracking_error",
+          "severity": "hard",
+          "message": "ex-ante tracking error 7.63% exceeds the 6.0% budget vs. 60/40 equity-bond benchmark",
+          "observed": 7.625872665067959,
+          "limit": 6.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "This is CVaR minimisation at a tuned setting, not the unconstrained minimum-CVaR portfolio. The default is a 0.57% volatility, Sharpe 0.14 cash-like portfolio. I raised the minimum expected return from that point to 11.57%, annualised from the historical scenario mean, and the portfolio reached the 8.00% volatility floor. That moves it along Rockafellar and Uryasev's mean-CVaR frontier, so the portfolio is the least 95% expected shortfall available for that return target. It is the same method run at a different risk appetite. The tuning is what changed it from a near-cash holding into a risk-bearing portfolio. It does not make the method a different optimiser.\n\nThe method reads no CMAs. Its inputs are the 1993-onward monthly scenarios, so the return target is a historical mean and not a forecast. The reported 8.40% expected return and 0.79 Sharpe come from the judged CMAs, which the optimiser never saw, so they are an outside check on the portfolio and not something it was built to maximise. Given the recession regime, I want a portfolio whose construction does not depend on forecasts of a recovery. Heuristic and covariance-driven methods are the alternatives. CVaR is the one that prices fat tails and asymmetry directly and does not assume a symmetric variance.\n\nThe tuned portfolio concentrates in real assets and credit-like exposures: REITs, commodities, EM USD debt, with value equity and long Treasuries as the remainder. At 4.7 effective assets, this is the method following the sample's tail structure. It is not a broad diversification choice. Long Treasuries are the one clear hedge in a recession. The rest of the book is held because those assets had favourable mean-to-tail trade-offs in 1993-2008 scenarios, and this regime may not repeat that history.\n\nOn the IPS (ratified), the portfolio fails the hard tracking-error budget: 7.63% against 6.0% versus the 60/40 benchmark. It is not forced inside, and the CRO, the vote and the CIO weigh that breach. Volatility and return are not breached. The breach comes from a large, non-benchmark tilt. Within a compliant ensemble, the portfolio brings tail-aware diversification and real-asset and long-duration exposure that benchmark-hugging methods lack. A CIO could take a partial weight in it and keep tracking error within budget. The drawdown limit is a backtest measure the CRO still has to check, and nothing here shows it passes.",
+    "revision_of": null,
+    "notes": "Key assumption: The 1993-2008 monthly scenarios are a fair sample of the tail behaviour that will matter next, so the historical mean-CVaR trade-offs, including the 11.57% return target, persist out of sample. Main weakness: It breaches the hard tracking-error limit (7.63% vs 6.0%) and holds 55% in REITs and commodities. Those weights come from a history that may under-represent a severe recession in these assets. The 1993+ sample probably contains few severe real-estate or commodity drawdowns, and CVaR at 95% on monthly data rests on a small number of tail observations. The method has no covariance-estimation safeguard against that, so it may overstate how safe the concentrated positions are. The return target also rests on the historical mean, which is a noisy estimate. Preferred when: When return forecasts are unreliable and the concern is loss in the tail rather than variance. It is better still when the scenario history spans the stresses at hand, and when the CIO wants a non-Gaussian, return-agnostic diversifier in an ensemble. In a recession regime, with a compliance-repairing ensemble that can dilute its active risk, it deserves a partial weight. Invalidated if: If the scenario sample leaves out the type of crash now unfolding, so that REITs and commodities fall together with equities in a way 1993-2008 never showed, the low tail risk is an artefact of the sample. It is also the wrong choice if the CIO needs a standalone portfolio inside the 6% tracking-error budget, or if the backtest drawdown check fails. And if the 11.57% historical-mean return target is far above what the assets will earn, the tuned point is mispositioned on the frontier.",
+    "tuning": {
+      "parameter": "minimum_return_pct",
+      "value": 11.565816170989923,
+      "untuned_volatility_pct": 0.5663351121841487,
+      "reached_band": true,
+      "untuned_sharpe": 0.1359526693939562
+    }
+  }
+}

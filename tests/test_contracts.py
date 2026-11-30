@@ -285,6 +285,25 @@ def test_judge_estimate_must_lie_within_the_method_range():
         )
 
 
+def test_cma_range_check_allows_two_decimal_rounding():
+    """The judge reads candidates at two decimals; picking the displayed minimum must pass."""
+    low, high = 11.3127, 13.02
+
+    def body(value):
+        return CmaBody(
+            asset_id="usd_em_debt",
+            horizon_years=3,
+            expected_return_pct=value,
+            volatility_pct=9.0,
+            method_range=(low, high),
+            judgment=cma_judgment(value),
+        )
+
+    assert body(11.31).expected_return_pct == 11.31
+    with pytest.raises(ValidationError, match="outside the candidate range"):
+        body(11.30)
+
+
 def test_cma_method_weights_must_sum_to_one():
     payload = cma_judgment().model_dump()
     payload["method_weights"] = {CmaMethodId.HISTORICAL_ERP.value: 0.5}

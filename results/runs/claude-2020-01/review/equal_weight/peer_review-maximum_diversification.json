@@ -1,0 +1,185 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-equal-weight",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:29:13.553268Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/maximum_diversification/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/maximum_diversification/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4062,
+        "output_tokens": 2995,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.038754800000000006,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1786254804
+  },
+  "body": {
+    "reviewer_agent_id": "equal_weight",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "maximum_diversification",
+    "reviewed_category": "risk_structured",
+    "kind": "inter_category",
+    "strengths": [
+      "The method matches its own premise: it uses only the covariance matrix, so noisy or optimistic expansion-phase return forecasts for risk assets cannot enter the weights. The proposal says this plainly and does not claim a return view.",
+      "The portfolio is not degenerate: 8 of 18 assets, 6.7 effective assets by weight entropy, and no single-asset corner solution. The large long-Treasury, gold and commodity positions are what a low-correlation objective would select, and the proposal explains them as such.",
+      "The proposal is candid about its limits. It names the stock-bond correlation as the key invalidating condition, admits the three IPS breaches, and treats the 0.34 CMA Sharpe as a by-product rather than a target.",
+      "The proposal is useful to the ensemble: a covariance-driven anchor with bond, real-asset and equity exposure, which the CIO can blend toward the volatility band and return target. The CRO's data support this role, with a 15.8% drawdown, modest concentration, and ex-ante volatility (7.20%) close to backtest volatility (7.10%).",
+      "It discloses the cash and short-Treasury exclusion (decision 61) and says it shapes the result. That is better than hiding a constraint that drives the output."
+    ],
+    "weaknesses": [
+      "The premise is not return-free. Maximum diversification implicitly assumes returns proportional to volatility (equal Sharpe across assets). The proposal's own notes concede this is doubtful for low-yield government bonds, gold and commodities. The 'no return bet' framing is overstated: the method makes an implicit return assumption that the CMAs contradict, and the 2.28% real return shortfall follows from it.",
+      "The largest position, long Treasuries at 29.5% (about 48% in all Treasuries with intermediates), is justified by historical low or negative stock-bond correlation. That correlation is regime-dependent. At January 2020 yields the room for further duration gains is small, and a rate or inflation shock would hit this position and the equity sleeve together. The covariance is estimated over 1993-2020, a period dominated by falling yields, so the diversification measured is conditional on that regime. An expansion with stretched valuations does not argue for assuming that regime persists.",
+      "The method needs a stable covariance structure, and the evidence offered for it is circular. The ex-ante/backtest volatility match (7.20% vs 7.10%) comes from the same sample, so it shows in-sample consistency, not robustness. The 0.74 backtest Sharpe should not be read as support.",
+      "The no-tuning claim is weaker than stated. The cash and short-Treasury exclusion is a hand-imposed constraint that materially changes the answer (the proposal says the unconstrained solution goes 'mostly' into them). That shows the optimum is sensitive to which low-volatility assets are admitted, a sign of fragility to the asset universe.",
+      "The equity sleeve (about 24%) is small-cap, growth and value only, with no broad large-cap. This looks like an artefact of choosing correlation-distinct pieces of the equity market. Per dollar it is higher beta than the benchmark's equity, so equity sell-off risk is understated by the weight alone.",
+      "Three hard IPS breaches on return, volatility floor and tracking error mean the portfolio cannot be the recommendation. It adds value only if blended with return-seeking candidates, and the blend itself would need the tracking error and duration exposure managed.",
+      "Real assets at about 28.6% (gold, commodities, REITs) have low CMA returns and add volatility. Commodities in particular contribute diversification on paper at the cost of return and drawdown risk."
+    ],
+    "technical_errors": [
+      "The case treats 6.7 effective assets as showing that the portfolio spreads across several sources of risk. Entropy-based effective N is computed on weights, not risk contributions. With 29.5% in a single long-duration asset, risk concentration could be much higher than the weight entropy suggests. The statistic does not support the inference drawn from it."
+    ],
+    "score": 0.55,
+    "rationale": "As an inter-category reviewer I judge the premise, not the distance from my own approach. The method is applied coherently and does what it says: it spreads risk using covariance only, gives a non-degenerate 8-asset portfolio, and is honest about its limits. The premise is weaker than presented. The portfolio is justified by the persistence of a historically low or negative stock-bond correlation that held in a falling-yield sample, and its largest holding is a duration bet the method cannot see as one. The 'return-agnostic' framing hides an implicit equal-Sharpe assumption that the CMAs do not support, and that shows up as the 2.28% real return shortfall. The volatility and Sharpe agreement with the CRO is in-sample and weak evidence of robustness. The hard IPS breaches do not disqualify it, but they make it a component, not a recommendation. The value is as a blend ingredient whose duration and correlation-regime exposure must be watched. I score it mid-range: coherent and honest, but dependent on a regime assumption the expansion setting and low yields do not especially support."
+  }
+}

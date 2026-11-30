@@ -1,0 +1,84 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude4",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-11-30T02:35:19.749691Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/long_treasuries/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/long_treasuries/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/long_treasuries/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3744,
+        "output_tokens": 2146,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0607196,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/long_treasuries/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "long_treasuries",
+    "horizon_years": 3,
+    "expected_return_pct": 6.15,
+    "volatility_pct": 12.4265,
+    "method_range": [
+      4.1864,
+      8.2324
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.75
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.15
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.1
+        }
+      ],
+      "expected_return_pct": 6.15,
+      "confidence": "medium",
+      "dispersion": "moderate",
+      "regime_logic": "Stage 1 reads a marginal expansion at the late-cycle boundary with sticky, above-trend inflation, and holds that view at low confidence (0.35, recession probability 20-30%). For the longest nominal duration in the universe, that mix cuts both ways. Sticky inflation is the main threat to a 16-17 year duration sleeve: upside inflation surprises are where this asset loses most, as 2020-2023 showed. A late-cycle turn into a growth shock is where it gains most, helped by convexity. Given the low regime confidence, I give the regime_adjusted candidate (8.23%) zero weight. It conditions on 155 expansion months drawn almost entirely from a 1990-2020 secular decline in yields, so its +4.58% forward excess return reflects that structural tailwind, not something an expansion label predicts today. The recession tilt Exhibit 4 suggests is better captured by convexity in the scenarios than by raising the point estimate.",
+      "valuation_context": "Valuation is the decisive input and it is supportive. The 20-30 year yield averages 5.66%, high against its own post-2008 history (the yield_level signal is +0.79). That is about 1.6pp above the 4.03% T-bill. Key consideration 4 asks for an explicit term-premium view. If the average expected short rate over the bond's life is roughly 3.75-4%, the implied term premium is about +1.5pp. That is a clear reversal from the near-zero or negative estimates of the past decade, and I assume it persists rather than compresses fully. However, the 3-year horizon is much shorter than the roughly 16-17 year duration, so the starting yield is a weaker anchor here than for intermediate bonds. A 50bp rise in yields over the horizon would cost about 8% of price, or roughly 2.7pp a year. That is why I trim the yield candidate modestly rather than take it whole.",
+      "signal_alignment": "The signals split sharply by category. Valuation (+0.79 yield level) and mean reversion (+0.23, after a 47.6% drawdown and a -8.5% 5-year return) point up. Price-based signals point clearly down: trend -0.56, 12-1 momentum -0.28, and relative momentum -0.89, near the bottom of the 18 asset classes. The macro alignment signals are essentially zero, so they add little information. The composite of +0.18 confirms the direction of the yield-based estimate but not its full size. Negative momentum at the 1-3 year horizon argues against adding anything above the starting yield, and in favour of a small hedge toward the equilibrium figure.",
+      "rationale": "Governing policy is config/ips.yaml, now ratified. I anchor on yield_building_block (75%), the strongest single candidate for a Treasury: there is no credit loss, the input is fresh FRED DGS20/DGS30 data, and the 0.77pp variance add-back converts the compound yield to the arithmetic convention. I depart from it modestly for two specific reasons. First, the horizon is far shorter than duration, so yield changes rather than the starting yield will dominate realised return. Second, sticky inflation and negative momentum make a further rise in yields plausible. For those reasons I give 15% to bl_equilibrium (4.19%). Its CAPM logic gives an equity-hedging asset almost no premium, and it understates a safe asset's return if taken alone, but it is a reasonable counterweight. I give 10% to historical_erp (6.98%), which is inflated by the 1990-2020 secular fall in yields and so gets a small weight. regime_adjusted gets zero for the same backward-looking bias plus a low-confidence regime call. The result is 6.15%, close to the 6.27% auto-blend. It is about 2.1pp over T-bills, which implies a Sharpe ratio of roughly 0.17 at 12.43% volatility, consistent with a positive but modest term premium. Two caveats from the key considerations do not show in the point estimate or the covariance. Convexity makes the payoff asymmetric in a deflationary shock, which is a real tail-hedge benefit. The sleeve is also not defensive in an inflationary regime: its drawdown exceeded 45% in 2020-2023, so the IPS -25% drawdown limit must be checked at portfolio level."
+    }
+  }
+}

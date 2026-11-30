@@ -1,0 +1,183 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-resampled-efficient-frontier",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:29:13.534452Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/adversarial_diversifier/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/adversarial_diversifier/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3677,
+        "output_tokens": 2647,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0345048,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1786254804
+  },
+  "body": {
+    "reviewer_agent_id": "resampled_efficient_frontier",
+    "reviewer_category": "return_optimized",
+    "reviewed_agent_id": "adversarial_diversifier",
+    "reviewed_category": "non_traditional",
+    "kind": "inter_category",
+    "strengths": [
+      "It is candid about what it is: a probe of the feasible set, not a core holding. It states that the result is mostly geometry, that the 8.14% return is an upper bound, and when the case is invalidated. That matches the CRO's reading of the portfolio.",
+      "The objective is well defined: maximise tracking variance to the centroid of the other proposals, subject to a Sharpe floor at 75% of the unconstrained maximum. The floor stops the distance from being bought with arbitrarily bad risk-adjusted return.",
+      "The ex-ante and backtest volatility agree (17.09% vs 17.17%), so the covariance input is not the weak point. The active weights also reconcile: -42.5% equity, -40% fixed income and +82.5% REITs sum to zero against the 60/40 benchmark.",
+      "It names its own key assumption, that the REIT and US value CMAs are real and not artefacts of the optimiser exploiting estimation error. It also names the sleeve-sizing question the CIO would have to answer, so a reader can test the case.",
+      "The tracking error to the field centroid (12.82%) is reported next to the tracking error to the benchmark (13.62%). That shows the distance is from consensus, not only from 60/40."
+    ],
+    "weaknesses": [
+      "The premise needs a stable, accurate CMA for exactly two assets. A 1.6-effective-asset portfolio is the point where an expected-return error is fully exploited. The method does not reduce this error, it selects for it. A few points of overstatement in the REIT CMA would put the portfolio below the Sharpe floor and remove its justification.",
+      "The covariance premise is weak where it matters. REITs and US value are both pro-cyclical, so they diversify each other little in the regime that hurts. Volatility is uncapped, and the backtest drawdown of -65.64% is 2.6 times the -25% limit. Ex-ante volatility understates this tail, and the backtest is itself a lower bound because it omits 1970s-style inflation and any episode outside the sample.",
+      "The signal is circular. 'Distance from the other fourteen' is defined by the field, so the portfolio changes whenever the other proposals change. It says nothing independent about whether REITs or value are underweighted for good reasons. If other proposals already hold real estate or value through blends, the distance is only a vertex artefact, as the proposal concedes.",
+      "The 'convex objective goes to a vertex' explanation is imprecise. With a quadratic Sharpe-floor constraint the feasible set is not a simplex polytope, and the 17.5% value sleeve most likely comes from the floor binding. The geometry story therefore does not fully explain the two-asset shape. The proposal also gives neither the unconstrained maximum Sharpe nor the floor value. The claimed 'cost of omission in Sharpe terms' therefore cannot be checked from the text.",
+      "The regime argument is thin. Expansion CMAs reward cyclical risk, but REITs are rate- and financing-sensitive, and this portfolio has no duration or defensive ballast. A turn in the cycle, or a rate or credit-spread shock, hits 100% of the portfolio at once.",
+      "The realised Sharpe (0.51) exceeds the CMA-based Sharpe (0.39), so the backtest flatters the portfolio. This is a history-driven REIT return, not independent support for the CMA. It should not be read as validation of the premise.",
+      "Hard IPS breaches on volatility, tracking error and drawdown mean the portfolio cannot be adopted or lightly blended. A sleeve small enough to keep a blend compliant carries very little of the signal. The usable content is the direction of the tilt, not the weights."
+    ],
+    "technical_errors": [],
+    "score": 0.3,
+    "rationale": "As a probe it is coherent and honestly framed, and I found no outright mathematical error. As a portfolio proposal it is weak. It needs two accurate CMAs, ignores that its two holdings are both pro-cyclical, and has nothing to offset a REIT-led drawdown (-65.64% vs a -25% limit). Its distance from consensus is defined by the other proposals, so it does not independently show a blind spot. The expansion regime supports the CMA direction but not the assumption that CMA error is small enough for a 1.6-asset bet. The breaches are not fatal for an ensemble input. The CIO should still treat this as a diagnostic about real-estate and value exposure, validate those CMAs independently, and size any sleeve against the ratified volatility, drawdown and tracking-error limits. The score reflects modest value as a diagnostic and low standalone quality."
+  }
+}

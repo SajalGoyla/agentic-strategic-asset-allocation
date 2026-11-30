@@ -1,0 +1,182 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-adversarial-diversifier",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:28:43.992539Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/pc_researcher/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/pc_researcher/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4086,
+        "output_tokens": 4518,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.054032800000000006,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1195167475
+  },
+  "body": {
+    "reviewer_agent_id": "adversarial_diversifier",
+    "reviewer_category": "non_traditional",
+    "reviewed_agent_id": "pc_researcher",
+    "reviewed_category": "pc_researcher",
+    "kind": "inter_category",
+    "strengths": [
+      "The method is stated clearly and is honest about its limits: it names the floor's arbitrariness and the capital-versus-risk gap in its own main weakness, and it concedes that max_sharpe is right where CMAs carry reliable dispersion.",
+      "The diversification argument fits a late-cycle regime of rising inflation, tightening policy and unstable correlations. When return estimates are least trustworthy, a portfolio that does not stake everything on a few CMA point estimates is a coherent response. The result is spread as claimed, with an effective N of 17.8 of 18 and no position above 7.3%.",
+      "The arithmetic is internally consistent. The active weights reconcile to a 60/30/10 style benchmark, the active real-asset (+16.0%) and equity (-24.5%) figures reproduce from the weights, and the CRO's ex-ante and backtest volatilities agree (8.24% vs 8.26%).",
+      "The portfolio is transparent and easy to explain, and it adds position-level diversity to an ensemble that is otherwise clustered at low-volatility or highly concentrated points."
+    ],
+    "weaknesses": [
+      "The proposal fails its own pitch. The case promises a point on the max_sharpe-to-equal_weight path that is 'both broad and acceptable under the IPS', and says the floor preserves the return quality the IPS rewards. The delivered portfolio has an ex-ante Sharpe of 0.33, which its own text puts at or near the floor where the method collapses to equal_weight (about 0.32 or below). It then fails the IPS return objective (1.98% real vs CPI+3.0%) and the drawdown limit (-27.08% vs -25%). In effect this is equal_weight with a 0.33 floor attached, and the entropy machinery adds little. The IPS-passing portfolios sit at Sharpe 0.39-0.44, so reaching compliance would need a higher floor and much lower breadth. The method has not shown that any point on the path is both broad and compliant.",
+      "The premise is a uniform prior over the registry's 18 buckets, and that prior is not neutral. Maximum entropy treats the bucket taxonomy as the unit of diversification. US exposure appears three times (large cap, value, growth) and fixed income six times (three treasury buckets, IG, HY, international sovereigns and corporates, EM debt), plus cash. 'Spread evenly' therefore means 'spread evenly over how the menu was sliced'. The 17.8 effective N counts overlapping sleeves as independent assets, so it overstates real diversification.",
+      "The method does not hedge against CMA error as claimed. The floor is measured with the same CMAs it distrusts. With the floor near the equal-weight level, the optimiser has almost no slack, and the CMAs barely influence the weights (range 4.1-7.3%). The portfolio is robust to CMA error mostly because it ignores the CMAs, not because it has insured against them.",
+      "The objective does not target the binding IPS constraints. A Sharpe floor controls return per unit of volatility, not the CPI+3% real return target or the drawdown limit. The portfolio sits at 8.24% volatility, near the bottom of the IPS band, with return below target. This is the predictable outcome of a ratio constraint when the IPS is written in absolute return and drawdown terms.",
+      "The portfolio is poorly placed for the stated regime. Equal capital puts roughly 22% in duration-sensitive government and IG bonds (long and intermediate treasuries, international sovereigns, IG corporates) with HY and EM debt on top. In a tightening, inflation-surprise environment these positions lose together, and the 16% active real-asset tilt (REITs, commodities) fell alongside equities in 2008. The even-weight premise assumes cross-asset diversification will hold, which is the assumption the regime puts in doubt, and the -27% backtest drawdown is that failure showing up in the sample.",
+      "Capital is equalised, not risk. EM, small cap, HY, REITs and commodities carry much more volatility per dollar than cash and short treasuries, so the equity-like risk share is well above what 5-6% weights imply. The proposer concedes this but offers no mitigation.",
+      "The proposer's CMA-optimism worry is not what the data show. The ex-ante Sharpe is 0.33 while the CRO's backtest Sharpe is 0.67, so the CMAs are conservative relative to the 30-year history. That history includes a long bond bull market and is no clean validation, but it means the floor is probably not being satisfied optimistically, and the real issue is a CMA set too low to deliver CPI+3% from this mix. The case never engages with this."
+    ],
+    "technical_errors": [],
+    "score": 0.4,
+    "rationale": "The proposal is coherent, transparent and honest about its limits, and in a late-cycle regime a hedge against CMA error is a reasonable motivation. The premise does not hold up when examined. Maximum entropy hedges CMA error only by diluting the CMAs. Its uniform prior depends on how the 18-asset menu is sliced, and it equalises capital rather than risk. The delivered point is also essentially equal-weight (Sharpe 0.33, effective N 17.8), which the proposer's own analysis says fails the IPS. It misses the return objective (1.98% vs CPI+3%), breaches the drawdown limit (-27.08%), and carries a long-duration, credit and real-asset mix that is poorly matched to a tightening, inflationary regime. The case claims a point that is both broad and IPS-acceptable but delivers neither compliance nor much beyond equal_weight. The breaches are not disqualifying and the portfolio still has ensemble value as a broad, low-concentration anchor, but it is a weak standalone candidate. I found no computational errors. Its weaknesses lie in the objective's design and in claims the output does not support, and the score reflects those, not mathematical mistakes. IPS status is ratified, so the breaches are measured against binding policy, though the hard limits apply to the CIO's final portfolio and not to each proposal."
+  }
+}

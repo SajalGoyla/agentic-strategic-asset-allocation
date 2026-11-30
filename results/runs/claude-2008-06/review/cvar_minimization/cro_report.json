@@ -1,0 +1,204 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cro_report",
+    "agent": "cro",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:11:51.615521Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 2453,
+        "output_tokens": 3351,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.048706,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "portfolio_agent_id": "cvar_minimization",
+    "method": "CVaR minimisation",
+    "category": "non_traditional",
+    "ex_ante_volatility_pct": 8.000059401069825,
+    "backtest_volatility_pct": 8.895906366473964,
+    "var_95_pct": 3.2921310321202504,
+    "cvar_95_pct": 5.266271647663088,
+    "max_drawdown_pct": -19.4944322812054,
+    "backtest_sharpe": 0.8737639610286688,
+    "ex_ante_tracking_error_pct": 7.625872665067959,
+    "backtest_months": 180,
+    "effective_n": 4.722982815998752,
+    "concentration_hhi": 0.2228663058862457,
+    "factor_tilts": {
+      "active_cash": 0.0,
+      "active_equity": -0.4471576587401784,
+      "active_fixed_income": -0.10541680419826471,
+      "active_real_assets": 0.5525744629384433,
+      "benchmark_beta": 0.6029125928577695
+    },
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "active_risk.tracking_error",
+          "severity": "hard",
+          "message": "ex-ante tracking error 7.63% exceeds the 6.0% budget vs. 60/40 equity-bond benchmark",
+          "observed": 7.625872665067959,
+          "limit": 6.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": []
+    },
+    "risk_score": 0.45818800884286265,
+    "risk_score_components": {
+      "volatility": 0.000014850267456179012,
+      "concentration": 0.17715255917367193,
+      "drawdown": 0.7797772912482159,
+      "tail": 0.5777756471634735,
+      "tracking_error": 1.0
+    },
+    "judgment": {
+      "key_risks": [
+        "A correlated growth/inflation cluster: REITs 30.2%, commodities 25.1%, EM USD debt 18.0% and US value 15.3% make up about 89% of the book. All four are pro-cyclical and tend to sell off together in a liquidity-driven recession. Long Treasuries at 11.5% are the only hedge, and that is too small to offset the cluster.",
+        "Sample risk in the 1993-June 2008 history. REITs and commodities had their strongest stretch in 2003-2008, and the 11.57% historical-mean return target and the CVaR optimum both rest on that stretch. The panel ends before the late-2008 crash. The backtest contains none of the episodes in which REITs and commodities fell hardest, so the -19.49% drawdown and 5.27% CVaR are probably floors, not estimates.",
+        "Tracking-error breach driven by structure: the +55.3% real-asset and -44.7% equity active positions against the 60/40 benchmark. This is a deliberate large active bet that the benchmark cannot hedge, not a marginal overshoot.",
+        "Commodities at 25.1% carry price-spike and demand-collapse risk with no cash-flow anchor. In a recession they can fall quickly, and the 1993+ data underweights prolonged commodity bear markets.",
+        "Thin tail estimation: a 95% monthly CVaR on 180 months rests on about 9 observations. The weights were chosen to minimise that statistic, so the optimiser exploits its noise and the reported CVaR is biased low."
+      ],
+      "concentration_assessment": "Mostly the method failing, not working as designed. Effective N of 4.7 and a Herfindahl of 0.223 are moderate on their face, and the weights are not extreme in size. The problem is what is held. Minimum-CVaR with a return floor picks whichever assets had the best mean-to-tail trade-off in the sample, and here those are REITs and commodities, which had a historical boom. That is overfitting to one sample's tail structure, not inverse-variance-style loading into structurally low-risk assets. Weight-based concentration measures understate the risk because the four risk-bearing holdings share a common growth/inflation factor that is not visible in the Herfindahl. The method has no covariance-shrinkage safeguard, so there is nothing to restrain it from piling into assets whose past tails looked benign.",
+      "tail_risk_assessment": "The backtest tail is not credible as a stress estimate for these assets. The as-of date is 2008-06-30, so the 180-month panel (1993-06 to 2008-06) contains the 1998 and 2000-02 episodes but not the 2008-09 crisis or 2020. It also excludes 1970s-style inflation and the commodity collapses that came before the data. REITs and commodities are exactly the assets whose worst episodes lie outside the window, so a maximum drawdown of -19.49% (about 5.5 points inside the -25% limit) and a 3.29% VaR / 5.27% CVaR describe a benign path, not a stress. The CVaR/VaR gap of roughly 1.6x shows meaningful fat-tail behaviour even in this sample. A recession in which REITs, commodities, EM credit and value equity fall together, with long Treasuries rallying only partially, would likely breach the -25% drawdown limit. That limit currently passes only on the observed path.",
+      "ips_assessment": "The one hard breach is ex-ante tracking error of 7.63% against the 6.0% budget under the ratified IPS. It exceeds the budget by about 1.6 points, and it comes from the intended allocation: real assets +55.3% and equity -44.7% against the 60/40 benchmark. It is not a data or estimation artefact. It does not disqualify the candidate, since hard limits bind on the CIO's final portfolio. It does mean this book cannot stand alone as the final portfolio. Its contribution to an ensemble depends on how its active positions net against the others, not just on scaling. Other limits are not breached and nothing is unevaluated. Volatility sits at the 8.00% floor by construction, because the proposer tuned the return target to reach it, so compliance there has no cushion: a lower volatility estimate would put it below the floor. The drawdown limit passes on the backtest (-19.49% vs -25%) but, per the tail assessment, on a sample that omits the relevant stress.",
+      "commentary": "The binding risk is a drawdown and tail risk concealed by the sample. Tracking error is the only limit actually breached, but the more consequential exposure is the roughly 89% in assets that share a pro-cyclical growth/inflation factor, valued on a history ending before the crash. The risk score of 0.46 is driven by tracking error (1.00), drawdown (0.78) and tail (0.58). I think it understates the risk. The 0.00 volatility component only reflects that the optimiser parked volatility at the floor, and the drawdown and tail components are measured on a path without the stress most relevant to REITs and commodities. The score stays as computed, but readers should read it as a lower bound.\n\nOn ex-ante versus backtest volatility (8.00% vs 8.90%): neither is a stress figure, but the backtest is the more conservative and I would lean on it. The shrunk ex-ante covariance sits about 0.9 points below the realised path. That fits an estimate that smooths out the volatility clustering which the CVaR optimiser favours when it picks assets with quiet recent tails. The realised benchmark beta of 0.60 is a calm-period figure and would likely rise in a sell-off as correlations converge. The long Treasury sleeve is the one deliberate hedge, and its value depends on the recession being deflationary rather than inflationary, which this portfolio does not hedge.\n\nThe proposer's own caveats are accurate: the key assumption is that 1993-2008 tails represent what comes next, and it is invalidated if REITs and commodities fall together with equities in a way the sample never showed. Nothing in the computed metrics can test that. The reviewers should treat the backtest tail and drawdown as in-sample figures for a portfolio whose weights were fitted to that same sample. The ratified IPS is the governing policy, and the drawdown pass should not be read as evidence that the -25% limit would hold under a severe real-asset downturn."
+    }
+  }
+}

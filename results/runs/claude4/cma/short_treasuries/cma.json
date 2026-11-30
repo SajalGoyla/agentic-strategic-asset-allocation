@@ -1,0 +1,80 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude4",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-11-30T02:35:19.742682Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/short_treasuries/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/short_treasuries/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/short_treasuries/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3749,
+        "output_tokens": 2457,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.06695960000000001,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/short_treasuries/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "short_treasuries",
+    "horizon_years": 3,
+    "expected_return_pct": 4.7,
+    "volatility_pct": 1.6911,
+    "method_range": [
+      4.03,
+      4.8793
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.85
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.15
+        }
+      ],
+      "expected_return_pct": 4.7,
+      "confidence": "high",
+      "dispersion": "tight",
+      "regime_logic": "The stage-1 regime is marginal expansion at the late-cycle boundary, held at low confidence (0.35), with recession probability at 20-30% and monetary policy scoring -0.22. For a 1-3 year Treasury sleeve the regime matters mainly through reinvestment, not price. With duration near two years, much of the portfolio rolls into new paper within the 3-year horizon. If the late-cycle boundary tips into easing, those rolls happen at lower yields. That is the sleeve's real exposure (key consideration 5), even though falling rates would lift its price in the short run. The regime_adjusted candidate (4.79%) shows that past expansion months were followed by excess returns close to the unconditional figure, so it adds little beyond the yield. At 0.35 confidence the regime label is too uncertain to justify leaning on a regime-conditioned history. I therefore treat regime mainly as a reason for a modest downward haircut to the starting yield for reinvestment risk, not as a separate return source.",
+      "valuation_context": "Carry is almost the whole return (key consideration 1). The starting yield, the mean of DGS1, DGS2 and DGS3, is 4.81%. With zero credit loss and a negligible variance add-back, that gives the 4.82% yield_building_block, the strongest single candidate at a horizon close to duration. The 1-3 year yields sit about 78bp above the 4.03% T-bill, so the very front of the curve slopes up. Roll-down is therefore positive today (key consideration 4) and is not counted in the yield-only figure, which partly offsets the reinvestment haircut. The yield_level signal (+0.73) confirms that yields are high against their own history. historical_erp (4.88%) gets zero weight because its 0.85pp excess return was earned during the secular fall in yields from 1990 to 2026, which carried capital gains that are not repeatable from here. regime_adjusted is dropped for the same reason and because it adds nothing distinctive. bl_equilibrium (4.03%) is a CAPM artifact: a high-quality hedge asset in an equity-heavy ETF market portfolio gets roughly zero equilibrium premium. It is not a literal forecast, but I keep a 15% weight as an explicit, bounded allowance for reinvestment risk if the Fed eases within the horizon.",
+      "signal_alignment": "The composite is +0.17, but the valuation signal dominates economically: yield_level at +0.73 is the best-documented predictor of short bond returns. It supports anchoring on the starting yield. The technical signals are negative: mean_reversion -0.52, trend -0.38 and relative_momentum -0.33. These reflect a recent run in price and weak relative performance, and they carry little information about a carry-driven 3-year return. The macro alignment signals are all near zero (|score| ≤ 0.05), consistent with a low-beta asset. regime_fit at -0.24 mildly agrees with the small downward tilt from the pure yield. Overall the signals confirm the yield anchor and justify, at most, a modest haircut. They do not support departing materially from it.",
+      "rationale": "Final estimate: 4.70%, a custom blend of 85% yield_building_block (4.82%) and 15% bl_equilibrium (4.03%), within the tight 4.03-4.88% range.\n\nWhy the yield anchor: per the fixed-income guidance and key consideration 1, the starting yield is the strongest predictor over a horizon near duration, and this is one of the most reliable CMAs in the universe.\n\nWhy the haircut: the 12bp reduction is not a valuation view. It is a specific allowance for reinvestment risk over three years given a late-cycle, easing-leaning backdrop. Positive roll-down from today's upward slope partly offsets it, which is why the haircut is small.\n\nMethods excluded:\n- historical_erp: inflated by 35 years of falling yields.\n- regime_adjusted: low regime confidence, and it is redundant with the yield.\n\nSharpe flag for downstream agents (key consideration 2): at 4.70% against a 4.03% T-bill and 1.69% volatility, the implied ex-ante Sharpe is about 0.40, down from about 0.47 at the pure yield figure. On the universe-wide inputs it was about 0.52 against 0.39 for the next best. Even so, it is likely still among the highest in the universe, because a small term premium divided by very low volatility gives a large ratio. Return-optimising PC methods will tend to crowd into this sleeve. That allocation should be read as a near-cash position, not as diversification.\n\nCash overlap (key consideration 3): short_treasuries is a near-substitute for cash, highly correlated with it. Large combined weights in both amount to one position.\n\nPolicy standing: the governing IPS is reported as ratified for this run."
+    }
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-hierarchical-risk-parity",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:28:43.989761Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/cvar_minimization/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/cvar_minimization/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3708,
+        "output_tokens": 3550,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.043596800000000005,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1195167475
+  },
+  "body": {
+    "reviewer_agent_id": "hierarchical_risk_parity",
+    "reviewer_category": "risk_structured",
+    "reviewed_agent_id": "cvar_minimization",
+    "reviewed_category": "non_traditional",
+    "kind": "inter_category",
+    "strengths": [
+      "It is candid about its weak points. It names the return breach (1.93% real vs CPI + 3.0%), the 3.3 effective assets, and the stock-bond correlation as its main failure mode, and states plainly when it is the wrong choice.",
+      "The objective fits the stated concern. Minimising 95% expected shortfall on empirical scenarios captures skew and fat tails that a variance objective ignores, and it needs no parametric return forecast.",
+      "It correctly identifies the unconstrained minimum-CVaR solution as a near-cash degenerate portfolio (0.63% vol, Sharpe 0.01) that cannot satisfy the IPS volatility band. It then picks a defined way to move along the mean-CVaR frontier rather than hiding the issue.",
+      "The result is internally coherent. Ex-ante vol of 8.00% and backtest vol of 7.86% agree, and per the CRO the portfolio sits inside the drawdown (-17.5%) and tracking-error limits. Its main failure is the return objective, which is a single, repairable breach.",
+      "It distinguishes the 9.016% historical-mean target from the 3.82% judged-CMA return and treats that gap as evidence of how much the sample flatters long bonds. It does not present the gap as a minor detail.",
+      "It offers a defensible role in an ensemble, as a tail-hedged stock-bond core that other proposals could top up with return."
+    ],
+    "weaknesses": [
+      "The premise is that 1993-2021 joint tail behaviour (equities down, long Treasuries and gold up) predicts future loss clustering. That sample is one long disinflationary bond bull market with mostly negative stock-bond correlation. The tail scenarios the optimiser learned from (2000-02, 2008, 2020) were all growth or deflation shocks in which duration paid off. No inflationary-tightening tail is in the data, so the method is optimising against the wrong tail for a late-cycle regime with low yields. The hedge it relies on is the one most likely to fail when yields are near historic lows and tightening is a live risk.",
+      "A 95% monthly CVaR over roughly 330 observations rests on about 16-17 tail months, concentrated in a few episodes. The optimiser can overfit to those few crises, and the heavy long-Treasury weight (41.5%) is plausibly an artefact of this estimation noise and the bond rally. The proposal does not report any robustness check, such as resampling, a shorter window, or a stressed positive-correlation scenario.",
+      "The 9.016% return floor is not a genuine view. It was reverse-engineered to land on the 8% vol floor of the IPS band. So the portfolio's position on the frontier is set by the vol band and by in-sample means, not by the tail-risk logic that is the method's selling point. The CVaR minimisation then mostly decides how to reach that return with the least historical tail, and it reaches it largely via long-duration beta.",
+      "The return that justifies the risk comes from realised long-bond gains, and forward-looking CMAs imply only 3.82% nominal. The portfolio therefore carries the full duration risk without the expected payoff. The IPS breach is not marginal noise. It exposes that the method's chosen return target and the forward return view disagree by more than 5 points.",
+      "About 83.5% of capital sits in two positions (us_large_cap and long_treasuries), and the stock-bond diversification between them is the only hedge. Gold (8.6%) is a minor and untested inflation hedge, and the REIT sleeve (3.1%) is immaterial. If the correlation turns positive, nothing else absorbs the loss, and the 8% vol and 17.5% drawdown would both be understated.",
+      "The claim that the portfolio is 'far less concentrated by risk than max Sharpe' is unsupported. No risk-contribution figures are given, and long Treasuries at 41.5% weight likely dominate risk contribution, so the risk concentration is probably much higher than the 3.3 effective assets suggest.",
+      "The proposed repair, blending with higher-return proposals, is in tension with the portfolio's own logic. The hedge and the return both come from the long-Treasury sleeve, so topping up return with other assets dilutes the tail protection, and keeping the sleeve keeps the duration risk. The CIO cannot cleanly keep one without the other.",
+      "The 0.87 backtest Sharpe is in-sample and flattered by the bond bull market. It is not evidence of quality, and the ex-ante Sharpe of 0.34 is the more relevant figure."
+    ],
+    "technical_errors": [],
+    "score": 0.4,
+    "rationale": "Judged on its own premise, the method is not mis-executed. The mean-CVaR formulation, the handling of the cash-like unconstrained solution, and the honest disclosure of limits are all sound. The concern is whether the premise holds in the current regime. For this portfolio to make sense, long Treasuries must keep rallying in equity sell-offs, and the 1993-2021 tail must represent the coming one. In a late-cycle regime with historically low yields and tightening risk, that is the specific relationship most likely to break. The sample contains no inflationary stock-bond sell-off, so the realised drawdown and the CVaR are measured on a path where the hedge worked. The ex-ante and backtest volatilities agreeing does not add independent evidence, because both use the same data the weights were fit to. Under the ratified IPS the return objective is breached (1.93% real vs CPI + 3.0%). That is a hard limit that would need repair at the CIO level, not a reason to discard the proposal, but the repair is awkward because the return and the hedge are the same position. The CRO's observation that the 8% vol and 17.5% drawdown likely understate forward risk is correct. Its value to an ensemble is as a tail-aware stock-bond core, provided the CIO treats its backtest as in-sample and its long-duration weight as a regime bet. Overall it is a coherent, honest proposal with a premise the current regime does not support well, so I score it a little below the midpoint."
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-black-litterman",
+    "pipeline_run_id": "claude4",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-11-30T02:43:36.920577Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/volatility_targeting/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/volatility_targeting/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4003,
+        "output_tokens": 2179,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0304768,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 3020730856
+  },
+  "body": {
+    "reviewer_agent_id": "black_litterman",
+    "reviewer_category": "return_optimized",
+    "reviewed_agent_id": "volatility_targeting",
+    "reviewed_category": "heuristic",
+    "kind": "inter_category",
+    "strengths": [
+      "The method's premise is stated clearly and is internally consistent: it makes no return forecasts, so CMA estimation error cannot reach the weights. Ranking assets on noisy expected returns is a real weakness in return-optimised methods, so skipping that step is a defensible choice.",
+      "It is well diversified by count, at 17.0 effective assets of 18, with no optimiser corner solutions and no single-name concentration. Weights are transparent and easy to audit.",
+      "The Moreira-Muir premise that volatility is more persistent than expected returns is a legitimate, documented stylised fact. The expansion regime is plausibly one where trailing volatility is a usable risk guide.",
+      "Ex-ante volatility of 8.90% matches the CRO's backtest volatility of 8.91%, so the covariance matrix used for reporting describes the realised path well. Volatility is inside the 8-12% band, tracking error is 4.40% against a 6% budget, and the ex-ante IPS limits pass.",
+      "The proposal is candid about its main weakness: scaling controls the level of risk, not where it sits. It names the conditions that would invalidate it, such as a volatility jump or rising correlations.",
+      "As a risk-neutral baseline it makes no claim to a return edge and does not oversell. A flat equal-weight basket is a useful reference point for the ensemble."
+    ],
+    "weaknesses": [
+      "The premise of volatility scaling is that total risk is the thing to control. The portfolio's binding failure is a -28.14% maximum drawdown against the -25% limit. A scaled equal-weight basket of correlated risk assets controls volatility, not drawdown. The method is blind to the tail correlation it needs to manage, and the breach follows from the construction rather than from bad luck.",
+      "Equal weight across 17 assets is not a neutral basket. It puts roughly 35% in equity, plus high yield, REITs and commodities that fall with equities in a crisis, so the crisis-correlated share is well above the equity label. It also puts 5.9% in long Treasuries and 5.9% in commodities, which differ several-fold in volatility. The method claims to be agnostic about the covariance structure while implicitly assuming that all assets are interchangeable risk units. Risk contributions are therefore dominated by equity-like and commodity sleeves.",
+      "The method is not truly forecast-free. Equal weight is itself an implicit view that expected returns and Sharpe ratios are the same across assets, including long Treasuries and commodities. The 17.6% real-asset overweight (REITs, gold, commodities) is a large active bet on those sleeves, and it is not recognised as one in the proposal.",
+      "The core regime-based premise is fragile. Trailing 12-month volatility is a good predictor in persistent regimes, but it fails at turning points. In late-cycle or stress transitions it would understate risk, and with no cash buffer there is nothing to absorb the shock. An expansion is exactly when trailing volatility is low and a scaling rule would be lulled into full exposure.",
+      "Duration and credit risk are stacked together. Long Treasuries, high yield, IG corporates, EM debt and international corporates make up about 29% and would all lose in a rates-up, spreads-wider episode like 2022. The 47% fixed-income sleeve does not reliably diversify the equity sleeve in that kind of stress.",
+      "The ex-ante tracking error of 4.40% comes from a portfolio unconnected to the benchmark structure. It has -54.1% active in us_large_cap and about -24.7% in equity overall. This is a large implicit active bet taken with no view behind it. It uses most of the tracking-error budget on exposures nobody chose.",
+      "The proposal's account of itself does not match its weights. It describes a cash-buffered portfolio, but cash is 0% and all 17 risky assets are at equal weight. The 8.90% result versus the 10% target looks like the scaling being capped at full investment, not a forecast error. The method cannot reach its own target here without leverage, so the stated mechanism does not operate."
+    ],
+    "technical_errors": [
+      "The 'cash-buffered' description and the claim that the remainder goes to cash are contradicted by the weights. Active cash is +0.0% and all 17 risky assets sum to 100%. The scaling must have been capped at full investment, so the 10% target was not reached. The proposal's explanation of the 8.90% versus 10% gap as trailing-versus-forward forecast error is unsupported by its own output; a capped scale factor is a more consistent explanation.",
+      "The reported Sharpe of 0.36 does not agree with the CRO's computed backtest Sharpe of 0.56. They come from different bases (forward CMAs versus realised history), but the proposal cites its figure as a quality metric. The ex-ante figure also depends on CMAs that the proposal says it distrusts, which is an internal inconsistency in its argument.",
+      "The claim that 'no parameter was tuned toward the band' is hard to square with the result. A scale factor chosen to hit a band-midpoint volatility target is a band-targeting parameter by construction, and the claim that the pure risk-based methods land under the 8% floor is made without evidence."
+    ],
+    "score": 0.42,
+    "rationale": "I am reviewing from outside the framework, so I judge the premise. Its premise has merit: avoiding return forecasts removes CMA estimation error, volatility is persistent, and the expansion regime supports trailing volatility as a risk guide. The ex-ante and backtest volatilities agree at about 8.9%, so the volatility claim holds up. The premise does not carry through to the outcome the IPS binds on. The method controls the level of volatility but not its composition, and an equal-weight basket of equity, high yield, REITs, commodities and credit is heavily crisis-correlated. The result is a -28.14% drawdown, 3.14 points past the limit, so the breach follows from the construction. Equal weight is also not agnostic, since it carries a 17.6% real-asset overweight and a -24.7% active equity position that were not chosen deliberately. The proposal misdescribes itself: it claims a cash buffer where there is none, and its explanation of the volatility gap is not what the weights show. The breach does not disqualify the candidate, because the hard limits bind on the CIO's final portfolio. The portfolio is useful as a transparent, diversified-by-count, forecast-free reference, and its drawdown could plausibly be repaired by cutting the equity-style overlap and the real-asset overweight. I score it below the midpoint because the central risk claim is not borne out and the main limit is breached by design, not by chance."
+  }
+}

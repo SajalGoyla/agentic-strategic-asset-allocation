@@ -1,0 +1,184 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-risk-parity",
+    "pipeline_run_id": "claude-2008-06",
+    "as_of": "2008-06-30",
+    "generated_at": "2026-11-30T02:14:54.070878Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/maximum_diversification/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/maximum_diversification/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3939,
+        "output_tokens": 5621,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0647688,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 2383690419
+  },
+  "body": {
+    "reviewer_agent_id": "risk_parity",
+    "reviewer_category": "risk_structured",
+    "reviewed_agent_id": "maximum_diversification",
+    "reviewed_category": "risk_structured",
+    "kind": "intra_category",
+    "strengths": [
+      "The numbers reconcile. Weights sum to 99.9% (rounding). Equity is 19.4%, matching the CRO's 'about 19%'. Real assets are 9.8+10.7+13.2 = 33.7%, matching the CRO. Effective N recomputed from the weights is about 8.55, matching the stated 8.6, so the Meucci entropy measure was used and not 1/HHI. A return of 6.10% and volatility of 5.80% at Sharpe 0.69 imply a risk-free rate of about 2.1%, which is plausible.",
+      "The objective is the right one and is stated correctly. It maximises the ratio of weighted-average asset volatility to portfolio volatility from the covariance matrix alone, so no CMA error reaches the weights. The Sharpe is explicitly labelled as computed after the fact from the judged CMAs. The proposal also names the method's implicit assumption, that returns are proportional to volatility, which is the standard condition under which maximum diversification is mean-variance optimal.",
+      "The corner solution fits a long-only maximum-diversification problem. Highly correlated sleeves such as us_value and emerging_markets get near-zero weight, and low-vol, low-correlation sleeves such as Treasuries get large weights. This looks like the method working on a non-degenerate covariance matrix, not like a failed solve.",
+      "It is candid about the IPS shortfall and does not tune the method to hide it. It also discloses the exclusion of cash and short Treasuries as a design choice (decision 61), without which this objective would concentrate in the lowest-vol assets. That disclosure lets a reader see why 5.80% volatility is the outcome.",
+      "Ex-ante volatility (5.80%) and backtest volatility (6.30%) are close, and a tracking error of 5.33% sits inside the 6% budget. The only hard breach is the low-volatility floor, which is a shortfall in risk, not an excess of it."
+    ],
+    "weaknesses": [
+      "The case rests on a tension it does not resolve. It argues that a recession is when correlations are least stable, and uses that to justify ignoring the CMAs. But the method depends entirely on those correlations, so it swaps forecast error for covariance error exactly when covariance error is largest. About a third of the book (gold, commodities, REITs) and 36.7% in Treasuries are held because of historical low correlations. If equities, real assets and duration sell off together, the portfolio loses its diversification and has no return view to fall back on.",
+      "The CRO's reassurance from the vol match (5.80% ex-ante vs 6.30% backtest) is weaker than it looks. The covariance matrix is estimated on the 1993–2008 window and the backtest evaluates the same window, so the agreement is largely in-sample. It says nothing about stability in the forward recession. The proposal inherits that comfort without flagging it.",
+      "The tracking-error argument is weak. The proposal reads 5.33% as showing the portfolio is a genuine alternative to the benchmark. But with beta 0.52 and about 41 points less equity, most of that tracking error is the mechanical result of running roughly half the benchmark's risk. A half-sized benchmark would show a similar tracking error. The figure does not show that the diversification is independent of the benchmark.",
+      "The 20.0% in intermediate Treasuries is an exact round number, which points to a binding position cap. The proposal does not say which constraint binds. If a cap binds, some of the 16.7% long Treasury weight may be duration spilling over from the capped sleeve. That would make the long-duration exposure partly a constraint artefact, not a covariance-driven preference. Readers cannot tell, because the active constraints are not reported.",
+      "The weight spread is not a risk spread. 8.6 effective assets by weight says little about risk contributions. US growth is the only meaningful equity exposure and has high volatility, and commodities are high-vol at 13.2%, so risk is probably concentrated in those two. The case calls this 'three sources of risk that tend not to move together' without showing risk contributions.",
+      "The statement that the method 'has no parameter that could fix' the volatility shortfall is overstated. The universe definition, shrinkage intensity and constraints all move the outcome, and decision 61 itself is such a choice. A tweak to the universe could have made the portfolio compliant. The proposal chose a different universe, not an unfixable method.",
+      "The proposed use as a 'CMA-free ballast' is only partly CMA-free. Scaling it up toward the 8–12% band means blending with return-seeking proposals, which brings their forecast error back in. The blended outcome is not CMA-free, and the proposal does not quantify how much of the band can be reached this way. It cannot be levered, so the high-vol partner would need substantial weight.",
+      "Realised-performance evidence is flattered. The backtest Sharpe of 0.79 comes from a window containing the commodity run-up to mid-2008 and no full commodity bust, and the 13.2% commodities and 10.7% gold positions benefit directly. The CRO also flags this, and the proposal does little to discount it."
+    ],
+    "technical_errors": [],
+    "score": 0.62,
+    "rationale": "I found no technical errors, and the stated figures check out. Weights sum correctly, effective N is about 8.55 (stated 8.6), equity and real-asset totals match the CRO, and the implied risk-free rate is plausible. The objective is the right one and the near-zero positions are what long-only maximum diversification does. The 5.80% volatility, below the 8.0% floor, is a consequence of the universe and the cash exclusion, not a solver failure. The proposal's honest framing of that breach counts for it. The score is held down by three points. First, the case leans on a covariance matrix it concedes is least reliable in a recession, and its in-sample vol match gives false comfort. Second, the tracking error is mostly a beta effect and is presented as independent diversification. Third, constraints that appear to bind (the exact 20.0% intermediate Treasuries) go unreported, so some of the long-duration exposure may be a constraint artefact. As a standalone candidate it is non-compliant and a bet on stable bond and real-asset hedges. Its value is as a building block. The 0.62 reflects a sound execution of a sound method, with a premise that is least secure in this regime and a breach that limits standalone use."
+  }
+}

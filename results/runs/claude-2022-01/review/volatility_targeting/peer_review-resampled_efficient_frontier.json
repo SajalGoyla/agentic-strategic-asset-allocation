@@ -1,0 +1,187 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "peer_review",
+    "agent": "review-volatility-targeting",
+    "pipeline_run_id": "claude-2022-01",
+    "as_of": "2022-01-31",
+    "generated_at": "2026-11-30T02:28:44.004011Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/resampled_efficient_frontier/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/resampled_efficient_frontier/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4359,
+        "output_tokens": 3309,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0424888,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1195167475
+  },
+  "body": {
+    "reviewer_agent_id": "volatility_targeting",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "resampled_efficient_frontier",
+    "reviewed_category": "return_optimized",
+    "kind": "inter_category",
+    "strengths": [
+      "The premise is stated honestly: the CMAs are informative but noisy, so averaging optimal portfolios over resampled return draws is a coherent response. It does not need the CMAs to be right, only better than nothing.",
+      "The 14.2 effective assets of 18, with no weight above about 14%, fits the method working as designed. The CRO agrees it is estimation-robust averaging and not a near-singular-covariance artefact.",
+      "Ex-ante volatility of 8.00% and backtest volatility of 7.98% agree, so the shrunk covariance describes typical-month risk in the sample.",
+      "The proposal discloses that it is a lower-gamma point on the resampled frontier, and it names its own invalidation conditions: uninformative CMAs, and a positive Treasury-equity correlation. The second is the one that matters in this regime.",
+      "It does not overclaim on IPS compliance. It concedes the return shortfall and does not defend the drawdown, and it frames the breach as information for the CIO about what a compliant portfolio requires."
+    ],
+    "weaknesses": [
+      "The main premise is that the covariance structure is stable, and in particular that long Treasuries diversify risk assets. In January 2022, late-cycle with inflation rising, that is the most fragile assumption. The portfolio holds 14% long Treasuries, 11% REITs and 7.3% growth equity, all rate-duration exposed. A rate-driven sell-off would hit them together. The backtest covers 1993-2022 and contains no hiking-cycle example, so the 7.98% backtest volatility offers no independent comfort.",
+      "Resampling from N(mu, Sigma) around the judged mu only averages out sampling noise. It does nothing about bias in mu. If the CMAs are systematically wrong, for example about the relative return on long duration or real assets, the portfolio is diversified around a wrong view. The case concedes this, but it still leans on the CMAs for the large active bets: -58.5% in US large cap, +14% in long Treasuries and +11% in REITs.",
+      "The diversification is across names, not across drivers. The CRO's drawdown of -26.19% breaches the -25% limit, and the cyclical and rate-sensitive sleeve falls together in growth shocks. The 14.2 effective assets overstate real diversification. Hidden equity beta of about 0.81 despite a 26-point equity underweight shows the same thing.",
+      "The expected real return of 2.25% misses the CPI + 3.0% target even at the volatility floor, and there is no room to fix it. Raising return means moving to a higher-gamma point or abandoning the averaging, and either would deepen the drawdown breach. As a standalone portfolio it fails both the return and drawdown objectives, so its ensemble value is breadth, not compliance.",
+      "The backtest Sharpe of 0.75 is about twice the ex-ante 0.38. The realised history is much kinder than the forward CMAs, probably because of the falling-rate era that flatters long Treasuries. The two views disagree about what this portfolio earns, and the CIO should not read the backtest as confirmation.",
+      "The 4.33% tracking error is almost entirely one bet: 1.5% in US large cap against a benchmark of about 60%. If large-cap-led markets keep rallying, the portfolio lags by a wide margin, and the 20.5 points of active real assets are an unhedged macro view.",
+      "The resampling draws are unconditional. They use a covariance estimated on history that excludes inflationary regimes, so the dispersion used for averaging may understate regime risk.",
+      "Some positions are too small to matter (0.2% international sovereigns, 1.5% HY, 1.5% US large cap) and add complexity without effect."
+    ],
+    "technical_errors": [
+      "The description is internally inconsistent. The case calls the default an 'average of 200 long-only tangency portfolios' and then tunes risk aversion gamma to move volatility from 5.18% to 8.00%. A tangency (max-Sharpe) portfolio does not depend on gamma. A gamma-dependent solution is a mean-variance utility maximisation over a fully invested set that includes cash. The estimator may be fine, but the method label is wrong, and it is unclear what is being averaged. Knowing this would help decide whether 'a lower-gamma resampled portfolio' really has the same resampled-frontier properties.",
+      "The case cites a covariance from '10 years of data', while the CRO describes a shrunk covariance matching the 1993-2022 path. The sample window behind Sigma is unclear and should be reconciled. This is a documentation inconsistency, not a confirmed numerical error."
+    ],
+    "score": 0.5,
+    "rationale": "The method's logic is coherent. It averages over input noise and gives a broad, non-degenerate portfolio, and the proposer is candid about the return shortfall, the drawdown and the way the argument fails. The premise is the problem in this regime. It needs stable, favourable Treasury-equity diversification and mostly unbiased CMAs, and resampling cannot protect against the second. In a late-cycle, rising-inflation setting the first is the weakest assumption. The portfolio breaches both the return target (2.25% real versus CPI + 3.0%) and the drawdown limit (-26.19%), and neither can be repaired without worsening the other. It also leans heavily on a few large active bets from the CMAs: -58.5% US large cap, +14% long Treasuries and +11% REITs. The breadth is real across names but not across macro drivers. The gamma-versus-tangency description is a labelling inconsistency. Overall it is a reasonable, honestly argued but below-target candidate. Its value is estimation-robust breadth and a clear signal that the return objective needs more than a robust 8%-volatility point provides. The breaches are evidence, not disqualification."
+  }
+}

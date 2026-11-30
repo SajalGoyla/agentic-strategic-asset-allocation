@@ -1,0 +1,203 @@
+{
+  "header": {
+    "schema_version": "5.4.0",
+    "contract": "pc_proposal",
+    "agent": "pc-inverse-variance",
+    "pipeline_run_id": "claude-2020-01",
+    "as_of": "2020-01-31",
+    "generated_at": "2026-11-30T02:22:57.922346Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261117T223225Z",
+        "sha256": "261eb0f717eeb650b7f84cfbac9ffd7b8084dfb05ce2e025468e6c3a95615959"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261117T223225Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261117T223225Z",
+        "sha256": "89ec20c45d4b7ac7b9c15bf09bf26e334d863c5f1cc69477d63e868a63ff9ec8"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261117T223225Z",
+        "sha256": "0d47a4e81f265896b69dd49e6f3e98f82a8ea25e259cee8f61cc0e2ad9bdd368"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 1376,
+        "output_tokens": 1243,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.034452,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "inverse_variance",
+    "method": "Inverse variance",
+    "category": "heuristic",
+    "weights": {
+      "us_large_cap": 0.03615381298593549,
+      "us_small_cap": 0.02108461314121891,
+      "us_value": 0.03604981320276284,
+      "us_growth": 0.02819514602160831,
+      "intl_developed": 0.028963120872271958,
+      "emerging_markets": 0.0137357240015701,
+      "intermediate_treasuries": 0.1893996021434358,
+      "long_treasuries": 0.05253337789775767,
+      "ig_corporates": 0.1787973109021007,
+      "hy_corporates": 0.10204240392009885,
+      "intl_sovereigns": 0.1137449468402618,
+      "intl_corporates": 0.10178844845348997,
+      "usd_em_debt": 0.03460647811242042,
+      "reits": 0.02062806052678408,
+      "gold": 0.022355888913274308,
+      "commodities": 0.01992125206500884
+    },
+    "expected_return_pct": 3.522522204889131,
+    "expected_volatility_pct": 6.135979087829292,
+    "sharpe_ratio": 0.3296168673229023,
+    "effective_n": 11.394992479740935,
+    "ex_ante_tracking_error_pct": 5.587228920111936,
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.return",
+          "severity": "hard",
+          "message": "expected real return 1.88% is below the CPI + 3.0% target",
+          "observed": 1.8845655923861893,
+          "limit": 3.0,
+          "entity": null
+        },
+        {
+          "rule": "objectives.volatility",
+          "severity": "hard",
+          "message": "expected volatility 6.14% outside the 8.0-12.0% band",
+          "observed": 6.135979087829292,
+          "limit": 8.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "Inverse variance never reads the CMAs. Expected return enters only the reported statistics, so the portfolio cannot inherit forecast error. In an expansion regime, with CMAs that the pipeline itself treats as noisy, that is the main argument for it. The 3.52% expected return and 0.33 Sharpe are what the judged CMAs say about a portfolio built without them. They are not a target the method pursued.\n\nThe method is working as designed. It weights each asset by 1/σ², so it tilts hard toward lower-variance fixed income: intermediate Treasuries, IG corporates, international sovereigns, HY and international corporates. It holds equities and real assets at small weights. Effective N is 11.4 of 18, so the tilt does not collapse into a few names. Concentration comes from the variance ranking, not from an unstable covariance inverse. This method inverts no matrix and uses only the diagonal, so correlation estimation error does not reach it.\n\nThe portfolio breaches the IPS on volatility (6.14% vs the 8-12% band) and on the real-return target (1.88% vs CPI+3.0%). The two breaches share a cause: the method is built to minimise risk, not to reach a return. It has no parameter to tune toward the band, because turning its exponent makes it a different method (decision 49). The shortfall is also not a cash artefact. Cash and short Treasuries were excluded by design (decision 61), so the weights are not parked in a 0.6%-volatility asset. The portfolio is a genuine bond-heavy, diversified allocation that falls short of the band.\n\nThe IPS binds on the CIO's recommendation, not on this candidate. What it adds to a compliant ensemble is a low-variance, forecast-free anchor. The CIO can blend it with return-seeking proposals to reach the band, and it limits how far estimation error in those proposals can move the blend. Its 5.59% tracking error against the benchmark also means it is not a disguised benchmark copy. It is a different risk allocation, which gives the ensemble real diversification.",
+    "revision_of": null,
+    "notes": "Key assumption: Asset-level variance is a stable, informative guide to risk, and expected returns are too noisy to improve on a risk-based weighting. Correlations are assumed not to matter enough to model; the method is minimum-variance only if correlations were equal. Main weakness: It fails the IPS on both counts: volatility is 6.14% against a floor of 8%, and expected real return is 1.88% against a CPI+3.0% target. The 1/σ² tilt overweights credit (IG, HY, international corporates), where low standalone variance can hide spread-widening and equity-like tail risk that a diagonal-only method cannot see. It also ignores correlations, so it can double-count exposures that move together. It gives up return to hold less risk, so it cannot reach the objectives on its own and needs other proposals alongside it. Preferred when: It should be preferred when expected returns are poorly measured or the CMA judges disagree widely, when the committee wants a cheap estimation-error-free baseline, and when the mandate leans toward capital preservation over return. Of the covariance-based methods it is also the simplest and the most transparent, since a reviewer can verify it with the diagonal alone. Invalidated if: It is the wrong choice if the CMAs prove reliable enough that return-optimised methods deliver higher Sharpe out of sample. It is also wrong if correlations, which it ignores, turn out to dominate risk, for example if bonds and credit sell off together with equities. And if the IPS floors on volatility and real return are treated as binding on every candidate rather than only on the CIO's final portfolio, this portfolio is simply non-compliant and cannot stand on its own.",
+    "tuning": null
+  }
+}
