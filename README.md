@@ -26,6 +26,7 @@ uv run saa-run --as-of 2026-10-01 --run-id demo --run-dir data/demo --no-llm
 uv run saa-run --as-of 2026-10-01 --run-id claude5 --cap-usd 8
 
 uv run saa-dashboard                   # the dashboard on the tracked results
+uv run saa-explorer                    # the interactive explorer; new runs appear on their own
 ```
 
 `saa-run` chains every stage below and writes `results/runs/<run-id>/` (tracked) unless
