@@ -1,5 +1,8 @@
 # Live demo script (about 10 minutes)
 
+The explorer (`uv run saa-explorer`, decision 76) is the best live tour: Story, then
+Architecture with Replay, Capital flow, Committee with Play the vote, Trust.
+
 For the final presentation (the deck: https://claude.ai/artifact/3u5rshFcMe1rt3bZU9P6Ni; the demo follows its slide 12). Everything shown runs from the tracked repository; nothing needs
 an API key except step 6, which is optional and costs about $5.50.
 

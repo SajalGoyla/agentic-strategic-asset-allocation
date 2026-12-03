@@ -23,3 +23,14 @@ def test_years_and_small_counts_are_not_claims():
 
 def test_a_range_is_two_figures_not_a_negative_number():
     assert [q.value for q in quoted_numbers("the 8-12% band")] == [12.0]
+
+
+def test_spans_mark_each_claim_where_it_appears():
+    from saa.skills.grounding import quoted_spans
+
+    text = "Volatility 8.0% and a 99.9% claim, in 2008."
+    spans = quoted_spans(text, evidence_values("vol 8.0"))
+    assert [(text[s["start"] : s["end"]].strip(), s["supported"]) for s in spans] == [
+        ("8.0%", True),
+        ("99.9%", False),
+    ]
