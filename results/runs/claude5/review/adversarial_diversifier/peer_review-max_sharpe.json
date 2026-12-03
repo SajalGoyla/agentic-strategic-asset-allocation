@@ -1,0 +1,179 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "peer_review",
+    "agent": "review-adversarial-diversifier",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:49:54.637903Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/max_sharpe/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/max_sharpe/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3564,
+        "output_tokens": 2862,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.036428800000000004,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1452671794
+  },
+  "body": {
+    "reviewer_agent_id": "adversarial_diversifier",
+    "reviewer_category": "non_traditional",
+    "reviewed_agent_id": "max_sharpe",
+    "reviewed_category": "return_optimized",
+    "kind": "inter_category",
+    "strengths": [
+      "The proposal is candid about its premise. It says the weights are a direct function of the CMA judgments, and it names the invalidation conditions: overstated us_value, long Treasury or REIT returns, a covariance estimate that understates joint downside, and a drawdown breach. One of these has already occurred in the CRO backtest.",
+      "The figures are internally consistent. The weights sum to 100%, the Herfindahl of 0.244 matches the weights, the entropy-based effective N of about 5.0 checks out, and the stated 42.5% equity and 12.6% active real assets reconcile. The implied risk-free rate of about 3.7% is the same in the 0.46 and 0.77 Sharpe figures.",
+      "It is clear that the 8.00% volatility is set by the IPS band and not by the optimiser. It reports the Sharpe cost of moving from 0.77 to 0.46 and does not present the point as the efficient optimum.",
+      "The covariance estimate looks sound for this mix. Ex-ante volatility of 8.00% against a backtest of 7.94% means the portfolio's dispersion was not mis-estimated.",
+      "It is useful as a forecast-driven reference. It shows what the CMA views imply once held to the volatility band, which is informative even if the portfolio is not adopted as is. Ex-ante return, volatility and tracking error limits are all met."
+    ],
+    "weaknesses": [
+      "The premise is that the CMA return ranking is accurate and stable enough that tilting hard beats the estimation error. The method has no shrinkage, resampling or prior to protect that bet, so 34.6% in us_value, 15% in long Treasuries and 8.8% in REITs rest on a handful of point estimates. Late-cycle valuations and regime turning points are when return forecasts are least stable, so the regime weakens the premise.",
+      "The tail is where it fails. The -27.84% maximum drawdown breaches the ratified -25% limit. The covariance matrix tracks average dispersion well but says little about a drawdown driven by one concentrated equity style.",
+      "The diversification is thinner than the 7 held assets suggest. Roughly 45% sits in Treasuries and 42.5% in value, small-cap and EM equity. REITs, at 8.8%, are equity-correlated in stress. Long Treasuries hedge only a deflationary shock, and in an inflation-driven selloff the stock-bond hedge fails. The 1993+ sample has almost no such regime, so the backtest understates this joint risk.",
+      "Volatility is held at 8% mainly by 29.9% in short Treasuries, which dampen dispersion but do little for the depth of an equity-value drawdown. The result is an equity-value bet combined with a cash-like buffer, which is not a balanced risk allocation.",
+      "The label 'maximum Sharpe' is misleading. The portfolio is a point on the efficient frontier chosen by a gamma setting to reach the volatility band, with a Sharpe of 0.46. It is also not the method's own optimum. The proposal's own case concedes this, but it limits how far the portfolio can be read as the Sharpe-optimal answer to the CMAs.",
+      "Benchmark beta of 0.78 and a -17.5% active equity position mean it lags in a strong equity rally. This relative-performance risk is acknowledged but not weighed against the return it buys.",
+      "The claim that it is 'the only candidate' expressing the CMA views at full strength, and the claim about what the paper found for late-cycle agents, cannot be verified from what the proposal itself provides and should not be taken as support for its inclusion."
+    ],
+    "technical_errors": [],
+    "score": 0.5,
+    "rationale": "The method's logic is executed coherently and disclosed honestly, and the ex-ante numbers are internally consistent. The question for an inter-category review is whether its premise holds. It needs accurate and stable CMA return rankings, and it needs the covariance estimate to describe the downside. The volatility check supports the covariance estimate for average dispersion. The drawdown check does not support the portfolio: the -27.84% result breaches the ratified -25% limit, and the concentration in us_value, Treasuries and REITs is exactly where a forecast error or an inflationary stock-bond selloff would hurt most. The breach is evidence, not disqualification, because the hard limits bind on the final portfolio and this candidate may still be a useful forecast-driven component. As a standalone proposal, though, it is fragile: 5.0 effective assets, no protection against estimation error, a Sharpe of 0.46 reached by policy, and a failed tail limit. I find no outright technical errors, so I score it as a coherent but fragile candidate."
+  }
+}

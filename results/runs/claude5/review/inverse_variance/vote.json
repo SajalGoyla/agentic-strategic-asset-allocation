@@ -1,0 +1,155 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "vote",
+    "agent": "vote-inverse-variance",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:50:44.974788Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 325,
+        "output_tokens": 1402,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.0471125,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "inverse_variance",
+    "top_five": [
+      "cvar_minimization",
+      "inverse_volatility",
+      "risk_parity",
+      "tail_risk_parity",
+      "black_litterman"
+    ],
+    "bottom_flag": "market_cap_weight",
+    "rationale": "IPS standing: the prompt says the IPS is ratified, so I treated the hard limits as binding. I cannot rank myself (inverse_variance), and I note that it breaches volatility at 6.94%. 1) cvar_minimization has no hard IPS breaches, the best backtest Sharpe among the compliant candidates (0.72), and a -19.6% drawdown with 5.4 points of headroom. Its reviewers' main criticism is that the 8.122% return floor is implicitly a historical-mean forecast. That is a real caveat, but it is disclosed, and the method reads no CMAs. 2) inverse_volatility also has no breaches, relies only on covariance (the late-cycle preference in §4.3), and has a clean execution per the intra-category review. The reviewers' flaws are minor: the 34% vs 42.7% credit slip, and the 18 vs 16 eligible-asset denominator. 3) risk_parity breaches only the volatility floor (7.56%). Its ERC execution was called clean, and its -20.3% drawdown is acceptable. The CIO can lift it toward the band. 4) tail_risk_parity breaches only volatility (7.66%) and has a similar profile with a downside-risk lens. The reviewers criticised the narrative as inconsistent with the objective, not the weights. It adds a non_traditional family and some diversification of method. 5) black_litterman has no breaches and a 0.65 backtest Sharpe, but it leans on CMA views, about 73% sits in a few assets, and it sits exactly on the 8% volatility floor, which is a tuning artefact. It ranks fifth because forecast reliance is less appropriate late in the cycle. The first choice beats the fifth because cvar_minimization needs no return forecasts to pass IPS, has a higher backtest Sharpe (0.72 vs 0.65), lower drawdown (-19.6% vs -23.0%), and lower CRO risk (0.41 vs 0.44). Flag: market_cap_weight has a -40.9% backtest drawdown against a -25% limit, the CRO risk score is the highest at 0.80, and its reviewer found that ETF AUM is a poor proxy for asset-class market cap. I did not flag adversarial_diversifier, since it is a candid probe and useful as an ensemble diversifier even though it is not a holding."
+  }
+}

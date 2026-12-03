@@ -1,0 +1,182 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "peer_review",
+    "agent": "review-market-cap-weight",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:49:54.640570Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/pc_researcher/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/pc_researcher/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3917,
+        "output_tokens": 2896,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0374748,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1452671794
+  },
+  "body": {
+    "reviewer_agent_id": "market_cap_weight",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "pc_researcher",
+    "reviewed_category": "pc_researcher",
+    "kind": "inter_category",
+    "strengths": [
+      "The objective is stated precisely and gives the committee one visible dial, the Sharpe floor, to debate. The method's own logic is open to challenge, which is the right standard for a CMA-sceptical regime.",
+      "Ex-ante volatility (2.86%) and backtest volatility (2.84%) agree almost exactly, so the shrunk covariance matrix is well calibrated for these holdings. The CRO's drawdown (-8.23%), monthly 95% VaR (0.99%) and composite risk score (0.30) are all modest.",
+      "The proposal is candid about its main weaknesses: sensitivity to the floor, possible redundancy with resampled_efficient_frontier, and breadth in capital rather than in risk.",
+      "Used as an ensemble input, it is a clear and honest defensive, low-equity anchor. Its IPS breaches show what such a corner of the space costs, so the committee can weigh that trade-off explicitly.",
+      "It is long-only and fully invested, with no leverage or shorting needed to reach its profile."
+    ],
+    "weaknesses": [
+      "The premise is fragile. A Sharpe floor on a ratio of excess return to volatility can be met by assets with tiny volatility and a small positive excess return. Short treasuries (53.4%) and cash (15.4%) do this, so the constraint is satisfied by de-risking rather than by an informative CMA tilt. The method must believe that the thin excess-return estimate on front-end assets, and their near-zero volatility, are stable. A late-cycle rate-cut path would erode that carry and the floor logic with it.",
+      "The breadth is cosmetic. Eff. N of 5.7 is about the same as the CMA-driven portfolios it criticizes (about 5). Fourteen of 18 positions are 0.1% to 2.9%, and the holdings are about 69% short-rate instruments. Entropy in capital weights masks a very narrow risk profile, which the CRO confirms.",
+      "It breaches three hard IPS limits: expected real return 2.48% against the CPI+3% target, volatility 2.86% against the 8-12% band, and tracking error 7.18% against the 6% budget. The shortfall is large rather than marginal. The portfolio gives up the return objective itself, and the CRO notes the risk score does not capture that shortfall. As an ensemble input it is an anchor, not a candidate to build from.",
+      "The portfolio carries a beta of about 0.25 and equity of about 10% against 60% in the benchmark. It would lag badly in a continued equity rally, and its only defence is that it loses little in a drawdown.",
+      "Many sub-2% positions in gold, commodities, REITs, long treasuries and international bonds add cost and complexity without a measurable contribution. Their sizes look like the entropy term spreading residual weight, not a view.",
+      "Its case that the Sharpe floor is a parameter 'the committee can see and debate' is weakened by the result: the realised position, with Sharpe 0.58, is far from the 0.38-0.46 band it says it fills. The chosen floor, or how binding it was, is not justified in the case."
+    ],
+    "technical_errors": [
+      "The case says the method 'sits in the 0.38-0.46 gap by construction', but the reported ex-ante Sharpe is 0.58, above even the max_sharpe figure (0.46) quoted in the same text. Either the Sharpe definitions or the constraint sets differ between methods, or the gap claim is wrong. Because the method is described as sitting between equal weight and max_sharpe, a Sharpe above max_sharpe cannot be reconciled under the same inputs and constraints without that being explained.",
+      "The case says the method starts from a broad base and so is 'more likely to pass the IPS'. The result fails all three hard ex-ante checks (return, volatility, tracking error), so this claim does not follow from the output.",
+      "The case describes about five effective assets as a flaw of the CMA-driven portfolios. The proposal has 5.7 effective assets, so its 'limits estimation error' argument is not supported by its own breadth."
+    ],
+    "score": 0.4,
+    "rationale": "I judge the method's logic, not its distance from a passive benchmark. The ratio constraint is too easy to satisfy by moving into near-riskless assets, so the 'Sharpe floor' ends up setting a de-risking level, not a measured CMA tilt. The CRO's finding that the portfolio is low-risk, low-return and low-equity, not broadly diversified in risk, matches what the weights show. The proposal's own numbers also contradict parts of its case: Sharpe 0.58 is outside its claimed 0.38-0.46 gap, and it fails the IPS despite claiming a better chance of passing. The late-cycle regime supports caution about CMAs, but it does not support a result where about 69% sits in short rates and the return target is missed by roughly 0.5 points. I give credit for transparency, a stable covariance fit, and shallow realised drawdowns. IPS status is ratified, so the three breaches are binding on the CIO's final portfolio. They do not disqualify this candidate as an ensemble input, but they limit how much weight it can carry."
+  }
+}

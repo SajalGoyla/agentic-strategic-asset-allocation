@@ -1,0 +1,191 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "cro_report",
+    "agent": "cro",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:45:40.296007Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 2389,
+        "output_tokens": 1772,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.032788,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "portfolio_agent_id": "cvar_minimization",
+    "method": "CVaR minimisation",
+    "category": "non_traditional",
+    "ex_ante_volatility_pct": 8.000189583683493,
+    "backtest_volatility_pct": 7.90244175575669,
+    "var_95_pct": 3.16859603587989,
+    "cvar_95_pct": 4.603997137904274,
+    "max_drawdown_pct": -19.58434345409168,
+    "backtest_sharpe": 0.7240449811573685,
+    "ex_ante_tracking_error_pct": 2.9743633092991986,
+    "backtest_months": 402,
+    "effective_n": 2.6522747086210847,
+    "concentration_hhi": 0.40335043133825244,
+    "factor_tilts": {
+      "active_cash": 0.0,
+      "active_equity": -0.126313812996469,
+      "active_fixed_income": 0.005404424411320108,
+      "active_real_assets": 0.12090938858514892,
+      "benchmark_beta": 0.8088786766262469
+    },
+    "ips_compliance": {
+      "compliant": true,
+      "violations": [],
+      "not_evaluated": []
+    },
+    "risk_score": 0.4088689965949948,
+    "risk_score_components": {
+      "volatility": 0.00004739592087332767,
+      "concentration": 0.3682533978875614,
+      "drawdown": 0.7833737381636672,
+      "tail": 0.5560950057480123,
+      "tracking_error": 0.4957272182165331
+    },
+    "judgment": {
+      "key_risks": [
+        "Intermediate Treasuries at 40.5% are the main tail offset. If the stock-bond correlation turns positive in an inflation or rate-driven selloff, the hedge fails together with the 47.4% US large cap sleeve, and the portfolio becomes close to a single equity-duration bet.",
+        "US large cap at 47.4% drives the drawdown. The drawdown component (0.78) is the highest in the score, and the -19.58% maximum drawdown uses up most of the -25% IPS limit with about 5.4 points of headroom.",
+        "Gold at 12.1% is the only real-asset exposure and is entirely active (+12.1% vs benchmark). It adds a diversifier, but also an exposure whose worst episode (1980-82) predates the panel, and it explains most of the tracking error.",
+        "The weights rest on a handful of historical tail months. CVaR estimation from about 402 monthly observations puts roughly 20 observations in the 5% tail, so small changes in those months can move the allocation.",
+        "Ex-ante volatility of 8.00% sits exactly on the IPS band floor. A small downward revision to volatility estimates would push the portfolio outside the band."
+      ],
+      "concentration_assessment": "This is the method working at a tuned setting, not a failure of the covariance matrix. CVaR minimisation with a return floor naturally picks a few assets with offsetting tail behaviour, and here that is equities, intermediate Treasuries and gold. The 2.7 effective assets and three holdings are a consequence of an optimiser with a scenario-based objective and a high return target, which tends to give corner solutions. It is not a near-singular matrix producing arbitrary weights. The concentration still matters: the barbell is only as diversified as the equity-Treasury correlation assumption allows, and the Herfindahl component (0.37) understates this, because two of the three positions are the ones whose hedge relationship carries the result. The weights are explained by the method, but the concentration is genuine risk and not just a statistical artefact.",
+      "tail_risk_assessment": "The backtest tail is credible for US large cap, which has 2000-02, 2008 and 2020 inside the panel. It is less credible for the Treasury and gold sleeves. Since 1993 the stock-bond correlation has been mostly negative, so the sample is dominated by the regime in which intermediate Treasuries cushion equity losses. The 1970s inflation and the 1980-81 rate shock are absent, and these are the episodes where equities and bonds fell together. Gold's worst drawdown (post-1980) is also outside the data, so its tail is understated. The reported 95% CVaR of 4.60% and the -19.58% drawdown are therefore best read as a lower bound in an inflation-driven regime. Because the optimiser selected weights to minimise CVaR on this same sample, the in-sample tail is also flattered by construction, since the portfolio was fitted to the data it is now measured on. The late-cycle regime makes the correlation-flip scenario more plausible than the sample implies.",
+      "ips_assessment": "There are no violations: the portfolio is compliant under the ratified IPS and every limit was evaluated. The compliance masks thin margins. Volatility is exactly at the floor, with no buffer, so the compliance is fragile to estimation noise (the volatility component of 0.00 reflects the floor, not low risk). The drawdown of -19.58% is inside the -25% limit with about 5.4 points of headroom, and the proposing agent's claim that drawdown was unchecked is now settled by the backtest. Tracking error of 2.97% uses about half of the 6% budget. The compliance is a legitimate finding for this candidate, but it holds on the historical regime and is not a guarantee in a stock-bond correlation flip.",
+      "commentary": "The risk that binds is drawdown, driven by the 47.4% US large cap position and dependent on the Treasury hedge holding. The composite of 0.41 is lifted mainly by the drawdown (0.78) and tail (0.56) components, while volatility contributes nothing because it is at the band floor. That reading is fair to the score, but the score does not capture that the portfolio's low backtest drawdown depends on a hedge that the sample period favours. If I disagree with the score at all, it is that it may understate the risk in an inflation-driven regime, since the components are all measured on the post-1993 path.\n\nEx-ante and backtest volatility agree closely (8.00% vs 7.90%), so the covariance estimate is not in conflict with the realised path and either figure is reasonable. I would trust the backtest less for tail measures than for volatility: the volatility agreement says the covariance matrix describes the post-1993 data well, but it does not say the data contain the stress that would hurt this particular barbell. The CVaR and drawdown figures are in-sample for an optimiser that targeted CVaR, so they flatter the portfolio relative to what an out-of-sample investor would see.\n\nThe proposer's own caveats are well-founded and I agree with them: the three-holding barbell is the method working, the Treasury sleeve is the single point of failure, and the volatility sits on the floor of the ratified band. The reviewers should test the portfolio against a positive stock-bond correlation scenario, and the CIO should note that in an ensemble this candidate's compliance margins on volatility are small."
+    }
+  }
+}

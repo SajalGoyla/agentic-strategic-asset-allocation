@@ -1,0 +1,160 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "pc_research",
+    "agent": "pc-researcher",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:43:44.339052Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 1352,
+        "output_tokens": 2285,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.059118,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "method_name": "Maximum entropy with a Sharpe floor",
+    "objective": "Maximise the Shannon entropy of the long-only weights, -sum w_i ln w_i, subject to full investment, the IPS constraints, and an ex-ante Sharpe ratio, computed from the CMAs, at or above a stated floor. The result is the most spread-out portfolio that still reaches the required return-per-risk.",
+    "reference": "Bera and Park (2008)",
+    "not_spanned_by": [
+      "equal_weight",
+      "max_sharpe",
+      "black_litterman",
+      "resampled_efficient_frontier",
+      "volatility_targeting",
+      "inverse_volatility",
+      "maximum_diversification",
+      "risk_parity"
+    ],
+    "implementation_notes": "Inputs are the stage CMAs (expected returns), the shared covariance estimate, and the risk-free rate, with the same long-only, fully invested, IPS-bounded constraint set used by the other PC agents. Solve as a convex program: maximise entropy, which is concave, subject to linear constraints and the Sharpe floor. Write the floor as mu'w - rf >= s_floor * sqrt(w' Sigma w), which is a second-order cone constraint. The floor must lie strictly between the equal-weight Sharpe (0.38) and the max-Sharpe value (0.46), or the method degenerates. At or below 0.38 it returns equal weight. At 0.46 it collapses onto the max_sharpe portfolio. A floor near 0.42-0.43 is a reasonable default. Reviewers should check four things: (1) the floor actually binds, by reporting the realised Sharpe and the constraint's dual value; (2) eff. N lands between 5 and 18; (3) every IPS asset-class bound holds, since equal weight passes and the solution should stay near it, but this has to be verified; (4) whether it duplicates resampled_efficient_frontier, by reporting turnover and weight distance against that portfolio. Governing policy is config/ips.yaml, whose header.ips_status is ratified per this run's inputs. Its constraints are binding as faculty-approved policy, not draft.",
+    "rationale": "The macro regime is late_cycle, when expected-return estimates are least reliable: turning points are where CMAs miss most. The registry's CMA-driven portfolios bet those estimates on about five effective assets, while its broad portfolios ignore the CMAs entirely. Maximum entropy with a Sharpe floor takes only as much of a CMA tilt as needed to clear an explicit return hurdle and spreads the rest of the weight as widely as possible. This limits how much estimation error in the CMAs can hurt the portfolio, while still using the information the CMAs carry. Expect a Sharpe below max_sharpe and an eff. N well below equal weight. The method sits in the 0.38-0.46 gap by construction, with the position set by a parameter the committee can see and debate, rather than by resampling noise. It also starts from a broad, equal-weight-like base, so it is more likely to pass the IPS than the risk-structured methods that failed this run. It is not claimed to dominate the registry. It is the only method that makes the breadth-versus-expected-return trade-off explicit, and that matters most when confidence in the CMAs is low."
+  }
+}

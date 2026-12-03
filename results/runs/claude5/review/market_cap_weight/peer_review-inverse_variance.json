@@ -1,0 +1,181 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "peer_review",
+    "agent": "review-market-cap-weight",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:49:54.630628Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/inverse_variance/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/inverse_variance/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3885,
+        "output_tokens": 5093,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.059380800000000004,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1452671794
+  },
+  "body": {
+    "reviewer_agent_id": "market_cap_weight",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "inverse_variance",
+    "reviewed_category": "heuristic",
+    "kind": "intra_category",
+    "strengths": [
+      "The estimator is applied cleanly. The weights are consistent with inverse-variance behaviour (1/σ²) on this universe. The implied volatility ratios across sleeves are sensible: equities and gold get 1.6-3.7%, while intermediate Treasuries, IG and HY get the largest weights. Nothing looks like a degenerate input such as a near-zero variance.",
+      "The reported figures reconcile. Weights sum to 100%. Active weights imply a 60/30/10 benchmark. The Herfindahl of 0.107 matches the weights. Active equity of -43 points and active fixed income of about +36 points both follow from the table. No single position is dominant: the top weight is 19.2% and the smallest held position is 1.6%.",
+      "The method uses no return forecast, so the weights carry no CMA error. That matches the proposal's stated premise and is a real property in a regime where CMAs are weakly trusted.",
+      "The volatility breach is disclosed plainly, not tuned away. The proposal says the method cannot fix it without becoming a different method, and its 'invalidated if' conditions are specific and testable. It correctly separates the expected return and Sharpe, which are scored from the CMAs after the fact, from the objective the weights followed.",
+      "Ex-ante volatility of 6.94% and backtest volatility of 6.96% agree. The CRO rightly notes this is not independent evidence, but it shows the covariance input is not obviously misspecified."
+    ],
+    "weaknesses": [
+      "The portfolio breaches a hard, ratified IPS limit: 6.94% volatility against the 8-12% floor. The CIO could only use it as a sleeve. The 'low-volatility anchor' case also has a cost the proposal underplays. Backtest drawdown is -21.68% against a -25% limit, leaving about 3.3 points of headroom, so blending in higher-volatility sleeves could breach the drawdown limit before it fixes volatility.",
+      "Effective N of 11.8 of 18 overstates diversification. Weight spread is not risk spread. About 76% of the book is fixed income, split between duration (Treasuries and intl sovereigns, about 35.6%) and credit spread (HY, IG, intl corporates, EM USD debt, about 40.6%). Those two exposures sold off together in 2022, and credit sells off with equities in 2008 and 2020. Ignoring correlations is the central weakness, and it bites in a late-cycle stress where stock-bond and credit-Treasury correlations rise.",
+      "The outcome depends heavily on excluding cash and short Treasuries (decision 61). By the proposal's own account, without the exclusion the method sits 76-98% in them. The 19.2% intermediate Treasury and 15.7% IG weights are the next-quietest assets once those are removed, not an independent risk judgement. The result is fragile to universe definition.",
+      "Squaring the inverse volatility amplifies errors in the variance estimates. The quietest assets, which get the largest weights, are those whose historical variance is most likely to understate forward risk (Treasuries pre-2022, IG credit pre-2020). The method is robust to return error but not to risk-estimation error, and it leans hardest on its least certain inputs.",
+      "Equity is under-weighted by 43 points, to about 17% in total, and us_large_cap sits 56 points under the benchmark. Tracking error is 5.41% against a 6% budget, so most of the budget is used. The portfolio lags badly in a sustained equity rally, and the proposal treats this only as a 'different risk posture'.",
+      "The backtest Sharpe of 0.51 comes from a mostly falling-yield sample that flatters duration and credit carry. The forward Sharpe of 0.37 depends on the CMAs, which the proposal says it does not trust. Neither number supports the portfolio strongly."
+    ],
+    "technical_errors": [
+      "Minor wording and number slips in the written case. It describes the portfolio as 'estimation-error-free', but the weights depend entirely on estimated variances, and squaring them magnifies that error. 'No CMA error' would be accurate; 'estimation-error-free' is not.",
+      "The notes say about 55% is stacked across Treasuries, IG, HY and international credit. The table gives 60.9% for Treasuries, IG, HY and international corporates, or 72.1% including international sovereigns. The notes also say 'about 18%' equity where the weights sum to 16.9%. These do not change any conclusion but are loose figures."
+    ],
+    "score": 0.58,
+    "rationale": "As an execution audit, this is inverse variance working as designed. The arithmetic reconciles and no input looks degenerate. There is no mis-specified objective and no impossible number. The method's own choices drive the concentration in intermediate Treasuries and credit, and the case is honest about its limitations. The score is held to the middle of the range for three reasons. It breaches the ratified volatility floor, so it cannot stand alone. Its diversification is nominal, because the book is a duration-and-credit bet that has a deep drawdown close to the limit and uses most of the tracking-error budget. And its robustness claim covers return error only: the method is exposed to variance error, and it depends on a universe exclusion. Its main value is as a CMA-free ensemble component, not as a standalone recommendation, and the 3.3 points of drawdown headroom constrain how it can be blended."
+  }
+}
