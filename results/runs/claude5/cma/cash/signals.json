@@ -1,0 +1,121 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "signals",
+    "agent": "cash",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:39:54.151772Z",
+    "produced_by": "script",
+    "provenance": {
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      },
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "valuation/shiller_us_equity": {
+        "run_id": "20261203T213443Z",
+        "sha256": "cd7bd92e01df213fd104d43c233311469dc988ee65ff898fa7543d4b84c87027"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      }
+    },
+    "inputs": [],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [],
+    "report_path": "reports/signals.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "cash",
+    "signals": [
+      {
+        "name": "momentum_12_1",
+        "category": "technical",
+        "value": 0.03316658627430247,
+        "score": 0.5006038815032234,
+        "rationale": "11-month return skipping the last 1, vs. its own history",
+        "source": "market/asset_returns_monthly"
+      },
+      {
+        "name": "trend",
+        "category": "technical",
+        "value": 0.013811270586505664,
+        "score": 0.5167274632391583,
+        "rationale": "price against its 10-month moving average",
+        "source": "market/asset_returns_monthly"
+      },
+      {
+        "name": "mean_reversion",
+        "category": "technical",
+        "value": 0.12864431024997014,
+        "score": -0.706976007671058,
+        "rationale": "36-month return, inverted: a stretched run tends to revert",
+        "source": "market/asset_returns_monthly"
+      },
+      {
+        "name": "relative_momentum",
+        "category": "technical",
+        "value": 0.03316658627430247,
+        "score": 0.22222222222222232,
+        "rationale": "momentum rank against the other 17 asset classes",
+        "source": "market/asset_returns_monthly"
+      },
+      {
+        "name": "regime_fit",
+        "category": "macro",
+        "value": 0.0004987468766368308,
+        "score": 0.49937001726323116,
+        "rationale": "mean return in 163 past 'late_cycle' months vs. its unconditional mean",
+        "source": "macro/regime_history"
+      },
+      {
+        "name": "growth_alignment",
+        "category": "macro",
+        "value": -0.3860437114894197,
+        "score": -0.02807730710875686,
+        "rationale": "correlation with the growth score (-0.39) times its level today (+0.07)",
+        "source": "macro/regime_history"
+      },
+      {
+        "name": "inflation_alignment",
+        "category": "macro",
+        "value": -0.2212443198200977,
+        "score": 0.07383041428216179,
+        "rationale": "correlation with the inflation score (-0.22) times its level today (-0.33)",
+        "source": "macro/regime_history"
+      },
+      {
+        "name": "monetary_policy_alignment",
+        "category": "macro",
+        "value": -0.6350213522700772,
+        "score": 0.1822153448881046,
+        "rationale": "correlation with the monetary_policy score (-0.64) times its level today (-0.29)",
+        "source": "macro/regime_history"
+      },
+      {
+        "name": "financial_conditions_alignment",
+        "category": "macro",
+        "value": 0.16762229961793465,
+        "score": 0.01222054296267209,
+        "rationale": "correlation with the financial_conditions score (+0.17) times its level today (+0.07)",
+        "source": "macro/regime_history"
+      },
+      {
+        "name": "yield_level",
+        "category": "valuation",
+        "value": 4.22,
+        "score": 0.610954310575988,
+        "rationale": "DTB3: starting yield against its own history: the dominant predictor of bond return",
+        "source": "macro/fred_observations"
+      }
+    ],
+    "composite_score": 0.41415778425476957
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "peer_review",
+    "agent": "review-hierarchical-risk-parity",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:49:54.629839Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/risk_parity/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/risk_parity/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4031,
+        "output_tokens": 4739,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.056132800000000004,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1452671794
+  },
+  "body": {
+    "reviewer_agent_id": "hierarchical_risk_parity",
+    "reviewer_category": "risk_structured",
+    "reviewed_agent_id": "risk_parity",
+    "reviewed_category": "risk_structured",
+    "kind": "intra_category",
+    "strengths": [
+      "The execution reads as a clean equal-risk-contribution solution rather than a degenerate input. Weights are smooth with no corner solutions, all 16 eligible assets are held, and the largest weight (intermediate Treasuries, 16.5%) is where inverse-volatility scaling puts it. The low-volatility fixed-income sleeve is large, and the higher-volatility equity and commodity sleeves are small.",
+      "The internal arithmetic checks out. Weights sum to about 100%. The implied benchmark weights (60% large cap, 30% intermediate Treasuries, 10% IG) are consistent across rows. Active sleeves net to zero (-36.8% equity, +21.2% fixed income, +15.6% real assets). The Herfindahl of 0.079 matches the weights, and the entropy-based effective N of 14.3 is the right measure and is labelled as such. Expected return 6.62% and Sharpe 0.38 imply a risk-free rate near 3.75%, which is plausible.",
+      "The covariance input looks well behaved. Ex-ante volatility (7.56%) and backtest volatility (7.55%) agree almost exactly, so the shrinkage estimator describes the realised 1993-2026 path and is not producing a noisy or ill-conditioned matrix.",
+      "The proposer states the IPS breach plainly and explains it. Equal risk budgets over a long-only, unlevered universe cannot lift volatility into 8-12%. The breach is about 0.4 points, and the case does not try to argue it away. The cash and short-Treasury exclusion (decision 61) is disclosed as a design choice, which is the right way to handle a universe in which cash would otherwise take most of the risk-parity weight.",
+      "The failure conditions are named specifically: persistently positive stock-bond correlation, a large credible CMA return gap, and an inability to blend up into the band. Each is a condition the CIO can actually test."
+    ],
+    "weaknesses": [
+      "Equal risk budgets are set per asset, not per risk factor, so the result depends on how the universe is sliced. Four overlapping US equity assets (large, small, value, growth), several credit and sovereign duration assets, and two real assets each get a risk budget as if they were independent. Sleeves with many near-duplicate members take a larger aggregate risk share. The bond and credit tilt (about 61% of capital in fixed income) is partly a product of that universe construction as well as of low volatility. The proposal describes it only as the method working as designed.",
+      "The claim that the portfolio 'inherits no CMA error' is overstated. The weights depend on a historical covariance matrix dominated by a 1993-2026 sample with a long bond bull market. That sample prices duration as a diversifier and probably understates stock-bond correlation in an inflationary or rate-shock regime. The forecast-free method trades CMA risk for covariance-regime risk, and the case treats the latter as nearly absent.",
+      "Volatility parity says nothing about compensation. At 16.5% intermediate Treasuries, 9.3% long Treasuries and 8.8% IG, plus 7.7% intl sovereigns, the portfolio carries large rate-duration exposure. The CRO's drawdown of -20.33% already uses most of the -25% limit even with volatility below the floor. The fat loss tail is a more binding limitation than the volatility breach, and the case gives it little space.",
+      "Tracking error of 5.06% against a 6% budget, an active equity position of -36.8% and a beta of about 0.69 mean the portfolio will lag materially in an equity-led late-cycle rally. The case cites tracking error as proof of difference from the benchmark, but that is a cost, not a merit.",
+      "The case justifies the 11.9% gold and commodities allocation as an inflation hedge. The method did not select them for that reason. They are in because their volatility earns them a risk budget, so the real-asset tilt is incidental to the method and not evidence of a considered regime view. Commodities in particular can suffer deep, persistent drawdowns that the sample may understate.",
+      "The portfolio cannot stand alone as a compliant recommendation. Its usefulness depends on the CIO blending it with higher-volatility proposals, and the case offers no evidence on how that blend preserves the diversification it claims."
+    ],
+    "technical_errors": [],
+    "score": 0.62,
+    "rationale": "Judged as an audit of execution, this is a competent equal-risk-contribution implementation. I found no technical errors. The arithmetic is consistent, the weights show no sign of a degenerate input, and ex-ante and backtest volatility agree. The proposer is candid about the volatility breach, which is small, mechanically unavoidable for an unlevered ERC portfolio and, under a ratified IPS, a constraint on the final portfolio rather than a disqualifier. What holds the score back is the strength of the claims made for the method, not its implementation. Per-asset risk budgets over an uneven universe build in a large rate and credit tilt. The 'no CMA error' argument ignores covariance-regime risk from a history dominated by falling rates. The -20% drawdown and 5.06% tracking error are the real costs, and the volatility breach understates them. It is best read as a defensible, diversified anchor with meaningful duration and drawdown exposure that is only useful inside a blend. That makes it solid but not distinctive."
+  }
+}

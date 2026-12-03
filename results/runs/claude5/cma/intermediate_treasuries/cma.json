@@ -1,0 +1,84 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:41:58.160813Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/intermediate_treasuries/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/intermediate_treasuries/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/intermediate_treasuries/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3802,
+        "output_tokens": 2334,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0647116,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/intermediate_treasuries/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "intermediate_treasuries",
+    "horizon_years": 3,
+    "expected_return_pct": 5.11,
+    "volatility_pct": 6.457,
+    "method_range": [
+      4.2085,
+      6.663
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.75
+        },
+        {
+          "method": "survey_consensus",
+          "weight": 0.15
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.1
+        }
+      ],
+      "expected_return_pct": 5.11,
+      "confidence": "medium_high",
+      "dispersion": "tight",
+      "regime_logic": "The stage-1 view is late cycle with stagflationary risk at only medium confidence (0.50). The risks cut both ways for a 7.5-year-duration nominal Treasury. Above-trend inflation and restrictive policy argue for yields staying high or rising, which would cost price over a 3-year horizon that is shorter than duration. A 20-30% recession probability argues for rate cuts and capital gains, the classic flight-to-quality outcome. Because the regime call is low-conviction and the two tails roughly offset, I let the starting yield dominate rather than tilting hard toward either. The regime_adjusted candidate gets a modest 10% weight. Its conditional premium (+0.91%) is useful evidence that late-cycle entry points have historically delivered below-average excess returns. But its 133-month sample sits inside the 1990-2026 falling-yield era, and it already shrinks heavily toward the unconditional premium, so I do not lean on it further. The regime_fit signal (-0.10) agrees mildly that this state is below-average for the asset.",
+      "valuation_context": "Valuation is the strongest input here. The starting yield of 5.03% (mean of DGS7 and DGS10, matching the ~7.5-year duration) is high against its own history; the yield_level signal is +0.75. That is why yield_building_block carries 75% weight: per Key consideration 1, entry yield explains most of the realised return over a horizon near duration. The 3-year horizon is somewhat shorter than duration (Key consideration 4), so the yield path matters. Roughly 7% of price per 100bp means a modest further rise would erode the carry, and inflation is the asymmetric risk (Key consideration 5). I therefore shade slightly below the yield building block using survey_consensus (15%). The SPF BOND10 median of 4.00% sits well below today's yield, which effectively prices some rate normalisation or capital loss. It may also be partly stale relative to the recent yield level, which is why it gets 15% rather than its confidence-implied share. Two candidates get zero weight. historical_erp (6.66%) is excluded: its +2.44% excess return is the product of a secular fall in yields from ~8% to ~2% that cannot repeat from a 5% start. bl_equilibrium (4.31%) is excluded: its near-zero premium is a CAPM artefact of Treasuries hedging an equity-heavy ETF market portfolio, built on ETF AUM weights, not a valuation statement.",
+      "signal_alignment": "The signals split cleanly by horizon. Technicals are clearly negative: 12-1 momentum -0.41, relative momentum -0.44 and trend -0.26 all reflect a weak trailing year (-2.24%). The valuation signal is strongly positive (+0.75). Macro alignment signals are essentially zero, showing weak measured sensitivity to today's dimension scores. Momentum in Treasuries is informative over months, not a 3-year horizon, and the high starting yield is precisely the result of the price weakness the technicals record. So I read the technicals as confirming that yields have risen, not as a forecast of further losses of that size. The net composite of +0.17 supports staying close to the starting yield. The modest downward shade from the survey weight is a hedge against the negative momentum persisting while inflation stays above trend.",
+      "rationale": "Final estimate: 5.11% = 0.75 × yield_building_block 5.23 + 0.15 × survey_consensus 4.21 + 0.10 × regime_adjusted 5.57. Dispersion is tight (2.45pp), and per the fixed-income guidance the yield building block is the strongest single candidate. I depart from it by only 0.12pp, for one stated reason: a stagflationary late-cycle state makes the 3-year yield path skewed toward rising rates. With ~7.5 years of duration and no inflation protection, that path would cost price against carry, so I shade modestly toward the survey's lower figure. The plain auto-blend (5.07%) is not used. Its result is close, but it reaches it by giving 13% to historical_erp, which is inflated by the 1990-2026 yield bull market, and 18% to bl_equilibrium, a CAPM hedge artefact. Neither assumption holds today. The estimate sits about 3pp below the historical candidate and close to the 5.03% entry yield, the most defensible anchor. Two concerns bear on how this estimate is used. First, this sleeve is 30% of the IPS benchmark (Key consideration 3), so an aggressive tilt in either direction would move tracking error for every candidate portfolio; that argues for anchoring on yield. Second, the 6.46% covariance volatility should be treated as a floor in an inflationary state, and the stock-bond hedge cannot be assumed after 2022 (Key consideration 2); downstream risk work should stress both. The governing IPS (config/ips.yaml) is ratified."
+    }
+  }
+}
