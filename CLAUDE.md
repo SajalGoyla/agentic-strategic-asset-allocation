@@ -57,6 +57,7 @@ uv run saa-backtest run --name <n> --start <d> --end <d> --every 6   # free runs
 uv run saa-backtest regimes|sensitivity ...  # regime stress test | policy-setting sensitivity
 uv run saa-backtest compare --name <n> --runs <run> <run>  # run-to-run variation (decision 72)
 uv run saa-dashboard                      # Streamlit dashboard (`uv sync --extra viz`)
+uv run saa-explorer [export]             # interactive explorer; live over results/ (decision 76)
 uv run saa-contracts                      # regenerate schemas/ after changing a contract
 ```
 
@@ -81,6 +82,7 @@ src/saa/
   orchestrate.py  `saa-run`: every stage in order, resumable, one spend cap
   backtest.py     `saa-backtest`: free runs at many dates, regime and sensitivity tests
   viz/            dashboard: loaders, Plotly figures, Streamlit app
+  explorer/       `saa-explorer`: run bundles, local server, web/ (HTML, CSS, JS, no build)
   agents/     LLM agents: macro/ · cma_judge/ · covariance/ · pc/ · pc_researcher/ · cro/ ·
               peer_review/ · vote/
               revision/ · cio/

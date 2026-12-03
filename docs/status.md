@@ -5,7 +5,7 @@ item lands; it is the first thing a new session should read after `CLAUDE.md`.
 
 **As of 2026-11-30: the project is complete (milestone M4 delivered).** Every item of
 `Agentic_SAA_12Week_Project_Plan.md` is done, and every question raised along the way is settled
-in `docs/decisions.md` (75 entries). Do not reopen a settled decision without new evidence; add
+in `docs/decisions.md` (76 entries). Do not reopen a settled decision without new evidence; add
 a new numbered decision that supersedes it instead.
 
 - **Pipeline:** every stage runs end to end, on Claude or free (`saa-run`, decision 66).
@@ -17,6 +17,8 @@ a new numbered decision that supersedes it instead.
   and the presentation (decision 75): the 14-slide deck for Prof. Glasserman at https://claude.ai/artifact/3u5rshFcMe1rt3bZU9P6Ni
   (source in `docs/presentation/professor-deck/`), with `docs/presentation/deck.md` as the
   outline for a longer class version.
+- **Pipeline explorer** (decision 76, 2026-12-03): `uv run saa-explorer` for the live view
+  over `results/`; a shared snapshot of the seven tracked runs at https://claude.ai/artifact/KdfkA41wywwAV6QBLtGzac.
 
 `main` is the only source of truth.
 
