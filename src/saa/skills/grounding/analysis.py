@@ -60,6 +60,21 @@ def quoted_numbers(text: str) -> list[Quoted]:
     return quoted
 
 
+def quoted_spans(text: str, evidence: list[float]) -> list[dict]:
+    """Each claim's position in ``text`` and whether the evidence supports it, for highlighting."""
+    import bisect
+
+    spans = []
+    for m, value, decimals, unit in _parse(text):
+        if not unit and decimals == 0 and (value < SMALL_COUNT or 1900 <= value <= 2100):
+            continue
+        tol = 0.5 * 10 ** (-decimals) + 1e-9
+        i = bisect.bisect_left(evidence, value - tol)
+        ok = i < len(evidence) and evidence[i] <= value + tol
+        spans.append({"start": m.start(), "end": m.end(), "supported": ok})
+    return spans
+
+
 def evidence_values(*texts: str) -> list[float]:
     """Every number in the evidence, also as a percent and as a decimal."""
     values: set[float] = set()

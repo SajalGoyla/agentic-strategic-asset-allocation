@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="strip">
+  <div class="strip-in">
+    <div class="brand">
+      <h1>Pipeline explorer</h1>
+      <p>Agentic strategic asset allocation · a replication of Ang, Azimbayev &amp; Kim (2026)</p>
+    </div>
+    <div class="runpick">
+      <label for="run">Run</label>
+      <select id="run"></select>
+      <span id="live" class="live" hidden>Live</span>
+    </div>
+  </div>
+  <nav class="tabs scroll" id="tabs">
+    <a href="#story">Story</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#flow">Capital flow</a>
+    <a href="#committee">Committee</a>
+    <a href="#backtests">Backtests</a>
+    <a href="#stress">Stress</a>
+    <a href="#trust">Trust</a>
+  </nav>
+</header>
+
+<div class="kpis band" id="kpis"><p class="muted">Loading the latest run…</p></div>
+
+<main>
+  <section class="view band" id="v-story"></section>
+  <section class="view band" id="v-architecture"></section>
+  <section class="view band" id="v-flow"></section>
+  <section class="view band" id="v-committee"></section>
+  <section class="view band" id="v-backtests"></section>
+  <section class="view band" id="v-stress"></section>
+  <section class="view band" id="v-trust"></section>
+</main>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<footer class="band foot">
+  <p>Blue marks what a script computed; orange marks what an LLM agent judged. Every figure is read from the run's own files in <code>results/</code>. Run locally with <code>uv run saa-explorer</code>: a finished <code>saa-run</code> appears here on its own.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

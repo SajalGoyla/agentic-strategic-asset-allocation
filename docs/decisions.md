@@ -1348,3 +1348,39 @@ per slide, speaker notes with timings in each). `docs/presentation/deck.md`, the
 outline, is kept as the starting point for a longer version for a class. Every figure on the
 slides is quoted from `docs/final_report.md`, the stress memo or `results/`.
 
+### 76. The pipeline explorer reads `results/` live; the Streamlit dashboard stays for analysts — settled, 2026-12-03
+The owner asked for an interactive view that explains the architecture (click a component to
+open it) and the results, and that updates by itself when the pipeline is rerun. Streamlit
+(decision 70) cannot do click-to-expand drill-downs or animated transitions well, so the
+explorer is a separate page in plain HTML, CSS and JavaScript with no build step and no
+library (`src/saa/explorer/web/`), fed by a small local server (`saa-explorer`). Nothing about
+the pipeline changes, and the explorer adds no file to a run:
+
+- **Live.** The server rebuilds each run's data from its files on request, cached on disk
+  under `data/explorer_cache/` until any of the run's files changes, and the page polls a
+  signature of `results/runs/` every 4 seconds. A run that finishes while the page is open
+  becomes the selected run ("Latest") with a notice; `saa-run` prints the command at the end.
+  Tested: a free run written while the server ran appeared, complete with its ensembles,
+  without a restart.
+- **Recomputed, not stored.** Only the chosen CIO ensemble is saved, so the other seven are
+  rebuilt with `prepare_cio` when the data lake is present (about 5-8 seconds a run, then
+  cached). An escalated run is not rebuilt: its ensemble search takes minutes, and the
+  candidates' own IPS breaches already say why nothing could be offered. Runs made before
+  decision 72 get their memo's grounding checked against the CIO prompt rebuilt from today's
+  code, and the page says so.
+- **Seven views:** a story of six chapters whose figures are computed from the selected run;
+  the architecture as a route of six stations that open into their agents (role from each
+  AGENT.md, tier, skills, contract, free-path stand-in) and the stage's own output; a capital
+  river from candidates to assets that re-routes between the eight ensembles beside live IPS
+  gauges; a committee room of peer-review arcs with an animated Borda vote; a time machine
+  over the backtest with the paid runs marked, a constraint playground and the regime test;
+  stress replays; and a trust panel that marks each figure in the board memo traced or not,
+  with a run-to-run ghost overlay. Colour carries one rule throughout: blue for what a script
+  computed, orange for what an LLM agent judged.
+- **Shareable.** `saa-explorer export` writes the same page with its data as files; the
+  snapshot of the seven tracked runs is published at https://claude.ai/artifact/KdfkA41wywwAV6QBLtGzac (private until shared). A shared
+  snapshot does not update; rerun the export and republish it after new runs.
+
+Data rules hold: the bundles carry the run files' own contents and aggregates (CMAs, weights,
+correlations, scores), never a return series or licensed rows.
+
