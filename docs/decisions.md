@@ -1384,3 +1384,42 @@ the pipeline changes, and the explorer adds no file to a run:
 Data rules hold: the bundles carry the run files' own contents and aggregates (CMAs, weights,
 correlations, scores), never a return series or licensed rows.
 
+### 77. The demonstration is an Agent Studio in the style of n8n, beside the Explorer — proposed, 2026-12-06
+Prof. Glasserman's brief for the demonstration asked for a high-level process diagram,
+dragging and dropping agents into the process, stepping through it, clicking an agent for its
+inputs, outputs and method, an illustration of the voting and judging, and whether a tool such as
+n8n could be used. The Explorer (decision 76) answers some of that as a report; the Agent Studio
+(`uv run saa-studio`, `src/saa/explorer/web/studio*.{html,css,js}`) answers all of it as a
+workflow editor: an agent library, a canvas of 12 agent nodes joined by the files they pass, an
+inspector with Method, Inputs, Outputs and Judging & voting tabs, and a step bar. Both are kept,
+on one server and one data layer, so they can be compared; `docs/visualization_proposal.md`
+maps the brief to each and recommends the Studio for the demonstration, with the Explorer for
+results.
+
+- **Drag and drop recomputes, it does not pretend.** Removing or adding a portfolio agent, an
+  ensemble technique or a pipeline agent recomputes in the page what is arithmetic
+  (`studio-engine.js`): the Borda recount with the three-family shortlist rule, seven of the
+  eight ensemble techniques, return, volatility, tracking error and the IPS band. No LLM is
+  re-run, the backtest drawdown is not recomputed, and the CIO's IPS repair is not applied to an
+  edited blend; the page says each of these where it applies. An unchanged workflow shows the
+  run's own numbers, the CIO's eight repaired ensembles included. With every agent in place the
+  engine reproduces the claude4 tally exactly (points, composites, shortlist) and the CIO's
+  return, volatility and tracking error (`tests/test_studio.py`, run under Node).
+- **Methods are described from the code.** The Method tab's text for the 15 portfolio methods
+  and 8 ensemble techniques is their docstrings and references (`methods_catalogue()`), so it
+  cannot drift from what runs.
+- **n8n was evaluated, not adopted.** Its nodes would only call our CLI, and none of the judging
+  would be visible in it (`docs/visualization_proposal.md`). The Studio borrows its
+  interaction model, and Export to n8n writes the workflow as an importable n8n workflow, one
+  Execute Command node per agent running `saa-run --from X --to X`; untested in n8n.
+- **Checked in a browser.** A DevTools-protocol script drove headless Chrome through 21
+  interactions (remove and drag back a portfolio agent with real drag events, drop a technique,
+  remove and re-add an agent, step, open every tab of every agent, count the ballots, export,
+  presets) with no JavaScript error.
+- **For a lecture:** deep links `#step-N`, `#judging-<agent>`, and three one-click what-ifs
+  (`#whatif-1..3`): without the return forecasters, without peer review and the vote, and a
+  CIO that takes a simple average.
+
+Status: proposed to the adviser with the Explorer for comparison; the choice is his. Snapshot of
+both: https://claude.ai/artifact/TbrF9BdKT4rupcdgGD2mDi.
+
