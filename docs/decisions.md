@@ -1434,12 +1434,25 @@ correlation heat-map, the agents' avatars, the shortlist count, the CIO's ring);
 bar; a dock of the 15 portfolio agents and 8 CIO techniques to drag onto stages 4 and 6 or tap on
 and off; a bento of the judging (Borda race, review network, judges' dot strips, the CIO's eight
 options); a what-if card with the run's ring as a ghost around the new one; and agent sheets that
-slide up with Method, In → Out and Judging, each file shown as a small chart. Colour is the
+slide up with Method, In → Out and Judging, each file shown as a small chart. Extended the same day, when the owner found the first cut light on detail: a full
+**pipeline map** (data and 11 agents in stage colours, files as wires that reroute around a
+switched-off agent, a packet on the active wire); a **Now playing** card that narrates each step
+and shows its inputs and outputs; **committee roles** (macro agent, risk officer, peer review,
+vote, revision) in the dock, dragged onto the map or tapped off; per-agent sheets with a
+Computed / Judged / Checked panel, the formula for every agent, portfolio method and ensemble
+technique, the model, its calls and cost in the run, and the free-mode stand-in; In → Out with
+every file as a chart over all 18 assets; and a judging bento of nine tiles (Borda race, review
+network, the full ballot matrix, vote-plus-metric composite with the three-family rule, the 18
+judges, the macro agent against its rule, the risk officer, revision before and after, the
+figure check) and the CIO's eight options, plus a "What changed" list on the what-if (agents
+removed, shortlist gains and losses, techniques made unavailable). Colour is the
 system palette (blue, teal, orange, grey for the asset groups; one accent blue), light by
 default with a true-black dark theme; type is the system font (SF Pro on Apple devices, Inter
 elsewhere). Captions replace paragraphs; the long text the Studio shows stays one tap away.
-Checked in headless Chrome over the DevTools protocol: 13 interactions (dock toggle and drag,
-technique drop, switching an agent off, stepping, every sheet tab of every agent, the ballot
-count, a preset) with no JavaScript error. Proposed beside the Explorer and the Studio
+Checked in headless Chrome over the DevTools protocol: 22 interactions across all six points of
+the brief (map nodes and wires; switching a role off and dragging it back; removing and
+re-dropping a portfolio agent; dropping a technique; stepping with the lit node and moving
+packet; every sheet tab of every agent and a candidate; a review opened from the matrix; the
+memo's traced figures; the ballot count; a preset) with no JavaScript error. Proposed beside the Explorer and the Studio
 (`docs/visualization_proposal.md`). Snapshot of all three, the Showcase first: https://claude.ai/artifact/RY9NSAQJVrSKJJygeJ5nfv.
 
