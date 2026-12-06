@@ -1,0 +1,216 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "cro_report",
+    "agent": "cro",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:45:40.300503Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 2522,
+        "output_tokens": 3397,
+        "cache_read_tokens": 4116,
+        "cost_usd": 0.039837199999999996,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "portfolio_agent_id": "pc_researcher",
+    "method": "Maximum entropy with a Sharpe floor",
+    "category": "pc_researcher",
+    "ex_ante_volatility_pct": 2.860744657294842,
+    "backtest_volatility_pct": 2.8360084502670246,
+    "var_95_pct": 0.989899488840123,
+    "cvar_95_pct": 1.639931022438722,
+    "max_drawdown_pct": -8.231324328307178,
+    "backtest_sharpe": 0.6770282991546226,
+    "ex_ante_tracking_error_pct": 7.184771261186221,
+    "backtest_months": 402,
+    "effective_n": 5.677849023566377,
+    "concentration_hhi": 0.32018915213892807,
+    "factor_tilts": {
+      "active_cash": 0.15446491349395616,
+      "active_equity": -0.4977016367087481,
+      "active_fixed_income": 0.29108325152856496,
+      "active_real_assets": 0.052153471686227096,
+      "benchmark_beta": 0.2542763208182398
+    },
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.return",
+          "severity": "hard",
+          "message": "expected real return 2.48% is below the CPI + 3.0% target",
+          "observed": 2.479851190810667,
+          "limit": 3.0,
+          "entity": null
+        },
+        {
+          "rule": "objectives.volatility",
+          "severity": "hard",
+          "message": "expected volatility 2.86% outside the 8.0-12.0% band",
+          "observed": 2.860744657294842,
+          "limit": 8.0,
+          "entity": null
+        },
+        {
+          "rule": "active_risk.tracking_error",
+          "severity": "hard",
+          "message": "ex-ante tracking error 7.18% exceeds the 6.0% budget vs. 60/40 equity-bond benchmark",
+          "observed": 7.184771261186221,
+          "limit": 6.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": []
+    },
+    "risk_score": 0.3004026891182042,
+    "risk_score_components": {
+      "volatility": 0.0,
+      "concentration": 0.2802002787353356,
+      "drawdown": 0.32925297313228713,
+      "tail": 0.17372936016554724,
+      "tracking_error": 1.0
+    },
+    "judgment": {
+      "key_risks": [
+        "Real-return shortfall: about 69% of the portfolio sits in short_treasuries (53.4%) and cash (15.4%). The portfolio's expected real return is 2.48%, below the CPI+3% target, and inflation erodes that carry in real terms even when nominal losses are small.",
+        "Benchmark-relative risk: the 7.18% ex-ante tracking error is driven by equity at roughly 10% of the portfolio against 60% in the benchmark (active_equity -49.8%, us_large_cap at 0.4% versus 60%). In a strong equity rally the portfolio would lag the 60/40 by a wide margin. Beta of 0.25 confirms it participates in only a quarter of the benchmark's market move.",
+        "Single-sleeve concentration in short_treasuries: one asset holds more than half the capital, so the result depends on front-end yields and short-rate policy. A rate-cut cycle would cut carry, and the portfolio has almost no growth assets to offset it.",
+        "Small, scattered positions in assets whose worst episodes fall outside the panel: long_treasuries 1.9%, gold 1.7%, commodities 2.0% and reits 1.6%. At these sizes they cannot move the portfolio's result, but they add cost and complexity without a meaningful return contribution.",
+        "Residual CMA dependence: the Sharpe floor is calculated from late-cycle CMAs. Their errors flow through the weights, mainly in the tilts to us_value (5.4%), ig_corporates (4.1%) and hy_corporates (2.9%), though the tilts are too small to matter at the portfolio level."
+      ],
+      "concentration_assessment": "This is the method working as specified, not a covariance failure, but the result differs from the stated intent. The Sharpe floor is a ratio constraint, so the cheapest way to meet it is to load very low-volatility assets such as short_treasuries and cash. The rest of the weight is then spread thinly across 16 other assets. That gives an effective N of 5.7 and a Herfindahl of 0.32, driven almost entirely by one sleeve rather than by a high-conviction tilt. Entropy measures spread of capital, not of risk, and here capital spread and risk spread differ sharply: the small equity and credit positions carry almost all of the portfolio's risk despite their tiny weights. The concentration is benign in volatility terms (the score's concentration component is only 0.28), but the portfolio is far less broad than its entropy objective suggests.",
+      "tail_risk_assessment": "The tail is shallow: monthly 95% VaR of 0.99%, CVaR of 1.64% and a maximum drawdown of -8.23%. The ratio of CVaR to VaR (about 1.7) shows modest fat-tailing, which is credible for a portfolio that is about 69% cash-like. The panel from 1993 contains 2000, 2008, 2020 and probably the 2022 bond sell-off, so the equity and credit drawdowns are represented. What the panel lacks is a 1970s-style inflation and real-rate shock. That would hurt the intermediate and long Treasuries (7.6% combined), ig_corporates and equities in nominal terms, and it would hurt cash and short_treasuries in real terms, even though their nominal path stays stable. Gold and commodities, which were the main winners in that regime, are held at only 3.7% combined, so the portfolio has little built-in offset. The backtest tail is credible for nominal drawdown but understates real-purchasing-power risk, which is the more relevant tail for this portfolio. The -8.23% drawdown is well inside the -25% limit.",
+      "ips_assessment": "The three hard breaches are largely one fact about this portfolio: it is defensive. Volatility of 2.86% against the 8-12% band is a real finding. It means the portfolio contributes very little risk budget on its own and would pull an ensemble toward the floor. This is a non-compliance finding, not a sign of danger, and it correctly scores 0 on the volatility component. The return breach (2.48% against CPI+3%) follows from the same cash-heavy structure: low risk, low expected return, so the target is missed by about half a point or more. It is a shortfall in the portfolio's purpose, not a risk event. The tracking-error breach (7.18% against the 6% budget) is the most informative for the CIO. A portfolio this far from the 60/40 benchmark in risk terms would breach the budget almost mechanically, and it saturates the component at 1.00. If this candidate were blended into a final portfolio, it would need to be offset by growth-heavy candidates to bring tracking error, volatility and return back inside limits. None of this disqualifies it, since the hard limits bind on the CIO's final portfolio (decision 32). The proposer expected an equal-weight-like base to pass the IPS; the metrics do not bear that out. The IPS is ratified, so these limits are the governing policy.",
+      "commentary": "The binding risk is benchmark-relative: tracking error of 7.18% against a 6% budget, and its cause is the same thing that makes the portfolio look safe. With about 69% in short_treasuries and cash and about 10% in equities, absolute risk is low, with volatility, VaR and drawdown all small. The composite score of 0.30 reflects that, and the tracking-error component is the only one at its ceiling. The score understates one thing: the cost of being this far from the benchmark is shortfall risk (return of 2.48% against a CPI+3% target), which the score's components do not capture.\n\nEx-ante volatility (2.86%) and backtest volatility (2.84%) agree almost exactly, so the shrunk covariance matrix looks well calibrated for these holdings, and either figure can be trusted. That is unsurprising for a portfolio dominated by low-volatility assets whose covariance is stable. Tracking error is only available ex-ante, so its precision depends on the equity-bond covariance in the shrunk matrix. Because it is saturated at 1.00, the exact value matters less than the direction.\n\nThe maximum-entropy method did not deliver breadth in risk terms. The Sharpe floor was met by moving into short_treasuries and cash, which is the ratio constraint working as written, and the entropy objective then spread the remainder thinly. The portfolio therefore combines a broad list of 18 holdings with a very narrow risk and return profile. The real tail is inflation, not nominal drawdown, and the 1993 panel cannot show it. A reader weighing this candidate should treat it as a low-risk, low-return, low-equity position whose main finding is how far it sits from the benchmark, and not as a portfolio that spreads risk across many sources."
+    }
+  }
+}

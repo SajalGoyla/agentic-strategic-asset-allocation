@@ -1,0 +1,84 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:41:58.165148Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/hy_corporates/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/hy_corporates/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/hy_corporates/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3819,
+        "output_tokens": 2514,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.06837960000000001,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/hy_corporates/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "hy_corporates",
+    "horizon_years": 3,
+    "expected_return_pct": 6.27,
+    "volatility_pct": 8.4245,
+    "method_range": [
+      5.9739,
+      7.9243
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.7
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.2
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.1
+        }
+      ],
+      "expected_return_pct": 6.27,
+      "confidence": "medium_high",
+      "dispersion": "tight",
+      "regime_logic": "The regime is late cycle with stagflationary risk and a 20-30% recession probability. For HY this is a credit-cycle question, not a Fed question. Duration of about 3-4 years leaves little Treasury sensitivity, so the restrictive monetary score matters mainly through refinancing stress on issuers, not through price. Late cycle is when default rates start to turn. The regime-adjusted candidate shows forward excess returns after past late-cycle months of +2.51%, against +3.38% unconditionally, which confirms that this phase historically delivers below-average HY premia. Exhibit 4 tilts late cycle toward valuation and regime-adjusted methods. For a bond, the valuation method is the yield building block, so it carries the dominant weight. Regime-adjusted gets a small weight because it is still a backward-looking average shrunk toward the full-sample premium. The asset behaves like equity with a coupon (0.72 correlation with US large cap), so a growth shock in a flat-growth regime is the main downside path. That argues against leaning toward the higher historical figures.",
+      "valuation_context": "The starting yield of 8.40% sits high against its own history (yield-level signal +0.80), and spreads are wider than average (+0.57). That is genuine compensation, and at a 3-year horizon close to HY duration the starting yield is the best single predictor. Key consideration 1 is handled inside the yield building block: it already nets a 2.50pp expected credit loss, consistent with roughly 4% annual defaults at 40% recovery. I did not subtract it again; doing so would double-count. I also did not use the raw yield-to-worst. I kept the haircut at the long-run rate rather than raising it for late cycle, because wider current spreads partly price higher defaults. However, two points mean the 6.25% net figure is, if anything, slightly generous: callability (key consideration 2) caps upside when spreads tighten while leaving the downside, and the liquid index excludes the weakest issuers (key consideration 5). For these reasons I blended in Black-Litterman at 5.97% rather than moving above the building block. historical_erp (7.92%) is excluded. Its 1990-2026 sample spans a secular fall in yields and a cleaner-than-reality liquid index history, so it overstates the forward premium.",
+      "signal_alignment": "The signals split cleanly. Valuation is strongly positive: the yield level and spread both show attractive carry. Technicals are negative: trend -0.32, 12-1 momentum -0.23, and mean reversion -0.12, with a 1-year return of only 0.35%. The macro alignment signals are near zero, and regime fit is slightly negative (-0.07). The +0.20 composite is driven almost entirely by the yield-level signal, which is already embedded in the yield building block, so I do not count it a second time as an upward adjustment. Weak price trend alongside wide spreads is the typical late-cycle picture of credit stress being repriced. That supports hedging slightly below the building block, by adding BL weight, rather than chasing the carry signal. The net effect is an estimate close to, and marginally above, the equilibrium figure and just above the pure yield-based number.",
+      "rationale": "Governing IPS (config/ips.yaml) is ratified. Dispersion is tight at 1.95pp, so the choice moves the estimate only modestly. The task is to anchor on the right method rather than average by stated confidence. The weights are: yield building block 70%, Black-Litterman equilibrium 20%, regime-adjusted 10%. The resulting estimate is 0.70×6.25 + 0.20×5.97 + 0.10×7.00 = 6.27%. The yield building block is the strongest candidate for a short-duration bond over a 3-year horizon. It correctly nets expected credit losses (key consideration 1), and I left that netting as is, with no second subtraction. Black-Litterman gets weight because HY's equity-like behaviour (key consideration 3) is exactly what a CAPM equilibrium prices. It also offsets the call asymmetry and the index-selection bias that make the net yield figure modestly optimistic (considerations 2 and 5). Regime-adjusted gets a small weight to reflect the late-cycle history, but its estimate rests on past outcomes. historical_erp is excluded because its premium comes from a period of secularly falling yields and does not suit today's starting point. The auto-blend (6.58%) gives that method 17% weight, which is why I did not accept it. The result, 6.27% with 8.42% volatility, implies a Sharpe ratio of about 0.24 over the 4.22% T-bill. That is plausible for HY late in the cycle, given a realised long-run excess return of about 2-3.7% and a left-skewed distribution that volatility understates."
+    }
+  }
+}

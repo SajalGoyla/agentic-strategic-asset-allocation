@@ -1,0 +1,179 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "pc_proposal",
+    "agent": "pc-max-sharpe",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:43:44.343230Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 1100,
+        "output_tokens": 1171,
+        "cache_read_tokens": 7814,
+        "cost_usd": 0.0154728,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "max_sharpe",
+    "method": "Maximum Sharpe ratio",
+    "category": "return_optimized",
+    "weights": {
+      "us_small_cap": 0.027905383616148374,
+      "us_value": 0.3456287984082405,
+      "emerging_markets": 0.05126192482153795,
+      "short_treasuries": 0.29938976763365693,
+      "long_treasuries": 0.14992708536336857,
+      "reits": 0.08814903186379106,
+      "gold": 0.03773800829325669
+    },
+    "expected_return_pct": 7.416450665405258,
+    "expected_volatility_pct": 8.000362620416347,
+    "sharpe_ratio": 0.4607854468993321,
+    "effective_n": 4.966341025789031,
+    "ex_ante_tracking_error_pct": 4.187219377167925,
+    "ips_compliance": {
+      "compliant": true,
+      "violations": [],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "This is maximum Sharpe at a lower-risk-aversion setting, not the pure tangency portfolio. The default tangency point has 1.79% volatility and a Sharpe of 0.77, which is a cash-heavy corner the IPS rules out. Setting gamma to 4.235 moves along the same long-only efficient frontier until volatility reaches the 8.00% band floor. That setting lifts expected return to 7.42%, but Sharpe falls from 0.77 to 0.46. The tuning therefore buys return at a worse risk-adjusted price. It does not make this a different or better-diversified method. Ex-ante limits on return, volatility and tracking error are met, with 4.19% tracking error against the benchmark. The drawdown limit is a backtest measure and the CRO still has to check it. The IPS is ratified, so the band is the governing policy.\n\nThe portfolio is concentrated in a few assets (5.0 effective of 18, 7 held). The concentration comes from the CMA spreads, not from covariance structure. The method pushes weight toward assets whose judged return per unit of risk is highest, namely one equity style, short Treasuries as ballast, and long Treasuries, with smaller diversifying positions. That is the optimiser doing its job, but the Herfindahl of 0.244 shows how much rides on a few judged returns. Any error in those CMAs flows directly into the weights. The method does nothing to shrink or average that error, unlike the resampled frontier or Black-Litterman.\n\nIn a late-cycle regime the paper found agents favoured methods built on covariance structure over those built on return forecasts. This proposal is on the other side of that argument. Its value to a compliant ensemble is as the forecast-driven voice. It is the only candidate that expresses the CMA judge's views at full strength, so it shows what the views imply once they are held to the volatility band. If the other proposals are mostly covariance-driven, this one shows how much return the CMAs would add, and how fragile that return is.",
+    "revision_of": null,
+    "notes": "Key assumption: The judged CMAs rank assets' expected returns accurately enough, relative to their covariance, that tilting hard toward the highest return-per-risk assets adds more than the estimation error costs. Main weakness: Estimation error in the CMAs passes directly into the weights. A large share sits in one equity style and in short Treasuries, with 5.0 effective assets out of 18, so a modest error in the judged return of us_value, or in the duration premium on long Treasuries, would change the portfolio materially. Raising risk to reach the band also dropped Sharpe from 0.77 to 0.46, so the proposal is a frontier point chosen by policy, not by the optimiser's own criterion. Preferred when: When the CMAs are credibly measured and high-confidence, the regime is one where return forecasts carry information, and the IPS volatility band is the binding policy. Within the ensemble it is also preferred when the CIO wants a forecast-driven component to offset covariance-only methods that ignore valuation and return signals altogether. Invalidated if: The portfolio is the wrong choice if the CMA judge's returns for us_value, long Treasuries or REITs are materially overstated, or if the covariance estimate understates their joint downside in a late-cycle sell-off. It is also wrong if the CRO's backtest shows a drawdown breach, or if a resampled or Black-Litterman portfolio reaches similar return with materially broader diversification, which would show the concentration is estimation noise and not signal.",
+    "tuning": {
+      "parameter": "risk_aversion",
+      "value": 4.234633178429496,
+      "untuned_volatility_pct": 1.7921698088774318,
+      "reached_band": true,
+      "untuned_sharpe": 0.7688655371622274
+    }
+  }
+}

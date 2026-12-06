@@ -1,0 +1,155 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "vote",
+    "agent": "vote-resampled-efficient-frontier",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:50:44.979416Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 330,
+        "output_tokens": 1701,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.0501625,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "resampled_efficient_frontier",
+    "top_five": [
+      "cvar_minimization",
+      "inverse_volatility",
+      "black_litterman",
+      "risk_parity",
+      "tail_risk_parity"
+    ],
+    "bottom_flag": "market_cap_weight",
+    "rationale": "IPS standing: the prompt gives the IPS as ratified. The header options were draft or owner_approved with faculty sign-off outstanding, so I treat the limits as binding but note that standing is taken from the prompt. I excluded myself, and I ranked for what the CIO can build from rather than for what I would have built. 1) cvar_minimization: no hard IPS breaches, the best backtest Sharpe among the compliant portfolios (0.72), drawdown of -19.6% against the -25% limit, and a low CRO risk score (0.41). Its own proposal is candid that it is a tuned mean-CVaR point. The reviewers' point that the 8.12% return floor is an implicit historical forecast is a real caveat, but it does not undo the compliance and drawdown record, and it is a covariance and scenario method, which suits a late-cycle regime. 2) inverse_volatility: no breaches, a CRO score of 0.43, 14.8 effective assets and a -22.9% drawdown. The reviews found only slips in the numbers (34% vs 42.7% credit, the 16 vs 18 asset ceiling), no real execution error, and it is a robust, forecast-free core. 3) black_litterman: no breaches and the highest ex-ante Sharpe among the compliant portfolios (0.41), and it keeps a return-forecast voice in the ensemble. The cost is a -23.0% drawdown, thin margin to the limit, and the reviewers' point that it sits at the 8% volatility floor through tuning. 4) risk_parity: a clean equal-risk-contribution solution with no degenerate weights, per the intra-category review. Volatility of 7.56% is a minor miss of the band, and its drawdown of -20.3% is healthy. 5) tail_risk_parity: a covariance-based method with 14.4 effective assets and a CRO score of 0.42. The semicovariance narrative was criticised as muddled and the downside sample is mostly falling yields, so I place it below the others. Together these span the heuristic, return_optimized, risk_structured and non_traditional families. Why first beats fifth: cvar_minimization clears every hard limit and has a materially better backtest Sharpe (0.72 vs 0.54), whereas tail_risk_parity breaches the volatility floor and its drawdown protection is only in-sample. Flag: market_cap_weight has a -40.9% backtest drawdown against a -25% limit and the worst CRO risk score (0.80). Reviewers also noted that ETF AUM is a poor proxy for asset-class market cap, with gold at 8.1% against intermediate Treasuries at 2.7%. It is the portfolio I would least want the CIO to lean on. I did not flag adversarial_diversifier or pc_researcher, since their breaches are by design and they add orthogonal diversification value."
+  }
+}

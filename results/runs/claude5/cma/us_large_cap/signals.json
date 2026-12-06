@@ -1,0 +1,121 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "signals",
+    "agent": "us-large-cap",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:39:54.148993Z",
+    "produced_by": "script",
+    "provenance": {
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      },
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "valuation/shiller_us_equity": {
+        "run_id": "20261203T213443Z",
+        "sha256": "cd7bd92e01df213fd104d43c233311469dc988ee65ff898fa7543d4b84c87027"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      }
+    },
+    "inputs": [],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [],
+    "report_path": "reports/signals.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "us_large_cap",
+    "signals": [
+      {
+        "name": "momentum_12_1",
+        "category": "technical",
+        "value": 0.11967728444663983,
+        "score": 0.043379968735582475,
+        "rationale": "11-month return skipping the last 1, vs. its own history",
+        "source": "market/asset_returns_monthly"
+      },
+      {
+        "name": "trend",
+        "category": "technical",
+        "value": 0.007252194412843416,
+        "score": -0.23731569091515217,
+        "rationale": "price against its 10-month moving average",
+        "source": "market/asset_returns_monthly"
+      },
+      {
+        "name": "mean_reversion",
+        "category": "technical",
+        "value": 0.5348065160357907,
+        "score": -0.4126532331527524,
+        "rationale": "36-month return, inverted: a stretched run tends to revert",
+        "source": "market/asset_returns_monthly"
+      },
+      {
+        "name": "relative_momentum",
+        "category": "technical",
+        "value": 0.11967728444663983,
+        "score": 0.4444444444444444,
+        "rationale": "momentum rank against the other 17 asset classes",
+        "source": "market/asset_returns_monthly"
+      },
+      {
+        "name": "regime_fit",
+        "category": "macro",
+        "value": 0.0009627257557132084,
+        "score": 0.044455647375934736,
+        "rationale": "mean return in 163 past 'late_cycle' months vs. its unconditional mean",
+        "source": "macro/regime_history"
+      },
+      {
+        "name": "growth_alignment",
+        "category": "macro",
+        "value": -0.06149447915843569,
+        "score": -0.004472548899094729,
+        "rationale": "correlation with the growth score (-0.06) times its level today (+0.07)",
+        "source": "macro/regime_history"
+      },
+      {
+        "name": "inflation_alignment",
+        "category": "macro",
+        "value": 0.11450108241595199,
+        "score": -0.03820962435284072,
+        "rationale": "correlation with the inflation score (+0.11) times its level today (-0.33)",
+        "source": "macro/regime_history"
+      },
+      {
+        "name": "monetary_policy_alignment",
+        "category": "macro",
+        "value": 0.07034839333986581,
+        "score": -0.020186024783141316,
+        "rationale": "correlation with the monetary_policy score (+0.07) times its level today (-0.29)",
+        "source": "macro/regime_history"
+      },
+      {
+        "name": "financial_conditions_alignment",
+        "category": "macro",
+        "value": 0.3330465072592524,
+        "score": 0.024280833515626748,
+        "rationale": "correlation with the financial_conditions score (+0.33) times its level today (+0.07)",
+        "source": "macro/regime_history"
+      },
+      {
+        "name": "cape",
+        "category": "valuation",
+        "value": 40.26831471128681,
+        "score": -0.7723824278062198,
+        "rationale": "Shiller CAPE, inverted: expensive is bearish for forward return",
+        "source": "valuation/shiller_us_equity"
+      }
+    ],
+    "composite_score": -0.30147579076568154
+  }
+}
