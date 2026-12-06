@@ -20,6 +20,11 @@ the pipeline's own run files and update by themselves when a new run lands (deci
 | Best at | Analysing results: what the recommendation is, how it did out of sample, why to trust it | Teaching the process: what each agent does, what it reads and writes, how the committee decides |
 | Decision | 76 | 77 |
 
+A third template, **C. Showcase** (`uv run saa-showcase`, decision 78), is the Studio's content
+redesigned to be visual first, in the manner of an Apple product page: modular rounded cards,
+big figures, a dock of agents, sheets that slide up, and a caption instead of a paragraph
+wherever a chart can say it. It covers the same six points (below) with less text.
+
 ## The brief, point by point
 
 | Ask | A. Explorer | B. Studio |
@@ -30,12 +35,15 @@ the pipeline's own run files and update by themselves when a new run lands (deci
 | Click an agent: inputs and outputs | Partly, in the station panels | **Inputs and Outputs tabs**: the files the agent read and wrote, with their key contents (indicator scores, the 18 judged returns, each proposal's weights, the vote tally, the allocation) |
 | Click an agent: the method it represents | Role and skills | **Method tab**: what the agent decides and what scripts compute; for each portfolio method and ensemble technique, the definition and reference taken from the code's own docstrings |
 | Voting and judging among agents | Committee room (review arcs, animated Borda vote) | **Judging & voting tab**: the 15×15 peer-review matrix (click a score to read the review), the Borda ballot matrix counted ballot by ballot, the 18 CMA judges' picks against their candidates, the covariance agent's scoreboard, the CIO's ensemble scoreboard, the macro agent against its rule |
+| *C. Showcase, in short* | | Diagram: six stage cards with live mini-charts. Drag and drop: a dock of the 15 portfolio agents and 8 CIO techniques, dragged onto stages 4 and 6 or tapped on and off; any committee agent switched off in its sheet. Step: a floating play bar. Click an agent: a sheet with Method, In → Out (each file as a small chart) and Judging. Voting and judging: a bento of the Borda race, the review network, the judges' dot strips and the CIO's eight options |
 | Tools like n8n | – | **Export to n8n**: the workflow on the canvas becomes an n8n workflow, one Execute Command node per agent running that stage of the real pipeline |
 
 ## Recommendation
 
-**Use the Agent Studio (B) as the demonstration and the teaching tool, and keep the Explorer (A)
-as its companion for results.** B answers every point of the brief directly and in one place;
+**For a lecture or a first look, use the Showcase (C)**: it says the most with the least text and
+looks finished. **For hands-on teaching, where students rewire the committee and read every file,
+use the Agent Studio (B).** Keep the Explorer (A) as the companion for results. All three share one
+server, one data layer and one engine, and link to each other. B answers every point of the brief directly and in one place;
 A answers questions B does not try to: how the recommendation performed across 25 years of
 backtests, how it fares in crises, and whether its board memo can be trusted. Each links to the
 other. A class would start in the Studio (what the committee is and how it decides) and move to
@@ -71,7 +79,10 @@ the CIO's IPS repair to an edited blend, which it flags instead. These rules are
 every agent in place, the page's engine reproduces the run's vote tally exactly and its CIO's
 return, volatility and tracking error (`tests/test_studio.py`).
 
-## How to look at both
+## How to look at them
+
+All three, the Showcase first (seven tracked runs, private until shared): https://claude.ai/artifact/RY9NSAQJVrSKJJygeJ5nfv.
+
 
 A shared snapshot of both (the seven tracked runs, private until shared): https://claude.ai/artifact/TbrF9BdKT4rupcdgGD2mDi; the Studio opens
 first, and its "Explorer view" button opens the Explorer. Locally, with live updates:

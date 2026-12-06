@@ -180,5 +180,10 @@ def studio_main(argv: list[str] | None = None) -> int:
     return main([*(argv if argv is not None else sys.argv[1:]), "--page", "studio.html"])
 
 
+def showcase_main(argv: list[str] | None = None) -> int:
+    """`saa-showcase`: the same server, opening the visual Showcase (decision 78)."""
+    return main([*(argv if argv is not None else sys.argv[1:]), "--page", "showcase.html"])
+
+
 if __name__ == "__main__":
     sys.exit(main())

@@ -99,3 +99,9 @@ def test_the_n8n_export_chains_one_command_node_per_agent():
     assert macro["type"] == "n8n-nodes-base.executeCommand"
     assert "--from macro --to macro" in macro["parameters"]["command"]
     assert "--no-llm" in macro["parameters"]["command"]
+
+
+def test_the_showcase_shares_the_engine_and_links_the_other_views():
+    html = (WEB / "showcase.html").read_text(encoding="utf-8")
+    assert html.index("studio-engine.js") < html.index('src="showcase.js"')
+    assert 'href="studio.html"' in html and 'href="explorer.html' in html

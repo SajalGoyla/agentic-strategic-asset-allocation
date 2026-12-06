@@ -5,7 +5,7 @@ item lands; it is the first thing a new session should read after `CLAUDE.md`.
 
 **As of 2026-11-30: the project is complete (milestone M4 delivered).** Every item of
 `Agentic_SAA_12Week_Project_Plan.md` is done, and every question raised along the way is settled
-in `docs/decisions.md` (77 entries). Do not reopen a settled decision without new evidence; add
+in `docs/decisions.md` (78 entries). Do not reopen a settled decision without new evidence; add
 a new numbered decision that supersedes it instead.
 
 - **Pipeline:** every stage runs end to end, on Claude or free (`saa-run`, decision 66).
@@ -19,10 +19,12 @@ a new numbered decision that supersedes it instead.
   outline for a longer class version.
 - **Pipeline explorer** (decision 76, 2026-12-03): `uv run saa-explorer` for the live view
   over `results/`; a shared snapshot of the seven tracked runs at https://claude.ai/artifact/KdfkA41wywwAV6QBLtGzac.
-
 - **Agent Studio** (decision 77, proposed 2026-12-06): the demonstration the adviser described
   (process diagram, drag-and-drop agents, step-through, inputs/outputs/method per agent, voting
   and judging), `uv run saa-studio`; compared with the Explorer in `docs/visualization_proposal.md`.
+- **Showcase** (decision 78, proposed 2026-12-06): the Studio redrawn visual-first, Apple-style;
+  `uv run saa-showcase`.
+
 `main` is the only source of truth.
 
 ## By pipeline stage
