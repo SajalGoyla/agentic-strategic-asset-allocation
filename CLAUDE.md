@@ -59,6 +59,7 @@ uv run saa-backtest compare --name <n> --runs <run> <run>  # run-to-run variatio
 uv run saa-dashboard                      # Streamlit dashboard (`uv sync --extra viz`)
 uv run saa-explorer [export]             # interactive explorer; live over results/ (decision 76)
 uv run saa-studio                         # Agent Studio: n8n-style workflow demo (decision 77)
+uv run saa-showcase                       # Showcase: the visual, Apple-style edition (decision 78)
 uv run saa-contracts                      # regenerate schemas/ after changing a contract
 ```
 

@@ -1423,3 +1423,23 @@ results.
 Status: proposed to the adviser with the Explorer for comparison; the choice is his. Snapshot of
 both: https://claude.ai/artifact/TbrF9BdKT4rupcdgGD2mDi.
 
+### 78. A visual-first Showcase edition of the Studio — proposed, 2026-12-06
+The owner asked for a version that is more visual than descriptive, with a better colour theme
+and a premium, modular feel in the manner of Apple's product pages. The Showcase
+(`uv run saa-showcase`, `src/saa/explorer/web/showcase.{html,css,js}`) keeps the Studio's
+content and its engine (`studio-engine.js`, unchanged) and redraws it: a frosted navigation bar;
+a hero with the recommendation as an allocation ring and three figures; the six stages as
+rounded cards each carrying a live mini-chart (dimension bars, the 18 judged returns, the
+correlation heat-map, the agents' avatars, the shortlist count, the CIO's ring); a floating play
+bar; a dock of the 15 portfolio agents and 8 CIO techniques to drag onto stages 4 and 6 or tap on
+and off; a bento of the judging (Borda race, review network, judges' dot strips, the CIO's eight
+options); a what-if card with the run's ring as a ghost around the new one; and agent sheets that
+slide up with Method, In → Out and Judging, each file shown as a small chart. Colour is the
+system palette (blue, teal, orange, grey for the asset groups; one accent blue), light by
+default with a true-black dark theme; type is the system font (SF Pro on Apple devices, Inter
+elsewhere). Captions replace paragraphs; the long text the Studio shows stays one tap away.
+Checked in headless Chrome over the DevTools protocol: 13 interactions (dock toggle and drag,
+technique drop, switching an agent off, stepping, every sheet tab of every agent, the ballot
+count, a preset) with no JavaScript error. Proposed beside the Explorer and the Studio
+(`docs/visualization_proposal.md`). Snapshot of all three, the Showcase first: https://claude.ai/artifact/RY9NSAQJVrSKJJygeJ5nfv.
+
