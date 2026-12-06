@@ -1,0 +1,80 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:41:58.170775Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/gold/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/gold/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/gold/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3606,
+        "output_tokens": 2092,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0590876,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/gold/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "gold",
+    "horizon_years": 3,
+    "expected_return_pct": 6.31,
+    "volatility_pct": 17.9209,
+    "method_range": [
+      5.5149,
+      12.3146
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.75
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.25
+        }
+      ],
+      "expected_return_pct": 6.31,
+      "confidence": "low",
+      "dispersion": "wide",
+      "regime_logic": "Stage 1 calls late-cycle with stagflationary risk at only medium confidence (0.50). In principle this is gold's most supportive backdrop: above-trend inflation, a 20-30% recession probability and an eventual easing cycle that would pull real yields down. Exhibit 4 would tilt toward regime_adjusted here. I give it zero weight for three reasons. First, its +8.75% forward excess return comes from 133 late-cycle months concentrated in 2000-2012 and 2019-2023. Those were gold's secular bull phases, driven by falling real yields and dollar weakness, not by the regime label. Second, the measured macro alignment signals are all near zero (correlations of 0.03-0.14), so the regime classification has little demonstrated predictive grip on gold. Third, 12.31% nominal implies a sustained real return of roughly 9-10%, which Key consideration 5 says is a regime-change claim, not a forecast. The milder regime_fit signal (+0.14) is acknowledged by not dropping to the absolute floor.",
+      "valuation_context": "Gold has no cash flow. inverse_gordon, implied_erp_cape and yield_building_block are structurally inapplicable and correctly unavailable, and survey_consensus has no gold series. The lens is real yields (DFII10), inflation expectations (T5YIFR) and the dollar. Restrictive real rates, with monetary_policy at -0.29, mean a high opportunity cost of holding a zero-coupon asset (Key consideration 2), and that cost is not yet falling. After a strong 3-year run (+20.7% a year) and a sharp 1-year reversal (-14.4%, -31% drawdown), price is not cheap relative to real yields, even allowing for the structural bid from price-insensitive central-bank reserve buying (Key consideration 3). That buying is absent from pre-2010 history and is the main reason I do not push all the way to the floor. historical_erp is also mis-specified for gold. It adds the 4.22% T-bill as if gold earned it, when gold actually carries a small negative storage cost. Its 4.47% 'premium' is a 1990-2026 price trend that started from a depressed 1990s base, not a compensated risk premium. Long-run real return near zero, plus roughly 2.3-2.5% expected inflation, points to a nominal 3-4%. That is below the admissible floor of 5.51, so the estimate is pulled toward the floor.",
+      "signal_alignment": "The signals confirm a low-end estimate. The composite is -0.35, with trend at -0.84 (price below its 10-month average), relative momentum at -0.89 (near the bottom of the 18 assets), 12-1 momentum at -0.46 and mean reversion at -0.43, the last flagging that the 3-year run has room to unwind further. The macro alignment signals are essentially zero and do not offset this; only regime_fit (+0.14) is mildly positive. Technical signals mainly inform the first year of a 3-year horizon, so I use them to justify the low end rather than to go below the method range, which the contract forbids anyway.",
+      "rationale": "I chose a custom blend of 75% bl_equilibrium (5.51) and 25% historical_erp (8.69), giving 6.31%. I discarded regime_adjusted (12.31) because it depends on gold's bull-phase history and implies an implausible sustained real return. The auto-blend (8.83) was not accepted: it weights the methods by self-stated confidence with no view on their fit for an asset without a yield, and it gives regime_adjusted 31%. BL anchors the estimate because its small +1.29% implied excess return is consistent with gold's low correlation to the equity-heavy market (about -0.02 to US large cap). Gold earns its place through diversification, not return (Key consideration 4). Risk-based PC methods will weight gold for that reason, and this CMA should not be inflated to make return-based optimisers agree with them. A 25% share of historical_erp acknowledges the post-2010 structural demand from central banks and the stagflation-hedge optionality in the current regime. The resulting 6.31% still implies a real return of roughly 3.5-4%. That is above gold's long-run near-zero real return, but the hard range floor of 5.51 prevents going lower, so the estimate sits near the bottom of the admissible range. Confidence is low: all three candidates are weak proxies for an asset with no cash flow, dispersion is wide at 6.8pp, and volatility of 17.92% dwarfs the estimate. The governing IPS (config/ips.yaml) is reported as ratified for this run."
+    }
+  }
+}

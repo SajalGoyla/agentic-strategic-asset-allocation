@@ -1,0 +1,183 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "peer_review",
+    "agent": "review-inverse-variance",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:49:54.619921Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/volatility_targeting/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/volatility_targeting/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3890,
+        "output_tokens": 3423,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.05052,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1452671794
+  },
+  "body": {
+    "reviewer_agent_id": "inverse_variance",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "volatility_targeting",
+    "reviewed_category": "heuristic",
+    "kind": "intra_category",
+    "strengths": [
+      "The execution is internally consistent. 17 equal weights of about 5.88% sum to roughly 100%, the effective N of 17.0 matches an equal-weight book, and cash is correctly the residual, held at zero.",
+      "The no-leverage cap is handled correctly. When the 12-month volatility of the equal-weight book is below the 10% target, the scale factor exceeds 1 and is clipped to 100% invested. The ex-ante volatility of 8.89% below the 10% midpoint is what that mechanism produces.",
+      "Ex-ante volatility (8.89%) and backtest volatility (8.90%) agree almost exactly. The shrunk covariance describes this weighting's realised volatility well, so the volatility inputs are not degenerate.",
+      "The proposal is candid about its limits. It says the 0.38 Sharpe comes from CMAs the method never read, so it is no evidence of skill. It also states that the drawdown limit is a backtest measure it cannot claim to meet, and it names its own invalidation condition.",
+      "Its description of the tracking error source is accurate. The active weights reconcile: 60% benchmark US large cap against 5.9% held, about 17.6% real assets, and about +7.1% in fixed income. The 4.39% tracking error sits inside the 6% budget.",
+      "It needs no CMAs, so it carries no return-forecast estimation error. It also holds all 17 risky assets, so it is not driven by one covariance entry."
+    ],
+    "weaknesses": [
+      "The volatility-targeting overlay is inactive. With the 100% cap binding, the book is static equal weight with no cash buffer. The late-cycle case rests on de-risking that occurs only after volatility has already risen, so a regime break reaches a fully invested book.",
+      "Equal weight ignores risk. About 35% in six equity assets, plus HY, EM debt, REITs and commodities, drives most of the risk contribution and gives a 0.86 benchmark beta. The 0.00 concentration score in the CRO report understates risk concentration, since weight diversification is not risk diversification.",
+      "Backtest drawdown of -28.14% breaches the -25% limit. The cause is correlated drawdown across pro-cyclical sleeves, which a volatility-based scaler cannot address. The limit binds on the CIO's final portfolio, so this candidate would need a cash or defensive offset to be usable.",
+      "The sizing signal is a single 12-month trailing window. Calm before a break gives the highest exposure just before the loss, which is worst in a late-cycle reversal. The same equal-weight book is also exposed to a stock-bond sell-off, with no hedge.",
+      "About 24% sits in rate- and inflation-sensitive bonds, plus gold and commodities, with no cash. The case does not say whether these offset each other in a stagflation or rate-shock scenario. The CRO notes that 1970s-type episodes are outside the sample.",
+      "Using 12-month realised volatility to scale the book and a full-history shrunk covariance to report ex-ante volatility are two different risk estimators. The proposal does not reconcile them, so the 8.89% ex-ante figure is not the number that actually determined the scale factor."
+    ],
+    "technical_errors": [
+      "The case claims the method lands inside the 8-12% band 'without tuning' and credits the targeting. With the cap binding, the scale factor is 1, so the 8.89% is just the covariance of an equal-weight book. The targeting contributes nothing to where it lands.",
+      "The case says a volatility spike would 'cut risk assets mechanically and move weight into cash', and that the method works as designed. The proposed book holds zero cash, so this describes a hypothetical future behaviour, not the submitted portfolio. The scaler also shrinks the whole book proportionally, including short Treasuries and bonds, not only the risk assets.",
+      "The tracking error is called a 'deliberate active bet' while the same text says no forecast supports it. It is a by-product of equal weighting against a 60/30/10 benchmark, not a chosen position."
+    ],
+    "score": 0.5,
+    "rationale": "As an audit of execution within the heuristic family, the mechanics are sound. The weights, the cap handling, the effective N and the active-weight arithmetic all reconcile, and the volatility inputs are consistent between ex-ante and backtest. This is not a degenerate-input case. The method is behaving as designed, but in this window the cap binds, so it collapses to static equal weight and its distinguishing feature, volatility-triggered de-risking, is not working. The proposal's own invalidation condition is met: the backtest drawdown is -28.14% against the -25% limit, with 0.86 beta and no cash buffer. Several framing claims also overstate what the method delivers, namely landing in the band through targeting and de-risking into cash. These are narrative inaccuracies, not calculation errors. The breach does not disqualify it, since the limit binds only on the final portfolio. It is a transparent, diversified, forecast-free candidate, but its protective mechanism is dormant in this regime and its risk is concentrated in pro-cyclical sleeves. Hence a middling score of 0.5."
+  }
+}

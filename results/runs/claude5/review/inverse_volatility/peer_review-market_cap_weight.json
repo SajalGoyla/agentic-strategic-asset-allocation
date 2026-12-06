@@ -1,0 +1,179 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "peer_review",
+    "agent": "review-inverse-volatility",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:49:54.624222Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/market_cap_weight/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/market_cap_weight/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3788,
+        "output_tokens": 3261,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.048696,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1452671794
+  },
+  "body": {
+    "reviewer_agent_id": "inverse_volatility",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "market_cap_weight",
+    "reviewed_category": "heuristic",
+    "kind": "intra_category",
+    "strengths": [
+      "Execution is internally consistent. Weights sum to about 100%, and the quoted active weights imply a 60/30/10 benchmark (large-cap 49.3+10.7, intermediate Treasuries 2.7+27.3, IG corporates 2.0+8.0). Equity of about 73%, US equity of about 67%, fixed income of about 11% and active real assets of +12.5% all reconcile with the table.",
+      "Ex-ante volatility (11.77%) and backtest volatility (11.81%) agree almost exactly. The covariance used for the ex-ante statistics is therefore not distorting anything, and the 7.0 effective assets matches a concentrated size-weighted book rather than a singular-matrix artefact.",
+      "The proposal is honest about its limits. It does not oversell the 0.33 Sharpe, does not claim full compliance given the drawdown breach, and correctly reads the concentration as the method's own design rather than a covariance problem. It also states clearly what would invalidate it.",
+      "It passes the ex-ante return, volatility and tracking-error limits without repair, and needs no forecast to produce its weights. That makes it a useful forecast-free reference point for the committee."
+    ],
+    "weaknesses": [
+      "The method is applied to ETF assets under management, not to asset-class market capitalisation, and the two diverge badly across asset classes. Gold at 8.1% against intermediate Treasuries at 2.7%, international sovereigns at 0.1% and fixed income at about 11% in total cannot reflect investable market values. The weights reflect product size and popularity. The 'market clears at these weights' claim holds within the equity sleeve at best.",
+      "The portfolio is effectively one large US equity position (beta 1.23, -40.86% max drawdown, composite risk score 0.80) with almost no duration ballast. In a late-cycle equity derating it breaches the ratified -25% drawdown limit by about 16 points. A core that fails the drawdown limit by this margin is a weak anchor for an ensemble, so the claim that it can serve as the compliant core is overstated.",
+      "Overlapping US equity sleeves (growth, value, small cap and the 49.3% large-cap fund) mean the 7.0 effective assets overstates real diversification. The effective number of assets counts weights, not independent risk sources.",
+      "The 'zero estimation error' framing is too strong. The method swaps forecast error for proxy error in the ETF-size mapping, and that error is large here. The case also leans on claims about other optimisers (for example, that most risk-only methods fall under the volatility floor). I cannot verify those from this proposal, so they should not carry weight.",
+      "The case for the 8.1% gold weight is only that it is a byproduct. It is also a large active real-asset bet that the method cannot defend as intended and the CIO would have to override."
+    ],
+    "technical_errors": [
+      "The case says the weights are the 18 ETFs' market values 'which the market clears at', treating ETF AUM as asset-class market capitalisation. That is not correct across asset classes, and the proposal's own notes concede the distortion (gold 8.1% vs intermediate Treasuries 2.7%). The result is a weighting by ETF size, not true cap weighting, so it should not be presented as the equilibrium portfolio or as the proxy Black-Litterman reverse-optimises.",
+      "The statement that the method 'inherits no estimation error' conflicts with the stated key assumption that ETF sizes are a reasonable proxy for market capitalisation. Near-zero weights (commodities 0.1%, international sovereigns 0.1%) and a 49.3% single-fund weight show that assumption failing for several assets, which is the degenerate-input signature for this method."
+    ],
+    "score": 0.4,
+    "rationale": "As a size-weighted baseline the execution is arithmetically clean and the proposer is candid. The ex-ante and backtest volatilities agree, the IPS ex-ante limits pass, and the effective-asset count follows from the weights. The score is held down because the input is the problem: ETF AUM is used as a stand-in for asset-class market cap, and it produces implausible cross-asset weights (gold above intermediate Treasuries, about 11% fixed income, 0.1% in international sovereigns). The result is a roughly 73% equity portfolio with a -40.86% drawdown, a 16-point breach of the ratified limit, in a late-cycle regime, so the 'compliant core' claim is hard to sustain. Its remaining value is as a forecast-free reference point and a diversifying input to the ensemble, and the CIO should not treat it as the true market portfolio."
+  }
+}
