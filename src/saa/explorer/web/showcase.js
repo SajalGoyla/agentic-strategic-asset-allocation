@@ -176,24 +176,60 @@ const rows = (items, {max, d = 1, unit = '%', c} = {}) => { const m = max ?? Mat
   return `<div class="rows">${items.map(([l, v, col]) => `<div class="row"><span>${esc(l)}</span><div class="t"><i style="width:${100 * Math.abs(v) / m}%;--c:${col || c || 'var(--accent)'};background:var(--c)"></i></div><span class="v">${num(v) ? f(v, d) + unit : '–'}</span></div>`).join('')}</div>`; };
 const scoreCol = s => s >= 0.7 ? 'var(--blue)' : s < 0.4 ? 'var(--orange)' : 'var(--grey)';
 const weightRows = (w, n = 18) => rows(Object.entries(w || {}).filter(([, v]) => v > 0.0005).sort((a, z) => z[1] - a[1]).slice(0, n).map(([a, v]) => [short(a), 100 * v, GC[S.groupOf[a]]]), {d: 1});
-function scatter(ev) {
-  const pts = ev.ids.map(id => ({id, ...ev.version(id)})).filter(p => num(p.vol_pct));
-  if (!pts.length) return '';
-  const W = 520, H = 280, m = 34, vx = pts.map(p => p.vol_pct), ry = pts.map(p => p.return_pct);
-  const x0 = Math.min(4, ...vx), x1 = Math.max(14, ...vx) + 0.5, y0 = Math.floor(Math.min(...ry) - 0.3), y1 = Math.ceil(Math.max(...ry) + 0.3);
-  const X = v => m + (W - 2 * m) * (v - x0) / (x1 - x0), Y = v => H - m - (H - 2 * m) * (v - y0) / (y1 - y0), ips = S.meta.ips;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Candidates by risk and return"><rect x="${X(ips.vol_min_pct)}" y="${m - 10}" width="${X(ips.vol_max_pct) - X(ips.vol_min_pct)}" height="${H - 2 * m + 10}" rx="8" fill="color-mix(in srgb, var(--green) 12%, transparent)"/>
-    <text x="${(X(ips.vol_min_pct) + X(ips.vol_max_pct)) / 2}" y="${m + 4}" text-anchor="middle" font-size="11" fill="var(--soft)">IPS volatility band</text>
-    <line x1="${m}" x2="${W - m}" y1="${H - m}" y2="${H - m}" stroke="var(--line)"/><text x="${W - m}" y="${H - 10}" text-anchor="end" font-size="11" fill="var(--soft)">volatility %</text><text x="${m}" y="${m - 16}" font-size="11" fill="var(--soft)">expected return %</text>
-    ${[x0, (x0 + x1) / 2, x1].map(v => `<text x="${X(v)}" y="${H - m + 14}" text-anchor="middle" font-size="10.5" fill="var(--faint)">${f(v, 0)}</text>`).join('')}${[y0, y1].map(v => `<text x="${m - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="10.5" fill="var(--faint)">${f(v, 0)}</text>`).join('')}
-    ${pts.map(p => `<g><circle cx="${X(p.vol_pct)}" cy="${Y(p.return_pct)}" r="${ev.tally.shortlist.includes(p.id) ? 9 : 6.5}" fill="${FAM[famOf(p.id)] || 'var(--grey)'}" stroke="${p.compliant ? 'var(--card)' : 'var(--red)'}" stroke-width="2"><title>${esc(mname(p.id))}: ${pct(p.return_pct, 2)} at ${pct(p.vol_pct, 2)} vol${p.compliant ? '' : ', breaches the IPS'}</title></circle><text x="${X(p.vol_pct) + 10}" y="${Y(p.return_pct) + 4}" font-size="10.5" fill="var(--soft)">${esc(INIT[p.id] || '')}</text></g>`).join('')}</svg>`;
+function niceTicks(lo, hi, n = 5) {
+  const span = hi - lo, raw = span / n, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(k => k * mag).find(k => span / k <= n) || 10 * mag;
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(6)); return {ticks: out, lo: Math.floor(lo / step) * step, hi: Math.ceil(hi / step) * step};
+}
+// Labels are placed greedily, away from every dot and every label already placed, with a thin
+// leader back to the dot; a label that cannot be placed cleanly is left to the dot's tooltip.
+function placeLabels(pts, {W, H, m, fs = 11.5}) {
+  const placed = [], boxes = pts.map(p => ({x: p.x - p.r - 2, y: p.y - p.r - 2, w: 2 * p.r + 4, h: 2 * p.r + 4}));
+  const hit = b => [...boxes, ...placed].some(o => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
+  const inside = b => b.x >= m.l && b.x + b.w <= W - 6 && b.y >= 4 && b.y + b.h <= H - m.b;
+  const out = [];
+  for (const p of [...pts].sort((a, z) => (z.priority || 0) - (a.priority || 0))) {
+    const w = p.label.length * fs * 0.56 + 4, h = fs + 4;
+    const cands = [[p.r + 5, -h / 2], [-p.r - 5 - w, -h / 2], [p.r + 3, -p.r - h], [p.r + 3, p.r], [-w - p.r - 3, -p.r - h], [-w - p.r - 3, p.r],
+      [p.r + 22, -h / 2 - 14], [p.r + 22, -h / 2 + 14], [-w - p.r - 22, -h / 2 - 14], [-w - p.r - 22, -h / 2 + 14], [-w / 2, -p.r - h - 14], [-w / 2, p.r + 14]];
+    let done = false;
+    for (const [dx, dy] of cands) {
+      const b = {x: p.x + dx, y: p.y + dy, w, h};
+      if (inside(b) && !hit(b)) { placed.push(b); out.push({p, b, lead: Math.abs(dx) > p.r + 8 || Math.abs(dy) > p.r + 8}); done = true; break; }
+    }
+    if (!done) out.push({p, b: null});
+  }
+  return out;
+}
+function scatter(ev, {height = 320, labels = true} = {}) {
+  const ips = S.meta.ips, pts0 = ev.ids.map(id => ({id, ...ev.version(id)})).filter(p => num(p.vol_pct));
+  if (!pts0.length) return '';
+  const W = 620, H = height, m = {l: 44, r: 16, t: 26, b: 40};
+  const xs = niceTicks(Math.min(ips.vol_min_pct - 1, ...pts0.map(p => p.vol_pct)), Math.max(ips.vol_max_pct + 1, ...pts0.map(p => p.vol_pct)));
+  const ys = niceTicks(Math.min(...pts0.map(p => p.return_pct)) - 0.2, Math.max(...pts0.map(p => p.return_pct)) + 0.2, 4);
+  const X = v => m.l + (W - m.l - m.r) * (v - xs.lo) / (xs.hi - xs.lo), Y = v => H - m.b - (H - m.t - m.b) * (v - ys.lo) / (ys.hi - ys.lo);
+  const pts = pts0.map(p => ({...p, x: X(p.vol_pct), y: Y(p.return_pct), r: ev.tally.shortlist.includes(p.id) ? 8 : 6, label: mname(p.id), priority: (ev.tally.shortlist.includes(p.id) ? 2 : 0) + (p.compliant ? 0 : 1)}));
+  const lab = labels ? placeLabels(pts, {W, H, m: {l: m.l, b: m.b}}) : [];
+  const hidden = lab.filter(l => !l.b).length;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Each portfolio by volatility and expected return">
+    <rect x="${X(ips.vol_min_pct)}" y="${m.t}" width="${X(ips.vol_max_pct) - X(ips.vol_min_pct)}" height="${H - m.t - m.b}" rx="6" fill="color-mix(in srgb, var(--green) 11%, transparent)"/>
+    <text x="${X((ips.vol_min_pct + ips.vol_max_pct) / 2)}" y="${m.t - 8}" text-anchor="middle" font-size="11.5" fill="var(--green)" font-weight="600">policy band ${ips.vol_min_pct}–${ips.vol_max_pct}%</text>
+    ${ys.ticks.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1" opacity=".6"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--faint)">${f(v, v % 1 ? 1 : 0)}%</text>`).join('')}
+    ${xs.ticks.map(v => `<text x="${X(v)}" y="${H - m.b + 16}" text-anchor="middle" font-size="11" fill="var(--faint)">${f(v, 0)}%</text>`).join('')}
+    <text x="${W - m.r}" y="${H - 6}" text-anchor="end" font-size="11.5" fill="var(--soft)">volatility →</text><text x="${m.l}" y="${12}" font-size="11.5" fill="var(--soft)">↑ expected return</text>
+    ${lab.filter(l => l.b && l.lead).map(({p, b}) => `<line x1="${p.x}" y1="${p.y}" x2="${b.x + (b.x > p.x ? 0 : b.w)}" y2="${b.y + b.h / 2}" stroke="var(--faint)" stroke-width="1" opacity=".7"/>`).join('')}
+    ${pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${FAM[famOf(p.id)] || 'var(--grey)'}" stroke="${p.compliant ? 'var(--card)' : 'var(--red)'}" stroke-width="${p.compliant ? 2 : 2.5}"><title>${esc(mname(p.id))}: ${pct(p.return_pct, 2)} return at ${pct(p.vol_pct, 2)} volatility${p.compliant ? '' : '; breaks a policy limit'}${ev.tally.shortlist.includes(p.id) ? '; shortlisted' : ''}</title></circle>`).join('')}
+    ${lab.filter(l => l.b).map(({p, b}) => `<text x="${b.x + 2}" y="${b.y + b.h - 4}" font-size="11.5" fill="var(--ink)" font-weight="${ev.tally.shortlist.includes(p.id) ? 600 : 400}">${esc(p.label)}</text>`).join('')}
+  </svg><div class="sclegend">${Object.entries(FAMN).filter(([k]) => pts.some(p => famOf(p.id) === k)).map(([k, n]) => `<span><i style="background:${FAM[k]}"></i>${esc(n)}</span>`).join('')}<span><i style="background:transparent;border:2px solid var(--red)"></i>breaks a limit</span><span><b>bold</b> = shortlisted</span>${hidden ? `<span>${hidden} more: hover a dot</span>` : ''}</div>`;
 }
 function reviewRing(ev, size = 300) {
-  const ids = ev.ids, R = size / 2 - 38, cx = size / 2, P = {};
-  ids.forEach((id, i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / ids.length; P[id] = {x: cx + R * Math.cos(a), y: cx + R * Math.sin(a)}; });
+  // Names sit outside the circle on the side they face; arcs run reviewer to reviewed.
+  const ids = ev.ids, pad = size < 320 ? 64 : 104, R = size / 2 - pad, cx = size / 2, P = {};
+  ids.forEach((id, i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / ids.length; P[id] = {x: cx + R * Math.cos(a), y: cx + R * Math.sin(a), a}; });
   const rv = on('peer_review') ? (S.b.committee?.reviews || []).filter(r => P[r.reviewer] && P[r.reviewed]) : [];
-  return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Peer reviews">${rv.map(r => { const a = P[r.reviewer], z = P[r.reviewed]; return `<path d="M${a.x},${a.y} Q${cx + ((a.x + z.x) / 2 - cx) * 0.2},${cx + ((a.y + z.y) / 2 - cx) * 0.2} ${z.x},${z.y}" stroke="${scoreCol(r.score)}" stroke-width="${1.2 + 2.6 * r.score}" fill="none" opacity=".6"><title>${esc(mname(r.reviewer))} → ${esc(mname(r.reviewed))}: ${f(r.score, 2)}</title></path>`; }).join('')}
-    ${ids.map(id => `<circle cx="${P[id].x}" cy="${P[id].y}" r="13" fill="${FAM[famOf(id)]}" stroke="var(--card)" stroke-width="3"><title>${esc(mname(id))}</title></circle><text x="${P[id].x}" y="${P[id].y + 3.5}" text-anchor="middle" font-size="9" font-weight="600" fill="#fff">${esc(INIT[id] || '')}</text>`).join('')}
+  const fs = size < 320 ? 9.5 : 11;
+  return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Peer reviews">${rv.map(r => { const a = P[r.reviewer], z = P[r.reviewed]; return `<path d="M${a.x},${a.y} Q${cx + ((a.x + z.x) / 2 - cx) * 0.2},${cx + ((a.y + z.y) / 2 - cx) * 0.2} ${z.x},${z.y}" stroke="${scoreCol(r.score)}" stroke-width="${1 + 2.2 * r.score}" fill="none" opacity=".55"><title>${esc(mname(r.reviewer))} reviews ${esc(mname(r.reviewed))}: ${f(r.score, 2)}</title></path>`; }).join('')}
+    ${ids.map(id => { const p = P[id], c = Math.cos(p.a), lx = p.x + 10 * c, ly = p.y + 10 * Math.sin(p.a) + fs / 3, anchor = Math.abs(c) < 0.25 ? 'middle' : c > 0 ? 'start' : 'end';
+      return `<circle cx="${p.x}" cy="${p.y}" r="6" fill="${FAM[famOf(id)]}" stroke="var(--card)" stroke-width="2"><title>${esc(mname(id))}</title></circle><text x="${lx}" y="${ly + (Math.abs(c) < 0.25 ? Math.sign(Math.sin(p.a)) * 6 : 0)}" text-anchor="${anchor}" font-size="${fs}" fill="var(--soft)">${esc(mname(id))}</text>`; }).join('')}
     ${rv.length ? '' : `<text x="${cx}" y="${cx}" text-anchor="middle" font-size="13" fill="var(--soft)">Peer review is off</text>`}</svg>`;
 }
 function judgeStrips(n = 18) {
@@ -217,11 +253,11 @@ function ballotMatrix(ev) {
   if (!on('vote')) return '<p class="note">The vote is switched off.</p>';
   const cols = ev.tally.ranked, voters = S.b.committee.ballots.filter(v => S.pc.has(v.voter));
   const cell = p => p > 0 ? `color-mix(in srgb, var(--orange) ${12 + 16 * p}%, var(--card))` : p < 0 ? 'color-mix(in srgb, var(--red) 30%, var(--card))' : 'var(--card2)';
-  return `<div style="overflow-x:auto"><div class="mx" style="grid-template-columns:112px repeat(${cols.length},minmax(26px,1fr));min-width:${112 + 28 * cols.length}px">
-    <span></span>${cols.map(c => `<span class="hd">${av(c, ev.tally.shortlist.includes(c) ? 'sl' : '')}</span>`).join('')}
+  return `<div style="overflow-x:auto"><div class="mx" style="grid-template-columns:128px repeat(${cols.length},minmax(30px,1fr));min-width:${128 + 32 * cols.length}px">
+    <span></span>${cols.map(c => `<span class="vh ${ev.tally.shortlist.includes(c) ? 'sl' : ''}" title="${esc(mname(c))}${ev.tally.shortlist.includes(c) ? ', shortlisted' : ''}">${esc(mname(c))}</span>`).join('')}
     ${voters.map(v => { const p = ballotPoints(v); return `<span class="lab">${esc(mname(v.voter))}</span>${cols.map(c => `<span style="background:${c === v.voter ? 'transparent' : cell(p[c] || 0)}" title="${esc(mname(v.voter))} → ${esc(mname(c))}: ${p[c] || 0}">${p[c] ? p[c] : c === v.voter ? '·' : ''}</span>`).join('')}`; }).join('')}
     <span class="lab tot">Points</span>${cols.map(c => `<span class="tot">${ev.tally.points[c]}</span>`).join('')}</div></div>
-    <p class="fx" style="margin-top:8px">Rows are voters, columns the candidates in final order; a dot marks an agent's own column (no self-votes); a green dot on an avatar marks the shortlist.</p>`;
+    <p class="fx" style="margin-top:8px">Rows are voters, columns the candidates in final order; a dot marks an agent's own column (no self-votes); shortlisted names in bold.</p>`;
 }
 function composite(ev) {
   if (!on('vote')) return '<p class="note">Without the vote, candidates rank on the metric score alone.</p>';
@@ -234,7 +270,7 @@ function composite(ev) {
 function reviewMatrix(ev) {
   if (!on('peer_review')) return '<p class="note">Peer review is switched off.</p>';
   const ids = ev.ids, rv = S.b.committee.reviews.filter(r => S.pc.has(r.reviewer) && S.pc.has(r.reviewed));
-  return `<div style="overflow-x:auto"><div class="mx" style="grid-template-columns:112px repeat(${ids.length},minmax(26px,1fr));min-width:${112 + 28 * ids.length}px"><span></span>${ids.map(c => `<span class="hd">${av(c)}</span>`).join('')}
+  return `<div style="overflow-x:auto"><div class="mx" style="grid-template-columns:128px repeat(${ids.length},minmax(30px,1fr));min-width:${128 + 32 * ids.length}px"><span></span>${ids.map(c => `<span class="vh" title="${esc(mname(c))}">${esc(mname(c))}</span>`).join('')}
     ${ids.map(r => `<span class="lab">${esc(mname(r))}</span>${ids.map(c => { const x = rv.find(q => q.reviewer === r && q.reviewed === c); return x ? `<span data-rv="${esc(r)}|${esc(c)}" style="background:color-mix(in srgb, ${scoreCol(x.score)} 40%, var(--card));cursor:pointer" title="${esc(mname(r))} reviews ${esc(mname(c))}: ${f(x.score, 2)}">${f(x.score, 1).replace(/^0/, '')}</span>` : '<span></span>'; }).join('')}`).join('')}</div></div>
     <p class="fx" style="margin-top:8px">Rows review columns. Tap a score to read the review.</p><div id="rvtext"></div>`;
 }
@@ -391,7 +427,12 @@ function renderTransport(ev) {
 }
 function renderNow(ev) {
   const ids = steps(), cur = ids[S.step], el = $('#now');
-  if (!cur) { el.innerHTML = `<div><span class="stepno">Step through the process</span><h3>Eleven agents, one after another.</h3><p class="story">Press play, or use ← and →. Each step lights the agent on the map, sends its files along the wires, and shows here what came in and what went out, with this run's own numbers.</p></div><div>${scatter(ev)}</div>`; return; }
+  if (!cur) {
+    el.innerHTML = `<div><span class="stepno">Step through the process</span><h3>Eleven agents, one after another.</h3><p class="story">Press play, or use ← and →. Each step lights the agent on the map, sends its files along the wires, and shows here what came in and what went out, with this run's own numbers.</p></div>
+      <ol class="steplist">${ids.map((id, i) => { const st = stageOf(id); return `<li><button data-go="${i}" style="--c:${st.c}"><span class="sn">${i + 1}</span><span class="st">${esc(AG[id].name)}<small>${esc(st.name)}</small></span>${AG[id].kind === 'llm' ? IC.spark : AG[id].kind === 'script' ? IC.gear : IC.doc}</button></li>`; }).join('')}</ol>`;
+    el.querySelectorAll('[data-go]').forEach(x => x.onclick = () => go(+x.dataset.go));
+    return;
+  }
   const st = stageOf(cur), [t, s] = story(cur, ev);
   el.innerHTML = `<div><span class="stepno">Step ${S.step + 1} of ${ids.length} · stage ${st.n}, ${esc(st.name)}</span><h3>${esc(t)}</h3><p class="story">${esc(s)}</p>
     <p style="margin-top:12px">${KIND_BADGE(AG[cur].kind)}</p><button class="play-btn open" data-open="${cur}">Open ${esc(AG[cur].name)}</button></div><div>${ioBody(cur, ev, true)}</div>`;
@@ -433,8 +474,8 @@ function renderBento(ev) {
   const g = b.cio?.grounding;
   const risk = ev.ids.map(i => [mname(i), ev.byId[i].risk.score || 0, ev.version(i).compliant ? 'var(--green)' : 'var(--red)']).sort((x, z) => z[1] - x[1]);
   $('#bento').innerHTML = `
-    <div class="bx w4" data-open="vote"><p class="k">Borda vote</p><h3>${on('vote') ? `${esc(mname(ev.tally.ranked[0]))} leads with ${ev.tally.points[ev.tally.ranked[0]]} points.` : 'The vote is off.'}</h3><div id="race">${race(ev, S.race)}</div><button class="play-btn" id="recount">Count the ballots one by one</button></div>
-    <div class="bx w2" data-open="peer_review"><p class="k">Peer review</p><div class="big">${rv.length ? f(rv.reduce((s, x) => s + x.score, 0) / rv.length, 2) : '–'}</div><p class="k">mean score across ${rv.length} reviews</p><div class="fig">${reviewRing(ev)}</div><p class="fx"><span style="color:var(--blue)">—</span> ≥ 0.7 · <span style="color:var(--grey)">—</span> 0.4–0.7 · <span style="color:var(--orange)">—</span> below 0.4</p></div>
+    <div class="bx w3" data-open="vote"><p class="k">Borda vote</p><h3>${on('vote') ? `${esc(mname(ev.tally.ranked[0]))} leads with ${ev.tally.points[ev.tally.ranked[0]]} points.` : 'The vote is off.'}</h3><div id="race">${race(ev, S.race)}</div><button class="play-btn" id="recount">Count the ballots one by one</button></div>
+    <div class="bx w3" data-open="peer_review"><p class="k">Peer review</p><div class="big">${rv.length ? f(rv.reduce((s, x) => s + x.score, 0) / rv.length, 2) : '–'}</div><p class="k">mean score across ${rv.length} reviews</p><div class="fig" style="max-width:440px;margin:0 auto;width:100%">${reviewRing(ev, 400)}</div><p class="fx"><span style="color:var(--blue)">—</span> ≥ 0.7 · <span style="color:var(--grey)">—</span> 0.4–0.7 · <span style="color:var(--orange)">—</span> below 0.4</p></div>
     <div class="bx w6" data-open="vote" data-tab="judging"><p class="k">Every ballot</p><h3>Who voted for whom.</h3>${ballotMatrix(ev)}</div>
     <div class="bx w3" data-open="vote" data-tab="judging"><p class="k">From points to the shortlist</p><h3>Vote plus metric.</h3>${composite(ev)}</div>
     <div class="bx w3" data-open="cma_judge"><p class="k">18 forecast judges</p><div class="big">${sgn(shift, 2)}<span style="font-size:20px"> pp</span></div><p class="k">from the rule-based blend, on average</p>${judgeStrips(10)}</div>
@@ -477,7 +518,7 @@ function groupDiff(a, z) {
 }
 function renderWhatIf(ev) {
   const b = S.b, r = ev.result, run = b.cio, el = $('#whatif-body');
-  const chg = (k, d = 2, good = 1) => { if (!run || r.exact) return ''; const x = r[k] - run[k]; if (Math.abs(x) < 0.005) return ''; return `<span class="chg ${(x > 0) === (good > 0) ? 'up' : 'down'}">${sgn(x, d)}</span>`; };
+  const chg = (k, d = 2, good = 1) => { if (!run || r.exact) return ''; const x = r[k] - run[k]; if (Math.abs(x) < 0.005) return ''; return `<span class="chg ${good === 0 ? 'neu' : (x > 0) === (good > 0) ? 'up' : 'down'}">${sgn(x, d)}</span>`; };
   const presets = `<p class="k" style="font-size:14px;color:var(--soft)">Try</p><div class="presets">${PRESETS.map(([n], i) => `<button class="preset" data-p="${i}">${esc(n)}</button>`).join('')}<button class="preset" id="wreset">Reset to the run</button></div>`;
   const ch = changes(ev);
   const chHtml = ch.length ? `<div class="changes">${ch.map(([c, i, t]) => `<div class="chg-row"><i style="--c:${c}">${i}</i><span>${esc(t)}</span></div>`).join('')}</div>` : '<p class="note">Nothing changed yet. Tap agents in the dock above, or try a preset.</p>';
@@ -489,9 +530,9 @@ function renderWhatIf(ev) {
     ...(!r.exact ? [['var(--grey)', 'i', 'Recomputed in the page from this run’s forecasts, risk model and ballots. No agent re-runs; drawdown is not re-tested.']] : []),
   ];
   el.innerHTML = `<div class="wcard" style="align-items:center"><div style="width:min(100%,320px)">${donut(r.weights, {ghost: r.exact ? null : run?.weights, center: `<text x="150" y="146" text-anchor="middle" font-size="40" font-weight="700" fill="var(--ink)">${pct(r.return_pct, 1)}</text><text x="150" y="170" text-anchor="middle" font-size="13" fill="var(--soft)">${r.exact ? 'as the run decided' : 'your committee'}</text>`})}</div>
-      <div class="chips">${legend(r.weights)}</div>${r.exact ? '' : '<p class="note">Outer ring: the run as it was.</p>'}<div style="width:100%">${groupDiff(run.weights, r.weights)}</div></div>
+      <div class="chips">${legend(r.weights)}</div>${r.exact ? '' : '<p class="note">Outer ring: the run as it was.</p>'}${r.exact ? '' : `<div style="width:100%">${groupDiff(run.weights, r.weights)}</div>`}</div>
     <div class="wcard"><h3 style="font-size:24px">${r.exact ? 'As the run decided.' : 'Your what-if.'}</h3>
-      <div class="deltas">${[['return_pct', 'Expected return', 2, 1], ['vol_pct', 'Volatility', 2, 0], ['te_pct', 'Tracking error vs 60/30/10', 2, -1], ['sharpe', 'Sharpe ratio', 2, 1]].map(([k, l, d, g2]) => `<div class="dl"><div class="big">${k === 'sharpe' ? f(r[k], 2) : pct(r[k], 2)}${g2 ? chg(k, d, g2) : ''}</div><p>${l}</p></div>`).join('')}</div>
+      <div class="deltas">${[['return_pct', 'Expected return', 2, 1], ['vol_pct', 'Volatility', 2, 0], ['te_pct', 'Tracking error vs 60/30/10', 2, -1], ['sharpe', 'Sharpe ratio', 2, 1]].map(([k, l, d, g2]) => `<div class="dl"><div class="big">${k === 'sharpe' ? f(r[k], 2) : pct(r[k], 2)}${chg(k, d, g2)}</div><p>${l}</p></div>`).join('')}</div>
       <div class="checks">${checks.map(([c, i, t]) => `<div class="ck"><i style="--c:${c}">${i}</i><span>${esc(t)}</span></div>`).join('')}</div>
       <p class="k" style="font-size:14px;color:var(--soft)">What changed</p>${chHtml}${presets}</div>`;
   bindPresets();
@@ -517,8 +558,11 @@ function ioBody(id, ev, compact = false) {
     case 'cma_judge': return pair(fileCard('Seven candidates per asset', judgeStrips(n)), fileCard('cma.json × 18: judged minus blend', rows(b.cma.slice(0, n).map(x => [short(x.asset), x.final_pct - x.blend_pct, x.final_pct < x.blend_pct ? 'var(--orange)' : 'var(--blue)']), {d: 2, unit: ''}), 'points a year'));
     case 'covariance': return pair(fileCard('Five estimators, scored out of sample', rows((b.covariance?.validation || []).map(v => [cap(v.method), v.abs_log_error, v.method === b.covariance.method ? 'var(--accent)' : 'var(--grey)']), {d: 3, unit: ''}), 'mean |log(realised / forecast)|; lower is better'),
       fileCard(`covariance.json: ${cap(b.covariance?.method)}`, `<div class="heat">${(b.covariance?.corr || []).flatMap(r => r.map(x => `<i style="background:color-mix(in srgb, ${x >= 0 ? 'var(--teal)' : 'var(--orange)'} ${Math.round(100 * Math.abs(x))}%, var(--card))"></i>`)).join('')}</div>`, 'correlations: teal together, orange opposite') + (compact ? '' : fileCard('Volatility by asset', rows(Object.entries(b.covariance?.vols_pct || {}).sort((a, z) => z[1] - a[1]).map(([a, v]) => [short(a), v, GC[S.groupOf[a]]]), {d: 1}))));
-    case 'pc': return pair(fileCard('cma.json × 18', rows(b.cma.slice(0, n).map(a => [short(a.asset), a.final_pct, GC[S.groupOf[a.asset]]]), {d: 1})) + fileCard('covariance.json', `<b>${esc(cap(b.covariance?.method))}</b>`), fileCard(`${ev.ids.length} portfolios`, scatter(ev), 'bigger dots are shortlisted; a red ring breaches the policy'));
-    case 'cro': return pair(fileCard(`${ev.ids.length} portfolios`, scatter(ev)), fileCard('cro_report × 15: risk scores', rows(ev.ids.map(i => [mname(i), ev.byId[i].risk.score || 0, ev.version(i).compliant ? 'var(--green)' : 'var(--red)']).sort((x, z) => z[1] - x[1]).slice(0, n), {max: 1, d: 2, unit: ''})));
+    case 'pc': { const comp = ev.ids.filter(i => ev.version(i).compliant).length;
+      const L = fileCard('cma.json × 18', rows(b.cma.slice(0, n).map(a => [short(a.asset), a.final_pct, GC[S.groupOf[a.asset]]]), {d: 1})) + fileCard('covariance.json', `<b>${esc(cap(b.covariance?.method))}</b>`);
+      const R = fileCard(`pc_proposal.json × ${ev.ids.length}`, `<div class="kv"><div><b>${ev.ids.length}</b><span>portfolios</span></div><div><b>${comp}</b><span>inside every limit</span></div><div><b>${ev.ids.length - comp}</b><span>break one</span></div></div>${compact ? '' : `<div class="avs" style="margin-top:10px">${ev.ids.map(i => av(i)).join('')}</div>`}`);
+      return pair(L, R) + (compact ? '' : `<div class="file" style="margin-top:12px"><span class="fn">Where each portfolio lands</span>${scatter(ev)}</div>`); }
+    case 'cro': return pair(fileCard(`pc_proposal.json × ${ev.ids.length}`, `<div class="avs">${ev.ids.map(i => av(i)).join('')}</div>`, 'each portfolio’s weights and its backtest'), fileCard('cro_report × 15: risk scores', rows(ev.ids.map(i => [mname(i), ev.byId[i].risk.score || 0, ev.version(i).compliant ? 'var(--green)' : 'var(--red)']).sort((x, z) => z[1] - x[1]).slice(0, n), {max: 1, d: 2, unit: ''}), 'green: inside every limit · red: breaks one')) + (compact ? '' : `<div class="file" style="margin-top:12px"><span class="fn">Where each portfolio lands</span>${scatter(ev)}</div>`);
     case 'peer_review': return pair(fileCard('Proposals and risk reports', `<div class="avs">${ev.ids.map(i => av(i)).join('')}</div>`, 'two reviews per agent'), fileCard('peer_review × 30', reviewRing(ev, 260)));
     case 'vote': return pair(fileCard('Ballots', `<div class="big">${ev.tally.ballots}</div><p class="note">top five each, 5 to 1 points; one flag, −2</p>`), fileCard('vote_tally.json', race(ev)));
     case 'revision': return pair(fileCard('The shortlist and its reviews', `<div class="avs">${ev.tally.shortlist.map(i => av(i, 'sl')).join('')}</div>`), fileCard('pc_proposal-revised.json', dumbbells(ev)));
