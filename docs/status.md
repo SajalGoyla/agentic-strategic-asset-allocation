@@ -5,7 +5,7 @@ item lands; it is the first thing a new session should read after `CLAUDE.md`.
 
 **As of 2026-11-30: the project is complete (milestone M4 delivered).** Every item of
 `Agentic_SAA_12Week_Project_Plan.md` is done, and every question raised along the way is settled
-in `docs/decisions.md` (78 entries). Do not reopen a settled decision without new evidence; add
+in `docs/decisions.md` (79 entries). Do not reopen a settled decision without new evidence; add
 a new numbered decision that supersedes it instead.
 
 - **Pipeline:** every stage runs end to end, on Claude or free (`saa-run`, decision 66).

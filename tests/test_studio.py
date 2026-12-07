@@ -82,23 +82,17 @@ def test_the_engine_reproduces_the_runs_vote_and_cio():
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
-def test_the_n8n_export_chains_one_command_node_per_agent():
+@pytest.mark.skipif(not REFERENCE.exists(), reason="tracked runs not present")
+def test_an_edit_is_compared_with_the_blend_before_the_policy_repair():
+    """Otherwise any edit at all would look as if it lowered volatility below the floor."""
+    b = run_bundle(REFERENCE)
     got = _engine(
-        """
-        const w = E.n8n({steps: ['data', 'macro', 'cio'], names: {data: 'Data', macro: 'Macro', cio: 'CIO'},
-          positions: {data: [0, 0], macro: [1, 1], cio: [2, 2]}, asOf: '2026-10-01', runId: 'x-n8n', free: true});
-        console.log(JSON.stringify(w));
-        """,
-        {},
+        "console.log(JSON.stringify(E.baseline(P.b, P.bench)));",
+        {"b": b, "bench": static_bundle()["benchmark"]},
     )
-    names = [n["name"] for n in got["nodes"]]
-    assert names == ["Start", "Data", "Macro", "CIO"]
-    assert got["connections"]["Start"]["main"][0][0]["node"] == "Data"
-    assert got["connections"]["Macro"]["main"][0][0]["node"] == "CIO"
-    macro = next(n for n in got["nodes"] if n["name"] == "Macro")
-    assert macro["type"] == "n8n-nodes-base.executeCommand"
-    assert "--from macro --to macro" in macro["parameters"]["command"]
-    assert "--no-llm" in macro["parameters"]["command"]
+    assert got["vol_pct"] == pytest.approx(
+        b["cio"]["repair"]["unrepaired_volatility_pct"], abs=0.01
+    )
 
 
 def test_the_showcase_shares_the_engine_and_links_the_other_views():

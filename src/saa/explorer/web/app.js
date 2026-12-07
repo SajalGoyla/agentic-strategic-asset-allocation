@@ -1,8 +1,8 @@
 {
 // ---------------------------------------------------------------- state and helpers
 const S = {meta: null, api: false, runId: null, follow: true, cache: {}, view: 'story',
-  stage: 'macro', ens: null, horizon: '12', colorBy: 'kind', scenario: null, seat: null,
-  compareId: null, free: false, sens: null, cmaAsset: null, sig: null, prevEns: null};
+  stage: 'macro', ens: null, scenario: null, seat: null,
+  compareId: null, cmaAsset: null, sig: null, prevEns: null};
 const $ = (s, r = document) => r.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const num = v => v !== null && v !== undefined && !Number.isNaN(Number(v));
@@ -11,7 +11,7 @@ const pct = (v, d = 1) => num(v) ? `${Number(v).toFixed(d)}%` : '–';
 const sgn = (v, d = 1) => num(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}` : '–';
 const nice = s => String(s ?? '').replace(/_/g, ' ');
 const cap = s => { s = nice(s); return s.charAt(0).toUpperCase() + s.slice(1); };
-const VIEWS = ['story', 'architecture', 'flow', 'committee', 'backtests', 'stress', 'trust'];
+const VIEWS = ['story', 'architecture', 'flow', 'committee', 'history', 'stress', 'trust'];
 const SHORT = {us_large_cap: 'US large', us_small_cap: 'US small', us_value: 'US value', us_growth: 'US growth',
   intl_developed: 'Intl developed', emerging_markets: 'EM equity', short_treasuries: 'Short UST',
   intermediate_treasuries: 'Interm. UST', long_treasuries: 'Long UST', ig_corporates: 'IG corporates',
@@ -30,6 +30,7 @@ const GROUPC = {equity: 'var(--cobalt)', fixed_income: 'var(--teal)', real_asset
 const short = id => SHORT[id] || S.assetName?.[id] || nice(id);
 const mname = id => METHOD[id] || cap(id);
 const run = () => S.cache[S.runId];
+const runName = id => S.meta?.runs.find(r => r.id === id)?.name || id;
 const groupOf = id => S.assetGroup?.[id] || 'other';
 const width = el => Math.max(280, el.clientWidth || 600);
 let toastTimer;
@@ -54,8 +55,8 @@ function latestId() { const r = S.meta.runs.find(x => x.status !== 'partial') ||
 function fillPicker() {
   const sel = $('#run');
   const latest = latestId();
-  sel.innerHTML = `<option value="__latest">Latest: ${esc(latest)}</option>` + S.meta.runs.map(r =>
-    `<option value="${esc(r.id)}">${esc(r.id)} · as of ${esc(r.as_of)} · ${esc(r.status)}${r.paid ? ` · $${f(r.cost_usd, 2)}` : ' · free'}</option>`).join('');
+  sel.innerHTML = `<option value="__latest">Latest: ${esc(runName(latest))}</option>` + S.meta.runs.map(r =>
+    `<option value="${esc(r.id)}">${esc(r.name)}${r.status === 'complete' ? '' : ` · ${esc(r.status)}`}</option>`).join('');
   sel.value = S.follow ? '__latest' : S.runId;
 }
 async function poll() {
@@ -71,7 +72,7 @@ async function poll() {
     fillPicker();
     await loadRun(S.runId, true);
     render();
-    toast(latest !== before ? `New run ${latest} loaded.` : `Run files changed; ${S.runId} reloaded.`);
+    toast(latest !== before ? `New run loaded: ${runName(latest)}.` : `${runName(S.runId)} reloaded.`);
   } catch (e) { /* the server may be restarting; try again next tick */ }
 }
 
@@ -87,11 +88,10 @@ function kpis() {
     [c ? pct(c.return_pct, 2) : '–', 'Expected return'],
     [c ? pct(c.vol_pct, 2) : '–', 'Expected volatility'],
     [c ? f(c.sharpe, 2) : '–', 'Sharpe ratio'],
-    [s.paid ? `$${f(s.cost_usd, 2)}` : 'Free', s.paid ? 'Model spend' : 'Rules stand in for the LLM'],
   ];
   el.innerHTML = `<div class="kpi-row">${items.map(([v, l]) => `<div class="kpi"><div class="num">${esc(v)}</div><p>${esc(l)}</p></div>`).join('')}</div>`;
 }
-const tagKind = k => S.free && k === 'llm' ? '<span class="tag t-plain">rule stand-in</span>' : `<span class="tag ${k === 'llm' ? 't-llm' : 't-script'}">${k === 'llm' ? 'LLM agent' : 'script'}</span>`;
+const tagKind = k => `<span class="tag ${k === 'llm' ? 't-llm' : 't-script'}">${k === 'llm' ? 'LLM agent' : 'script'}</span>`;
 function weightsByGroup(w) { const o = {}; for (const [k, v] of Object.entries(w || {})) { const g = groupOf(k); o[g] = (o[g] || 0) + v; } return o; }
 function groupBar(w, h = 12) {
   const g = weightsByGroup(w);
@@ -109,7 +109,7 @@ function gauge(label, value, lo, hi, {band, limit, fmt = v => pct(v, 2), note = 
 
 // ---------------------------------------------------------------- story
 function chapterData() {
-  const b = run(), bt = S.meta.backtests['semiannual-free'];
+  const b = run();
   const out = {};
   const cma = (b.cma || []).filter(a => num(a.final_pct) && num(a.blend_pct));
   if (cma.length) {
@@ -117,18 +117,9 @@ function chapterData() {
     out.shift = d.reduce((a, x) => a + x, 0) / d.length;
     out.below = d.filter(x => x < -0.005).length; out.n = d.length;
   }
-  const rows = bt?.summary?.horizons?.['12']?.per_date || [];
-  if (rows.length) {
-    const blend = rows.filter(r => r.method && r.method !== 'single_method'), single = rows.filter(r => r.method === 'single_method');
-    const mean = a => a.length ? a.reduce((s, r) => s + r.excess_return_pct, 0) / a.length : null;
-    out.blend = mean(blend); out.single = mean(single); out.nb = blend.length; out.ns = single.length;
-  }
   const llm = S.meta.architecture.stages.flatMap(s => s.agents).filter(a => a.kind === 'llm').length;
   out.llmAgents = llm;
   out.calls = Object.values(b.timing || {}).reduce((s, t) => s + (t.calls || 0), 0);
-  const sens = S.meta.backtests['sensitivity-2026-10']?.sensitivity || [];
-  out.sens9 = sens.find(r => /9/.test(r.run) && /floor/.test(r.run));
-  out.sensBase = sens.find(r => r.run === 'baseline');
   return out;
 }
 function viewStory() {
@@ -138,11 +129,9 @@ function viewStory() {
     {n: d.llmAgents, cls: '', t: 'Arithmetic in scripts, judgment in the model',
       p: `${d.llmAgents} kinds of LLM agent make choices; scripts compute every number they choose among. This run made ${d.calls} model calls.`, go: 'architecture'},
     {n: repair ? pct(repair.asset_turnover_pct ?? 0, 1) : (c ? 'none' : '–'), cls: 'o', t: 'The volatility floor shapes the portfolio',
-      p: d.sens9 && d.sensBase ? `Moved to reach the 8% floor in this run. Raise the floor to 9% and equity jumps from ${pct(d.sensBase.equity_pct, 0)} to ${pct(d.sens9.equity_pct, 0)}.` : 'How much the CIO had to move to meet the IPS volatility band.', go: 'backtests', anchor: 'playground'},
-    {n: num(d.blend) ? `${sgn(d.blend, 1)} vs ${sgn(d.single, 1)}` : '–', cls: '', t: 'Blending beats picking',
-      p: num(d.blend) ? `Average 12-month excess over 60/30/10, in points: ${d.nb} dates where the CIO blended methods against ${d.ns} where it picked one (free backtest, 2001–2025).` : 'Run a backtest to compare.', go: 'backtests'},
+      p: 'Share of the portfolio the CIO had to move to reach the policy\u2019s 8% minimum volatility.', go: 'flow'},
     {n: num(d.shift) ? `${sgn(d.shift, 2)}pp` : '–', cls: 'o', t: 'The CMA judges are cautious',
-      p: num(d.shift) ? `Average move from the rule-based blend to the judged return; ${d.below} of ${d.n} assets were set lower.` : 'Needs a paid run to see the judges at work.', go: 'architecture', stage: 'cma'},
+      p: num(d.shift) ? `Average move from the rule-based blend to the judged return; ${d.below} of ${d.n} assets were set lower.` : 'No judged forecasts in this run.', go: 'architecture', stage: 'cma'},
     {n: (b.committee?.shortlist || []).length || '–', cls: '', t: 'The committee narrows 15 to 5',
       p: `${(b.committee?.reviews || []).length} peer reviews and ${(b.committee?.ballots || []).length} Borda ballots pick the shortlist that revises before the CIO decides.`, go: 'committee'},
     {n: g ? `${g.checked - g.unsupported.length}/${g.checked}` : '–', cls: '', t: 'Every figure in the memo is checked',
@@ -162,7 +151,7 @@ function viewStory() {
 }
 function heroTitle(b) {
   const c = b.cio;
-  if (!c) return b.escalation ? `As of ${b.summary.as_of}, no portfolio met the policy, and the CIO escalated` : `Run ${b.summary.id} is incomplete`;
+  if (!c) return b.escalation ? `As of ${b.summary.as_of}, no portfolio met the policy, and the CIO escalated` : `${runName(b.summary.id)} is incomplete`;
   const top = Object.entries(weightsByGroup(c.weights)).sort((a, x) => x[1] - a[1])[0];
   return `As of ${b.summary.as_of}, the committee recommends ${pct(c.return_pct, 1)} expected return at ${pct(c.vol_pct, 1)} volatility, ${pct(100 * (top?.[1] || 0), 0)} in ${nice(top?.[0])}`;
 }
@@ -197,25 +186,22 @@ function stageSeconds(b) {
 }
 function viewArchitecture() {
   const b = run(), st = S.meta.architecture.stages, secs = stageSeconds(b), t = b.timing || {};
-  const costOf = id => id === 'committee' ? t.committee : id === 'cma' ? t.cma : t[id];
+  const filesOf = id => id === 'committee' ? t.committee : id === 'cma' ? t.cma : t[id];
   $('#v-architecture').innerHTML = `
     <h2>Six stations, each ending in a file the next one reads</h2>
     <p class="lead">Click a station to open its agents and what this run produced there. Tokens on the line are the contract files moving downstream; Replay plays the run back at its real pace, compressed.</p>
     <div class="btns"><button class="btn primary" id="replay">Replay this run</button>
-      <button class="btn ${S.free ? '' : 'on'}" id="m-paid">Paid: LLM agents</button><button class="btn ${S.free ? 'on' : ''}" id="m-free">Free: rules stand in</button>
-      <span class="meter" id="meter" aria-live="polite">$${f(b.summary.cost_usd, 2)}</span></div>
+      <span class="meter" id="meter" aria-live="polite"></span></div>
     <div class="route-wrap"><div class="route" id="route">
       <svg aria-hidden="true" id="rsvg"></svg>
-      ${st.map(s => { const c = costOf(s.id); return `<button class="station ${S.stage === s.id ? 'on' : ''}" data-stage="${s.id}">
+      ${st.map(s => { const c = filesOf(s.id); return `<button class="station ${S.stage === s.id ? 'on' : ''}" data-stage="${s.id}">
         <span class="n">Station ${s.n}</span><span class="nm">${esc(s.name)}</span><span class="q">${esc(s.question)}</span>
         <span>${[...new Set(s.agents.map(a => a.kind))].map(tagKind).join('')}</span>
-        <span class="st">${c ? `${c.calls} calls · $${f(c.cost_usd, 2)}` : 'no files'}${secs[s.id] ? ` · ${secs[s.id] < 90 ? `${f(secs[s.id], 0)}s` : `${f(secs[s.id] / 60, 1)} min`}` : ''}</span>
+        <span class="st">${c ? `${c.calls} ${c.calls === 1 ? 'call' : 'calls'}` : 'no files'}${secs[s.id] ? ` · ${secs[s.id] < 90 ? `${f(secs[s.id], 0)}s` : `${f(secs[s.id] / 60, 1)} min`}` : ''}</span>
         <span class="small">→ ${esc(s.out)}</span></button>`; }).join('')}
     </div></div>
     <div id="stagepanel" style="margin-top:18px"></div>`;
   $('#route').querySelectorAll('.station').forEach(x => x.onclick = () => { S.stage = x.dataset.stage; viewArchitecture(); $('#stagepanel').scrollIntoView({behavior: 'smooth', block: 'start'}); });
-  $('#m-paid').onclick = () => { S.free = false; viewArchitecture(); };
-  $('#m-free').onclick = () => { S.free = true; viewArchitecture(); };
   $('#replay').onclick = () => replay(b, st, secs);
   drawRouteLine(st.length);
   stagePanel();
@@ -230,16 +216,15 @@ function drawRouteLine(n) {
     ${xs.map(x => `<circle cx="${x}" cy="22" r="12" fill="var(--panel)" stroke="var(--cobalt)" stroke-width="5"/>`).join('')}`;
 }
 function replay(b, st, secs) {
-  const total = Object.values(secs).reduce((a, x) => a + x, 0) || 1, t = b.timing || {};
+  const total = Object.values(secs).reduce((a, x) => a + x, 0) || 1;
   const btns = [...document.querySelectorAll('#route .station')], meter = $('#meter');
-  let spent = 0, i = 0;
+  let i = 0;
   btns.forEach(x => x.classList.remove('lit'));
   const step = () => {
-    if (i >= st.length) { meter.textContent = `$${f(b.summary.cost_usd, 2)} · done`; return; }
+    if (i >= st.length) { meter.textContent = 'Done'; return; }
     const s = st[i], btn = btns[i];
     btn.classList.add('lit');
-    spent += (t[s.id]?.cost_usd || 0);
-    meter.textContent = `$${f(spent, 2)} · ${s.name}`;
+    meter.textContent = s.name;
     i += 1;
     setTimeout(step, Math.max(500, 9000 * (secs[s.id] || 0) / total));
   };
@@ -248,14 +233,13 @@ function replay(b, st, secs) {
 function stagePanel() {
   const b = run(), s = S.meta.architecture.stages.find(x => x.id === S.stage);
   const t = b.timing?.[S.stage === 'cma' ? 'cma' : S.stage];
-  const agents = s.agents.map(a => `<div class="panel agent ${a.kind === 'llm' && !S.free ? 'judged' : 'computed'}">
-    <h3>${esc(a.name)}</h3>${tagKind(a.kind)}${a.tier ? `<span class="tag t-plain">${esc(a.tier === 'flagship' ? 'Opus tier' : 'Sonnet tier')}</span>` : ''}
+  const agents = s.agents.map(a => `<div class="panel agent ${a.kind === 'llm' ? 'judged' : 'computed'}">
+    <h3>${esc(a.name)}</h3>${tagKind(a.kind)}${a.tier ? `<span class="tag t-plain">${esc(a.tier === 'opus' ? 'Claude Opus' : 'Claude Sonnet')}</span>` : ''}
     <p class="muted" style="margin-top:6px">${esc(a.role || 'Deterministic: computes every candidate the agents choose among.')}</p>
     <dl><dt>Writes</dt><dd><code>${esc(a.contract)}</code></dd>
-    <dt>Skills</dt><dd>${a.skills.map(k => `<details><summary>${esc(nice(k.id))}</summary><p class="small">${esc(k.summary || '')}</p></details>`).join('')}</dd>
-    ${a.free ? `<dt>Free path</dt><dd>${esc(a.free)}</dd>` : ''}</dl></div>`).join('');
+    <dt>Skills</dt><dd>${a.skills.map(k => `<details><summary>${esc(nice(k.id))}</summary><p class="small">${esc(k.summary || '')}</p></details>`).join('')}</dd></dl></div>`).join('');
   const viz = {macro: vizMacro, cma: vizCma, covariance: vizCov, pc: vizPc, committee: vizCommitteeMini, cio: vizCio}[S.stage];
-  $('#stagepanel').innerHTML = `<div class="panel zone"><p class="small">Station ${s.n}${t ? ` · ${t.files} files · ${t.calls} model calls · $${f(t.cost_usd, 2)}${t.models?.length ? ` · ${t.models.join(', ')}` : ''}` : ''}</p>
+  $('#stagepanel').innerHTML = `<div class="panel zone"><p class="small">Station ${s.n}${t ? ` · ${t.files} files · ${t.calls} model calls${t.models?.length ? ` · ${t.models.join(', ')}` : ''}` : ''}</p>
     <h2>${esc(s.name)}</h2><p class="lead">${esc(s.question)}</p>
     <div class="agents">${agents}</div><div id="stageviz">${viz ? viz(b) : ''}</div></div>`;
   if (S.stage === 'cma') bindCma();
@@ -319,7 +303,7 @@ function vizCov(b) {
     <div class="legend"><span style="--c:var(--cobalt)">Move together</span><span style="--c:var(--orange)">Move opposite</span></div><div class="scroll">${svg}</div></div>
     <div><div class="panel computed"><h3>Out-of-sample record of each estimator</h3><p class="small">Mean |log(realised ÷ forecast)| volatility error, lower is better.</p>
     <div class="rows">${val.map(v => `<div class="row"><span>${esc(nice(v.method))}</span><div class="track"><div class="bar ${v.method === c.method ? 'o' : ''}" style="width:${100 * (v.abs_log_error || 0) / maxE}%"></div></div><span class="v">${f(v.abs_log_error, 3)}</span></div>`).join('')}</div></div>
-    <div class="panel judged" style="margin-top:14px"><h3>Why ${esc(nice(c.method))} (judged)</h3><p class="text small">${esc(c.rationale || 'Free run: the default estimator.')}</p>
+    <div class="panel judged" style="margin-top:14px"><h3>Why ${esc(nice(c.method))} (judged)</h3><p class="text small">${esc(c.rationale || 'The default estimator.')}</p>
     ${c.what_would_change_it ? `<details><summary>What would change it</summary><p class="text small">${esc(c.what_would_change_it)}</p></details>` : ''}</div></div></div>`;
 }
 function vizPc(b) {
@@ -507,72 +491,18 @@ function seatPanel(b) {
     <details><summary>The agent's case</summary><p class="small text">${esc(p.rationale || '')}</p></details>`;
 }
 
-// ---------------------------------------------------------------- backtests
-function viewBacktests() {
-  const el = $('#v-backtests'), bt = S.meta.backtests, free = bt['semiannual-free']?.summary, paid = bt.paid?.summary;
-  const rows = free?.horizons?.[S.horizon]?.per_date || [], sum = free?.horizons?.[S.horizon]?.summary || {};
-  const kind = r => r.method === 'single_method' ? 'single' : 'blend';
-  const avg = a => a.length ? a.reduce((s, r) => s + r.excess_return_pct, 0) / a.length : null;
-  const bl = avg(rows.filter(r => kind(r) === 'blend')), si = avg(rows.filter(r => kind(r) === 'single'));
-  el.innerHTML = `<h2>${num(bl) && num(si) ? `When the CIO blended methods it beat 60/30/10 by ${f(bl, 1)} points a year on average; when it picked one, it trailed by ${f(Math.abs(si), 1)}` : 'Backtests'}</h2>
-    <p class="lead">The free pipeline (rules stand in for every LLM judgment, so no look-ahead) run every six months from 2001 to 2025, each recommendation held and judged on what happened next. Diamonds are the paid agent runs at the same horizon.</p>
-    <div class="btns"><button class="btn ${S.horizon === '12' ? 'on' : ''}" data-h="12">Next 12 months</button><button class="btn ${S.horizon === '36' ? 'on' : ''}" data-h="36">Next 36 months</button>
-      <button class="btn ${S.colorBy === 'kind' ? 'on' : ''}" data-c="kind">Colour: blend vs single</button><button class="btn ${S.colorBy === 'regime' ? 'on' : ''}" data-c="regime">Colour: regime</button></div>
-    <div class="kpi-row" style="margin-bottom:14px">${[[sum.dates ?? rows.length, 'Windows'], [sgn(sum.mean_excess_return_pct ?? avg(rows), 2), 'Mean excess return, points'], [pct(100 * (sum.rec_beats_bench_return_share ?? (rows.filter(r => r.excess_return_pct > 0).length / (rows.length || 1))), 0), 'Windows ahead of 60/30/10'], [`${f(sum.rec_mean_sharpe, 2)} / ${f(sum.bench_mean_sharpe, 2)}`, 'Mean Sharpe, ours / benchmark']].map(([v, l]) => `<div class="kpi"><div class="num">${esc(v)}</div><p>${esc(l)}</p></div>`).join('')}</div>
-    <div class="grid2"><div class="panel"><div class="fig" id="tm"></div><div class="legend" id="tmleg"></div></div><div class="panel" id="tmdetail"><h3>Pick a date</h3><p class="muted">Click a bar to see that recommendation against the benchmark.</p></div></div>
-    <div class="grid2" style="margin-top:18px" id="playground">${playground()}${regimesPanel()}</div>`;
-  el.querySelectorAll('[data-h]').forEach(x => x.onclick = () => { S.horizon = x.dataset.h; viewBacktests(); });
-  el.querySelectorAll('[data-c]').forEach(x => x.onclick = () => { S.colorBy = x.dataset.c; viewBacktests(); });
-  el.querySelectorAll('[data-sens]').forEach(x => x.onclick = () => { S.sens = x.dataset.sens; $('#playground').innerHTML = playground() + regimesPanel(); viewBacktestsBind(); });
-  drawTimeMachine(rows, paid?.horizons?.[S.horizon]?.per_date || [], kind);
-}
-function viewBacktestsBind() { document.querySelectorAll('[data-sens]').forEach(x => x.onclick = () => { S.sens = x.dataset.sens; $('#playground').innerHTML = playground() + regimesPanel(); viewBacktestsBind(); }); }
-function drawTimeMachine(rows, paid, kind) {
-  const box = $('#tm');
-  if (!rows.length) { box.innerHTML = '<div class="empty">No backtest summary found in results/backtests.</div>'; return; }
-  const W = width(box), H = 320, m = {l: 44, r: 12, t: 14, b: 28};
-  const t = r => Date.parse(r.as_of), t0 = Math.min(...rows.map(t)), t1 = Math.max(...rows.map(t), ...paid.map(t));
-  const vals = rows.map(r => r.excess_return_pct).concat(paid.map(r => r.excess_return_pct)), ymax = Math.ceil(Math.max(5, ...vals.map(Math.abs)));
-  const X = v => m.l + (W - m.l - m.r) * (v - t0) / (t1 - t0 || 1), Y = v => m.t + (H - m.t - m.b) * (ymax - v) / (2 * ymax);
-  const bw = Math.max(3, (W - m.l - m.r) / rows.length * 0.7);
-  const col = r => S.colorBy === 'kind' ? (kind(r) === 'blend' ? 'var(--cobalt)' : 'var(--orange)') : (REG[r.regime] || 'var(--slate)');
-  const years = []; for (let y = new Date(t0).getUTCFullYear() + 1; y <= new Date(t1).getUTCFullYear(); y += W < 520 ? 8 : 4) years.push(y);
-  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Excess return by date">
-    ${[-ymax, -ymax / 2, 0, ymax / 2, ymax].map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${sgn(v, 0)}</text>`).join('')}
-    ${years.map(y => `<text x="${X(Date.UTC(y, 0, 1))}" y="${H - 8}" text-anchor="middle">${y}</text>`).join('')}
-    ${rows.map((r, i) => `<rect data-i="${i}" x="${X(t(r)) - bw / 2}" y="${Math.min(Y(0), Y(r.excess_return_pct))}" width="${bw}" height="${Math.max(1, Math.abs(Y(0) - Y(r.excess_return_pct)))}" fill="${col(r)}" style="cursor:pointer"><title>${esc(r.as_of)}: ${sgn(r.excess_return_pct, 2)} pts, ${esc(nice(r.method))}</title></rect>`).join('')}
-    ${paid.map((r, i) => `<rect data-p="${i}" x="${X(t(r)) - 7}" y="${Y(r.excess_return_pct) - 7}" width="14" height="14" transform="rotate(45 ${X(t(r))} ${Y(r.excess_return_pct)})" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.5" style="cursor:pointer"><title>Paid run ${esc(r.as_of)}: ${sgn(r.excess_return_pct, 2)} pts</title></rect>`).join('')}
-    <text x="${m.l + 4}" y="${m.t + 10}">points ahead of 60/30/10, annualised</text></svg>`;
-  $('#tmleg').innerHTML = (S.colorBy === 'kind' ? [['var(--cobalt)', 'CIO blended methods'], ['var(--orange)', 'CIO picked one method']] : Object.entries(REG).map(([k, c]) => [c, cap(k)])).concat([['var(--ink)', 'Paid agent run (diamond)']]).map(([c, l]) => `<span style="--c:${c}">${esc(l)}</span>`).join('');
-  box.querySelectorAll('[data-i]').forEach(x => x.onclick = () => tmDetail(rows[+x.dataset.i], paid.find(p => p.as_of === rows[+x.dataset.i].as_of), false));
-  box.querySelectorAll('[data-p]').forEach(x => x.onclick = () => tmDetail(paid[+x.dataset.p], rows.find(r => r.as_of === paid[+x.dataset.p].as_of), true));
-}
-function tmDetail(r, other, isPaid) {
-  const line = (l, a, b2, d = 2) => `<tr><td>${esc(l)}</td><td class="r">${f(a, d)}</td><td class="r">${f(b2, d)}</td></tr>`;
-  $('#tmdetail').innerHTML = `<h3>${isPaid ? 'Paid agents' : 'Free pipeline'}, as of ${esc(r.as_of)}</h3><p><span class="tag t-plain">${esc(nice(r.regime))}</span><span class="tag ${r.method === 'single_method' ? 't-llm' : 't-script'}">${esc(nice(r.method))}</span></p>
-    <div class="scroll"><table><tr><th></th><th class="r">Recommendation</th><th class="r">60/30/10</th></tr>${line('Return, % a year', r.rec_return_pct, r.bench_return_pct)}${line('Volatility, %', r.rec_vol_pct, r.bench_vol_pct)}${line('Max drawdown, %', r.rec_dd_pct, r.bench_dd_pct, 1)}${line('Sharpe', r.rec_sharpe, r.bench_sharpe)}</table></div>
-    <p class="num" style="font-size:28px;margin-top:10px;color:${r.excess_return_pct >= 0 ? 'var(--good)' : 'var(--bad)'}">${sgn(r.excess_return_pct, 2)} points</p>
-    ${other ? `<p class="small">${isPaid ? 'The free pipeline' : 'The paid agents'} at this date: ${pct(other.rec_return_pct, 2)} (${sgn(other.excess_return_pct, 2)} points).</p>` : ''}
-    ${isPaid ? '<p class="small">The model has read about what followed this date, so a paid run here is a reasoning case study rather than a clean test.</p>' : ''}`;
-}
-function playground() {
-  const rows = S.meta.backtests['sensitivity-2026-10']?.sensitivity || [];
-  if (!rows.length) return '<div class="panel"><h3>Constraint playground</h3><p class="muted">Run saa-backtest sensitivity to fill this.</p></div>';
-  const base = rows.find(r => r.run === 'baseline') || rows[0], cur = rows.find(r => r.run === S.sens) || base;
-  const d = (k, dd = 1) => cur === base ? '' : ` (${sgn(cur[k] - base[k], dd)})`;
-  return `<div class="panel"><h3>Constraint playground</h3><p class="small">Each button is a tested variant of the policy, rerun through stages 4–6 on the same inputs (no interpolation between them).</p>
-    <div class="btns">${rows.map(r => `<button class="btn ${r === cur ? 'on' : ''}" data-sens="${esc(r.run)}">${esc(cap(r.run))}</button>`).join('')}</div>
-    ${groupLegend()}<div style="height:26px">${groupBarRaw(weightsFromGroups(cur))}</div>
-    <div class="kpi-row" style="margin-top:12px">${[[pct(cur.equity_pct, 0) + d('equity_pct', 0), 'Equity'], [pct(cur.return_pct, 2) + d('return_pct', 2), 'Expected return'], [f(cur.effective_n, 1) + d('effective_n'), 'Effective assets'], [pct(cur.stress_global_financial_crisis_pct, 1), '2008 replay']].map(([v, l]) => `<div class="kpi"><div class="num" style="font-size:20px">${esc(v)}</div><p>${esc(l)}</p></div>`).join('')}</div>
-    <p class="small" style="margin-top:8px">CIO ensemble: ${esc(mname(cur.ensemble))}${cur.repair ? `; repair ${esc(cur.repair)}${num(cur.repair_turnover_pct) ? `, ${pct(cur.repair_turnover_pct, 1)} moved` : ''}` : ''}.</p></div>`;
-}
-function weightsFromGroups(r) { return {equity: r.equity_pct / 100, fixed_income: r.bonds_pct / 100, real_assets: r.real_pct / 100, cash: r.cash_like_pct / 100}; }
-function regimesPanel() {
-  const rows = S.meta.backtests['regimes-2026-10']?.regimes || [];
-  if (!rows.length) return '';
-  return `<div class="panel"><h3>Force the macro call: how much does the regime matter?</h3>${groupLegend()}
-    <div class="rows">${rows.map(r => `<div class="row" style="grid-template-columns:minmax(90px,130px) minmax(0,1fr) 92px"><span>${esc(cap(r.regime))}${r.run === 'as_scored' ? ' (as scored)' : ''}</span><div>${groupBarRaw(weightsFromGroups(r))}</div><span class="v">Sharpe ${f(r.sharpe, 2)}</span></div>`).join('')}</div>
-    <p class="small" style="margin-top:8px">Equity stays within ${pct(Math.min(...rows.map(r => r.equity_pct)), 0)}–${pct(Math.max(...rows.map(r => r.equity_pct)), 0)}: the allocation is robust to the regime call.</p></div>`;
+// ---------------------------------------------------------------- history
+function viewHistory() {
+  const h12 = S.meta.history?.['12'] || [], h36 = S.meta.history?.['36'] || [];
+  const esc22 = S.meta.runs.filter(r => r.status === 'escalated');
+  const line = (l, a, z, d = 1) => `<tr><td>${esc(l)}</td><td class="r">${pct(a, d)}</td><td class="r">${pct(z, d)}</td></tr>`;
+  const card = r => { const l = h36.find(x => x.as_of === r.as_of), n = S.meta.runs.find(x => x.as_of === r.as_of)?.name || r.as_of;
+    return `<div class="panel"><h3>${esc(n)}</h3><p><span class="tag t-plain">${esc(cap(r.regime))}</span><span class="tag t-llm">${esc(mname(r.method))}</span></p>
+      <div class="scroll"><table><tr><th></th><th class="r">Agents</th><th class="r">60/30/10</th></tr>${line('Next 12 months', r.rec_return_pct, r.bench_return_pct)}${line('Worst drop in that year', r.rec_dd_pct, r.bench_dd_pct)}${l ? line('Next 36 months, a year', l.rec_return_pct, l.bench_return_pct) : ''}</table></div></div>`; };
+  $('#v-history').innerHTML = `<h2>What the agents would have held before three turning points</h2>
+    <p class="lead">The full committee, run as of each date, then held and compared with the 60/30/10 benchmark.</p>
+    <div class="grid3">${h12.map(card).join('')}${esc22.map(r => `<div class="panel"><h3>${esc(r.name)}</h3><p><span class="tag t-bad">Escalated</span></p><p class="muted">No blend of the candidates met every policy limit, so the CIO escalated instead of recommending.</p></div>`).join('')}</div>
+    <p class="small" style="margin-top:14px">The models have read about what followed these dates, and most macro series are today’s revised figures, so treat these as case studies of how the committee reasons, not as clean tests of skill.</p>`;
 }
 function axis(ticks, X) {
   // Tick labels pinned at their value, the end ones aligned inward so they stay inside the box.
@@ -580,7 +510,6 @@ function axis(ticks, X) {
     const tr = x < 5 ? 'translateX(0)' : x > 95 ? 'translateX(-100%)' : 'translateX(-50%)';
     return `<span style="position:absolute;left:${x}%;transform:${tr};white-space:nowrap">${esc(l)}</span>`; }).join('')}</div>`;
 }
-function groupBarRaw(g) { return `<div style="display:flex;height:16px;border-radius:3px;overflow:hidden">${GROUPS.map(k => g[k] ? `<i title="${nice(k)} ${pct(100 * g[k], 0)}" style="display:block;width:${100 * g[k]}%;background:${GROUPC[k]}"></i>` : '').join('')}</div>`; }
 
 // ---------------------------------------------------------------- stress
 function viewStress() {
@@ -630,7 +559,7 @@ function viewTrust() {
       <details><summary>What would make it wrong (${c.invalidation.length})</summary><ul class="small">${c.invalidation.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
       <details><summary>Dissenting views (${c.dissents.length})</summary><ul class="small">${c.dissents.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></div>
     <div class="panel" style="margin-top:14px"><h3>Run-to-run: ghost overlay</h3><label class="small" for="cmp">Compare with</label>
-      <select id="cmp" style="background:var(--panel);color:var(--ink);border-color:var(--line);width:100%;margin:6px 0 10px">${others.map(r => `<option value="${esc(r.id)}" ${r.id === S.compareId ? 'selected' : ''}>${esc(r.id)} · as of ${esc(r.as_of)}</option>`).join('')}</select>
+      <select id="cmp" style="background:var(--panel);color:var(--ink);border-color:var(--line);width:100%;margin:6px 0 10px">${others.map(r => `<option value="${esc(r.id)}" ${r.id === S.compareId ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select>
       <div id="ghost"><p class="muted">Loading…</p></div></div></div></div>`;
   const sel = $('#cmp'); if (sel) sel.onchange = () => { S.compareId = sel.value; ghost(b); };
   ghost(b);
@@ -654,7 +583,7 @@ async function ghost(b) {
   const moved = 50 * [...keys].reduce((s, k) => s + Math.abs((a[k] || 0) - (z[k] || 0)), 0);
   box.innerHTML = `<p><span class="tag ${o.cio.method === b.cio.method ? 't-ok' : 't-llm'}">${o.cio.method === b.cio.method ? 'same ensemble' : `${esc(mname(o.cio.method))} vs ${esc(mname(b.cio.method))}`}</span><span class="tag t-plain">${pct(moved, 1)} of holdings differ</span></p>
     <p class="small">Return ${pct(b.cio.return_pct, 2)} vs ${pct(o.cio.return_pct, 2)} · effective assets ${f(b.cio.effective_n, 1)} vs ${f(o.cio.effective_n, 1)}</p>
-    ${allocCompare(a, z, b.summary.id, `${o.summary.id} (ghost)`, 0, true)}`;
+    ${allocCompare(a, z, runName(b.summary.id), runName(o.summary.id), 0, true)}`;
 }
 
 // ---------------------------------------------------------------- routing and boot
@@ -664,9 +593,9 @@ function render() {
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === `#${S.view}`));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === `v-${S.view}`));
   try {
-    ({story: viewStory, architecture: viewArchitecture, flow: viewFlow, committee: viewCommittee, backtests: viewBacktests, stress: viewStress, trust: viewTrust})[S.view]();
+    ({story: viewStory, architecture: viewArchitecture, flow: viewFlow, committee: viewCommittee, history: viewHistory, stress: viewStress, trust: viewTrust})[S.view]();
   } catch (e) {
-    $(`#v-${S.view}`).innerHTML = `<div class="empty">This view could not be drawn for ${esc(S.runId)}: ${esc(e.message)}</div>`;
+    $(`#v-${S.view}`).innerHTML = `<div class="empty">This view could not be drawn for ${esc(runName(S.runId))}: ${esc(e.message)}</div>`;
     console.error(e);
   }
 }
@@ -681,7 +610,7 @@ function route() {
 async function boot() {
   try {
     await loadMeta();
-    if (!S.meta.runs.length) { $('#kpis').innerHTML = '<p>No runs in results/runs yet. Run <code>uv run saa-run --as-of 2026-10-01 --run-id demo --no-llm</code>.</p>'; return; }
+    if (!S.meta.runs.length) { $('#kpis').innerHTML = '<p>No runs in results/runs yet. </p>'; return; }
     S.runId = latestId();
     fillPicker();
     await loadRun(S.runId);
@@ -699,7 +628,7 @@ $('#run').onchange = async ev => {
 window.addEventListener('hashchange', route);
 let rz, lastW = 0;
 // Redraw on a width change only: a redraw changes the height, which would otherwise loop.
-const ro = new ResizeObserver(ents => { const w = Math.round(ents[0].contentRect.width); if (w === lastW) return; lastW = w; clearTimeout(rz); rz = setTimeout(() => { if (['flow', 'committee', 'backtests', 'stress'].includes(S.view)) render(); }, 200); });
+const ro = new ResizeObserver(ents => { const w = Math.round(ents[0].contentRect.width); if (w === lastW) return; lastW = w; clearTimeout(rz); rz = setTimeout(() => { if (['flow', 'committee', 'stress'].includes(S.view)) render(); }, 200); });
 ro.observe(document.querySelector('main'));
 boot();
 }

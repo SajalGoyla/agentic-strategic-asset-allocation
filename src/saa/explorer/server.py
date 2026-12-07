@@ -22,8 +22,8 @@ from saa.config import load_config
 from saa.console import utf8_output
 from saa.explorer.bundle import (
     RUNS,
-    backtests_bundle,
     cached_run_bundle,
+    history_bundle,
     list_runs,
     signature,
     static_bundle,
@@ -42,7 +42,8 @@ TYPES = {
 class Explorer:
     """Shared state for the request handlers: config, the data lake, a lock, a cache folder."""
 
-    def __init__(self, runs: Path, cache_dir: Path) -> None:
+    def __init__(self, runs: Path, cache_dir: Path, *, rule_runs: bool = False) -> None:
+        self.rule_runs = rule_runs
         self.config = load_config()
         self.runs = runs
         self.cache_dir = cache_dir
@@ -65,8 +66,8 @@ class Explorer:
     def meta(self, live: bool) -> dict:
         return {
             **static_bundle(self.config),
-            "runs": list_runs(self.runs),
-            "backtests": backtests_bundle(),
+            "runs": list_runs(self.runs, rule_runs=self.rule_runs),
+            "history": history_bundle(),
             "signature": signature(self.runs),
             "live": live,
         }
@@ -146,6 +147,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--runs-dir", default=str(RUNS), help="folder of run folders")
+    parser.add_argument(
+        "--all-runs", action="store_true", help="also show runs made without the LLM agents"
+    )
     parser.add_argument("--out", default="data/explorer-export", help="export: output folder")
     parser.add_argument(
         "--page", default="index.html", help="page to open: index.html (explorer) or studio.html"
@@ -154,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.WARNING, format="%(levelname)-7s %(name)s: %(message)s")
     config = load_config()
     cache = Path(config.settings.data_dir) / "explorer_cache"
-    explorer = Explorer(Path(args.runs_dir), cache)
+    explorer = Explorer(Path(args.runs_dir), cache, rule_runs=args.all_runs)
 
     if args.command == "export":
         out = export(explorer, Path(args.out))

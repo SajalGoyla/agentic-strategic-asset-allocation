@@ -93,6 +93,7 @@ const GN = {equity: 'Equity', fixed_income: 'Bonds', real_assets: 'Real assets',
 const SHORT = {us_large_cap: 'US large', us_small_cap: 'US small', us_value: 'US value', us_growth: 'US growth', intl_developed: 'Intl dev.', emerging_markets: 'EM equity', short_treasuries: 'Short UST', intermediate_treasuries: 'Interm. UST', long_treasuries: 'Long UST', ig_corporates: 'IG corp', hy_corporates: 'HY corp', intl_sovereigns: 'Intl sov', intl_corporates: 'Intl corp', usd_em_debt: 'EM debt', reits: 'REITs', gold: 'Gold', commodities: 'Commodities', cash: 'Cash'};
 const short = id => SHORT[id] || nice(id);
 const on = id => !S.off.has(id);
+const runName = id => S.meta?.runs.find(r => r.id === id)?.name || id;
 const KIND_BADGE = k => k === 'llm' ? `<span class="badge" style="--c:var(--orange)">${IC.spark}decided by an LLM</span>` : k === 'script' ? `<span class="badge" style="--c:var(--blue)">${IC.gear}computed by a script</span>` : k === 'data' ? `<span class="badge" style="--c:var(--teal)">${IC.data}data</span>` : `<span class="badge" style="--c:var(--grey)">${IC.doc}output</span>`;
 
 // ============================================================ data and live updates
@@ -105,7 +106,7 @@ async function loadMeta() {
 async function loadRun(id) { if (!S.cache[id]) S.cache[id] = await getJSON(S.api ? `api/run/${encodeURIComponent(id)}` : `data/run-${encodeURIComponent(id)}.json`); return S.cache[id]; }
 const latestId = () => (S.meta.runs.find(r => r.status === 'complete') || S.meta.runs[0])?.id;
 function fillPicker() {
-  $('#run').innerHTML = `<option value="__latest">Latest · ${esc(latestId())}</option>` + S.meta.runs.map(r => `<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.as_of)}${r.status === 'escalated' ? ' · escalated' : ''}</option>`).join('');
+  $('#run').innerHTML = `<option value="__latest">Latest · ${esc(runName(latestId()))}</option>` + S.meta.runs.map(r => `<option value="${esc(r.id)}">${esc(r.name)}${r.status === 'escalated' ? ' · escalated' : ''}</option>`).join('');
   $('#run').value = S.follow ? '__latest' : S.runId;
 }
 function reset() { S.pc = new Set((S.b.committee?.candidates || []).map(c => c.id)); S.off = new Set(); S.tech = S.b.cio?.method || 'regime_conditional'; S.step = -1; stopPlay(); }
@@ -115,7 +116,7 @@ async function poll() {
     const {signature} = await getJSON('api/signature');
     if (signature === S.sig) return;
     const before = latestId(); await loadMeta(); S.cache = {}; fillPicker();
-    if (S.follow && latestId() !== before) { await switchRun(latestId()); toast(`New run ${S.runId} loaded`); }
+    if (S.follow && latestId() !== before) { await switchRun(latestId()); toast(`New run loaded: ${runName(S.runId)}`); }
   } catch (e) { /* retry next tick */ }
 }
 
@@ -462,7 +463,7 @@ function renderDock() {
     d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
   });
 }
-function addPc(id) { if (!S.b.committee?.candidates.some(c => c.id === id)) return toast(`${mname(id)} did not run in ${S.runId}`); if (S.pc.has(id)) return toast(`${mname(id)} is already a portfolio agent`); S.pc.add(id); S.step = -1; toast(`${mname(id)} joined the portfolio agents`); render(); }
+function addPc(id) { if (!S.b.committee?.candidates.some(c => c.id === id)) return toast(`${mname(id)} did not run in ${runName(S.runId)}`); if (S.pc.has(id)) return toast(`${mname(id)} is already a portfolio agent`); S.pc.add(id); S.step = -1; toast(`${mname(id)} joined the portfolio agents`); render(); }
 function togglePc(id) { if (S.pc.has(id)) { S.pc.delete(id); S.step = -1; toast(`${mname(id)} left: the vote recounts without it`); render(); } else addPc(id); }
 function setTech(id) { S.tech = id; toast(`The CIO now combines with ${nice(id)}`); render(); }
 function toggleAgent(id, want) { if (!AG[id]?.toggle) return; if (want) S.off.delete(id); else S.off.add(id); S.step = -1; toast(`${AG[id].name} ${want ? 'joined the pipeline' : 'switched off: its inputs flow straight on'}`); render(); }
@@ -514,10 +515,11 @@ function changes(ev) {
 }
 function groupDiff(a, z) {
   const ga = groupsOf(a), gz = groupsOf(z);
-  return `<div class="gdiff">${GROUPS.map(k => `<div class="gd"><span>${GN[k]}</span><div class="t"><b style="width:${100 * (ga[k] || 0)}%;background:${GC[k]}"></b><em style="width:${100 * (gz[k] || 0)}%;background:${GC[k]}"></em></div><span class="v">${pct(100 * (gz[k] || 0), 0)} <span style="color:${(gz[k] || 0) >= (ga[k] || 0) ? 'var(--green)' : 'var(--red)'}">${sgn(100 * ((gz[k] || 0) - (ga[k] || 0)), 0)}</span></span></div>`).join('')}</div><p class="fx">pale bar: the run · solid bar: your committee</p>`;
+  return `<div class="gdiff">${GROUPS.map(k => `<div class="gd"><span>${GN[k]}</span><div class="t"><b style="width:${100 * (ga[k] || 0)}%;background:${GC[k]}"></b><em style="width:${100 * (gz[k] || 0)}%;background:${GC[k]}"></em></div><span class="v">${pct(100 * (gz[k] || 0), 0)} <span style="color:${(gz[k] || 0) >= (ga[k] || 0) ? 'var(--green)' : 'var(--red)'}">${sgn(100 * ((gz[k] || 0) - (ga[k] || 0)), 0)}</span></span></div>`).join('')}</div><p class="fx">pale: the run before its policy adjustment · solid: your committee</p>`;
 }
 function renderWhatIf(ev) {
-  const b = S.b, r = ev.result, run = b.cio, el = $('#whatif-body');
+  const b = S.b, r = ev.result, el = $('#whatif-body');
+  const run = b.cio && r && !r.exact ? Engine.baseline(b, S.meta.benchmark) : b.cio;
   const chg = (k, d = 2, good = 1) => { if (!run || r.exact) return ''; const x = r[k] - run[k]; if (Math.abs(x) < 0.005) return ''; return `<span class="chg ${good === 0 ? 'neu' : (x > 0) === (good > 0) ? 'up' : 'down'}">${sgn(x, d)}</span>`; };
   const presets = `<p class="k" style="font-size:14px;color:var(--soft)">Try</p><div class="presets">${PRESETS.map(([n], i) => `<button class="preset" data-p="${i}">${esc(n)}</button>`).join('')}<button class="preset" id="wreset">Reset to the run</button></div>`;
   const ch = changes(ev);
@@ -526,11 +528,11 @@ function renderWhatIf(ev) {
   const checks = [
     [r.compliant ? 'var(--green)' : 'var(--red)', r.compliant ? '✓' : '!', r.compliant ? 'Inside the policy limits checked here' : r.violations.join(' · ')],
     ...(r.exact && r.moved > 0.05 ? [['var(--grey)', 'i', `The CIO moved ${pct(r.moved, 1)} of the portfolio to meet the 8% volatility floor.`]] : []),
-    ...(!r.exact && !r.compliant ? [['var(--grey)', 'i', 'The real CIO would shift weight toward peer-approved candidates (at most 20% of the portfolio) or withhold this blend.']] : []),
+    ...(!r.exact && !r.compliant ? [['var(--grey)', 'i', `${run.repaired ? `The run\u2019s own blend also started at ${pct(run.vol_pct, 2)}. ` : ''}The CIO would next shift weight toward peer-approved portfolios to bring it into the band.`]] : []),
     ...(!r.exact ? [['var(--grey)', 'i', 'Recomputed in the page from this run’s forecasts, risk model and ballots. No agent re-runs; drawdown is not re-tested.']] : []),
   ];
   el.innerHTML = `<div class="wcard" style="align-items:center"><div style="width:min(100%,320px)">${donut(r.weights, {ghost: r.exact ? null : run?.weights, center: `<text x="150" y="146" text-anchor="middle" font-size="40" font-weight="700" fill="var(--ink)">${pct(r.return_pct, 1)}</text><text x="150" y="170" text-anchor="middle" font-size="13" fill="var(--soft)">${r.exact ? 'as the run decided' : 'your committee'}</text>`})}</div>
-      <div class="chips">${legend(r.weights)}</div>${r.exact ? '' : '<p class="note">Outer ring: the run as it was.</p>'}${r.exact ? '' : `<div style="width:100%">${groupDiff(run.weights, r.weights)}</div>`}</div>
+      <div class="chips">${legend(r.weights)}</div>${r.exact ? '' : '<p class="note">Outer ring: the run, before the CIO\u2019s policy adjustment.</p>'}${r.exact ? '' : `<div style="width:100%">${groupDiff(run.weights, r.weights)}</div>`}</div>
     <div class="wcard"><h3 style="font-size:24px">${r.exact ? 'As the run decided.' : 'Your what-if.'}</h3>
       <div class="deltas">${[['return_pct', 'Expected return', 2, 1], ['vol_pct', 'Volatility', 2, 0], ['te_pct', 'Tracking error vs 60/30/10', 2, -1], ['sharpe', 'Sharpe ratio', 2, 1]].map(([k, l, d, g2]) => `<div class="dl"><div class="big">${k === 'sharpe' ? f(r[k], 2) : pct(r[k], 2)}${chg(k, d, g2)}</div><p>${l}</p></div>`).join('')}</div>
       <div class="checks">${checks.map(([c, i, t]) => `<div class="ck"><i style="--c:${c}">${i}</i><span>${esc(t)}</span></div>`).join('')}</div>
@@ -574,14 +576,13 @@ function ioBody(id, ev, compact = false) {
 function methodBody(id, ev) {
   const b = S.b, a = AG[id], arch = S.meta.architecture.stages.flatMap(x => x.agents).find(x => x.id === a.arch);
   const t = b.timing?.[{cma_judge: 'cma', cma_methods: 'cma', cro: 'committee', peer_review: 'committee', vote: 'committee', revision: 'committee', memo: 'cio'}[id] || id];
-  const tier = arch?.tier ? (arch.tier === 'flagship' ? 'Claude Opus' : 'Claude Sonnet') : null;
+  const tier = arch?.tier ? (arch.tier === 'opus' ? 'Claude Opus' : 'Claude Sonnet') : null;
   const sw = a.toggle ? `<label class="toggle"><input type="checkbox" id="sw" ${on(id) ? 'checked' : ''}><span class="sw"></span><span>Include in the workflow</span></label>` : '';
   const pcList = id === 'pc' ? `<p class="k" style="margin-top:16px;font-size:14px;color:var(--soft)">The ${ev.ids.length} agents in your workflow · tap one</p><div class="tech-grid" style="margin-top:8px">${ev.ids.map(i => { const mm = S.meta.methods.pc.find(x => x.id === i); return `<div class="tg" data-cand="${esc(i)}" style="cursor:pointer"><span style="display:flex;gap:8px;align-items:center">${av(i)}<b>${esc(mname(i))}</b></span><span class="fx">${esc(FAMN[mm?.category] || '')} · ${esc(mm?.reference || '')}</span></div>`; }).join('')}</div>` : '';
   return `<p class="role">${esc(arch?.role || a.how?.[1] || '')}</p>
     <div class="how"><div><b style="color:var(--blue)">${IC.gear}Computed</b><p>${esc(a.how?.[0] || '')}</p></div><div><b style="color:var(--orange)">${IC.spark}Judged</b><p>${esc(a.how?.[1] || '')}</p></div><div><b style="color:var(--green)">${IC.shield}Checked</b><p>${esc(a.how?.[2] || '')}</p></div></div>
     ${a.formula ? `<div class="formula">${esc(a.formula)}</div>` : ''}
-    <div class="kv">${tier ? `<div><b>${tier}</b><span>model</span></div>` : ''}${t ? `<div><b>${t.calls}</b><span>model calls in this stage</span></div><div><b>$${f(t.cost_usd, 2)}</b><span>cost in ${esc(S.runId)}</span></div>` : ''}${arch?.contract ? `<div><b style="font-size:14px">${esc(arch.contract)}</b><span>writes</span></div>` : ''}</div>
-    ${arch?.free ? `<div class="guard">${IC.gear}<span><b>Without a model</b> (free mode): ${esc(arch.free)}.</span></div>` : ''}
+    <div class="kv">${tier ? `<div><b>${tier}</b><span>model</span></div>` : ''}${t ? `<div><b>${t.calls}</b><span>model calls in this stage</span></div>` : ''}${arch?.contract ? `<div><b style="font-size:14px">${esc(arch.contract)}</b><span>writes</span></div>` : ''}</div>
     ${(arch?.skills || []).length ? `<details class="more"><summary>Skills it is built on (${arch.skills.length})</summary>${arch.skills.map(k => `<p><b>${esc(cap(k.id))}.</b> ${esc(k.summary || '')}</p>`).join('')}</details>` : ''}${sw}${pcList}`;
 }
 function judgingBody(id, ev) {
@@ -608,7 +609,7 @@ function candBody(id, ev) {
     <div class="kv"><div><b>${esc(FAMN[mm.category] || '')}</b><span>family</span></div><div><b>${mm.uses_cmas ? 'Yes' : 'No'}</b><span>uses return forecasts</span></div><div><b style="font-size:14px">${esc(mm.reference || '')}</b><span>reference</span></div></div>
     ${id === 'pc_researcher' && b.research ? `<p class="k" style="margin-top:14px;font-size:14px;color:var(--soft)">What the researcher proposed: <b style="color:var(--ink)">${esc(b.research.method_name)}</b> (${esc(b.research.reference)})</p><p class="excerpt">${esc(clip(b.research.objective, 500))}</p>` : ''}
     <div class="guard">${IC.shield}<span>A script computes these weights; the agent argues for them and can only change them by revising after peer review.</span></div>
-    <details class="more"><summary>The agent's case in ${esc(S.runId)}</summary><p>${esc(clip(p.rationale, 1800))}</p></details>`;
+    <details class="more"><summary>The agent's case in ${esc(runName(S.runId))}</summary><p>${esc(clip(p.rationale, 1800))}</p></details>`;
   if (S.tab === 'io') return pair(fileCard('cma.json × 18', rows(b.cma.map(a => [short(a.asset), a.final_pct, GC[S.groupOf[a.asset]]]), {d: 1})) + fileCard('covariance.json', `<b>${esc(cap(b.covariance?.method))}</b>`),
     fileCard(`pc_proposal.json${p === c.revised ? ' (revised)' : ''}`, `<div style="width:170px;margin:auto">${donut(p.weights, {size: 170, thick: 24})}</div><div class="kv"><div><b>${pct(p.return_pct, 2)}</b><span>return</span></div><div><b>${pct(p.vol_pct, 2)}</b><span>volatility</span></div><div><b>${f(p.effective_n, 1)}</b><span>effective assets</span></div></div>${p.compliant ? '<div class="guard">' + IC.shield + '<span>Meets every policy limit on its own.</span></div>' : `<p class="note" style="color:var(--red);margin-top:8px">${(p.violations || []).map(esc).join('<br>')}</p>`}${weightRows(p.weights)}`));
   const got = b.committee.reviews.filter(r => r.reviewed === id && S.pc.has(r.reviewer));
@@ -628,7 +629,7 @@ function renderSheet() {
   let body;
   if (s.kind === 'cand') body = candBody(s.id, ev);
   else if (s.id === 'data') body = `<p class="role">Not an agent: the data every agent reads, through one store with an as-of date, so a historical run cannot see the future.</p><div class="kv"><div><b>62</b><span>FRED macro series, 8 with real-time vintages</span></div><div><b>18</b><span>asset classes, monthly from 1993</span></div><div><b>${esc(b.summary.as_of)}</b><span>as of</span></div></div><div class="guard">${IC.shield}<span>Licensed WRDS data is optional and never leaves the machine; every source has a public fallback.</span></div>`;
-  else body = S.tab === 'method' ? methodBody(s.id, ev) : S.tab === 'io' ? `<p class="tabhint">What it read, and what it wrote, in ${esc(S.runId)}.</p>${ioBody(s.id, ev)}` : judgingBody(s.id, ev);
+  else body = S.tab === 'method' ? methodBody(s.id, ev) : S.tab === 'io' ? `<p class="tabhint">What it read, and what it wrote, in ${esc(runName(S.runId))}.</p>${ioBody(s.id, ev)}` : judgingBody(s.id, ev);
   $('#sheet').innerHTML = `<div class="grab"></div><div class="sh-top"><span class="icon" style="--c:${c}">${icon}</span><div><h2 id="sheet-title">${esc(title)}</h2>${KIND_BADGE(kind)}${s.kind === 'agent' && s.id !== 'data' && !on(s.id) ? '<span class="badge" style="--c:var(--red)">switched off</span>' : ''}${s.kind === 'cand' && !S.pc.has(s.id) ? '<span class="badge" style="--c:var(--red)">not in your workflow</span>' : ''}</div><button class="close" aria-label="Close">✕</button></div>
     ${tabs.length > 1 ? `<div class="sh-seg" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${k === S.tab}" class="${k === S.tab ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>` : '<div style="height:14px"></div>'}
     <div>${body}</div>`;
@@ -654,7 +655,7 @@ function render() {
   const ev = evaluate();
   renderHero(); renderMap(); renderNow(ev); renderTransport(ev); renderRail(ev); renderDock(); renderBento(ev); renderWhatIf(ev);
   if (S.sheet) renderSheet();
-  $('#foot').textContent = `Run ${S.runId} · as of ${S.b.summary.as_of} · ${S.b.summary.paid ? `$${f(S.b.summary.cost_usd, 2)} of model calls` : 'free mode, no model calls'} · every figure is read from the run's own files${S.api ? ' and updates when a new run lands' : ''}.`;
+  $('#foot').textContent = `${runName(S.runId)} · as of ${S.b.summary.as_of} · every figure is read from the run’s own files${S.api ? ' and updates when a new run lands' : ''}.`;
 }
 const io = new IntersectionObserver(ents => { for (const e of ents) if (e.isIntersecting) document.querySelectorAll('.seg a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === `#${e.target.id}`)); }, {rootMargin: '-45% 0px -50% 0px'});
 ['pipeline', 'stages', 'decide', 'whatif'].forEach(id => io.observe(document.getElementById(id)));

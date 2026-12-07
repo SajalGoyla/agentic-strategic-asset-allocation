@@ -36,7 +36,7 @@ wherever a chart can say it. It covers the same six points (below) with less tex
 | Click an agent: the method it represents | Role and skills | **Method tab**: what the agent decides and what scripts compute; for each portfolio method and ensemble technique, the definition and reference taken from the code's own docstrings |
 | Voting and judging among agents | Committee room (review arcs, animated Borda vote) | **Judging & voting tab**: the 15×15 peer-review matrix (click a score to read the review), the Borda ballot matrix counted ballot by ballot, the 18 CMA judges' picks against their candidates, the covariance agent's scoreboard, the CIO's ensemble scoreboard, the macro agent against its rule |
 | *C. Showcase, in short* | | **Diagram:** a pipeline map of the data and 11 agents, files as wires. **Drag and drop:** a dock of 5 committee roles, 15 portfolio agents and 8 CIO techniques, dropped onto the map or stage cards, or tapped on and off; wires reroute and a What changed list says what moved. **Step:** a play bar and a Now-playing card with each step's story and its inputs and outputs. **Inputs/outputs and method:** a sheet per agent with Computed / Judged / Checked, the formula, model and cost, and every file drawn. **Voting and judging:** nine tiles: Borda race, review network, the full ballot matrix, vote-plus-metric with the family rule, the judges, macro against its rule, the risk officer, revisions before and after, the memo's figure check |
-| Tools like n8n | – | **Export to n8n**: the workflow on the canvas becomes an n8n workflow, one Execute Command node per agent running that stage of the real pipeline |
+| Tools like n8n | – | The same interaction model, built for this pipeline; see below |
 
 ## Recommendation
 
@@ -62,10 +62,7 @@ We looked at adopting one rather than building:
 | React Flow (a library) | The editor widget itself | Needs a JavaScript build; the Studio's own canvas does the same job in plain JavaScript with no build step |
 
 So the Studio takes n8n's interaction model (library, canvas, inspector, wires, run) and keeps
-everything specific to this research visible: the reasoning, the ballots, the IPS checks. For
-anyone who wants the pipeline in n8n itself, **Export to n8n** produces an importable workflow
-that runs the real stages; it needs a self-hosted n8n with the Execute Command node enabled, and
-has not yet been tried in n8n.
+everything specific to this research visible: the reasoning, the ballots, the IPS checks.
 
 ## What the Studio computes, and what it does not
 
