@@ -1469,3 +1469,6 @@ carried the spend or no-model flags. Those results stay in the report and `resul
 The same change corrected the what-if. It compared an edited blend, which the page cannot repair,
 with the run after the CIO's policy repair, so every edit seemed to lower volatility. It now compares
 with the run's blend before the repair (`Engine.baseline`, tested against the recorded figure).
+
+The adviser deck (decision 75) follows the same ruling since 2026-12-07: 13 slides, without the
+out-of-sample slide, model cost, or any result made without the agents.

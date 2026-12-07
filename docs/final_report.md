@@ -262,7 +262,7 @@ Each step lists the command and what to expect. No step needs an API key except 
 
 ## 9. Technical appendix
 
-- **Presentation**: the 14-slide deck for the adviser, https://claude.ai/artifact/3u5rshFcMe1rt3bZU9P6Ni (source:
+- **Presentation**: the 13-slide deck for the adviser, https://claude.ai/artifact/3u5rshFcMe1rt3bZU9P6Ni (source:
   `docs/presentation/professor-deck/`, decision 75); `docs/demo_script.md` for the live demo.
 - **Explorer**: `uv run saa-explorer`, the interactive view of the architecture and every run,
   live over `results/` (decision 76); snapshot at https://claude.ai/artifact/KdfkA41wywwAV6QBLtGzac.
