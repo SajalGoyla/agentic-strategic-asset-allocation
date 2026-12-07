@@ -18,6 +18,7 @@ const CAT = {return_optimized: 'var(--cobalt)', risk_structured: 'var(--teal)', 
 const KIND = {data: {c: 'var(--teal)', tag: 't-data', label: 'data'}, script: {c: 'var(--cobalt)', tag: 't-script', label: 'script'}, llm: {c: 'var(--orange)', tag: 't-llm', label: 'LLM agent'}, out: {c: 'var(--slate)', tag: 't-plain', label: 'output'}};
 const GROUPS = ['equity', 'fixed_income', 'real_assets', 'cash'];
 const GROUPC = {equity: 'var(--cobalt)', fixed_income: 'var(--teal)', real_assets: 'var(--ochre)', cash: 'var(--slate)'};
+const runName = id => S.meta?.runs.find(r => r.id === id)?.name || id;
 const short = id => SHORT[id] || nice(id);
 const mname = id => METHOD[id] || cap(id);
 let toastT;
@@ -81,7 +82,7 @@ async function loadRun(id, force = false) {
 const latestId = () => (S.meta.runs.find(r => r.status === 'complete') || S.meta.runs[0])?.id;
 function fillPicker() {
   const sel = $('#run');
-  sel.innerHTML = `<option value="__latest">Latest: ${esc(latestId())}</option>` + S.meta.runs.map(r => `<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.as_of)} · ${esc(r.status)}${r.paid ? '' : ' · free'}</option>`).join('');
+  sel.innerHTML = `<option value="__latest">Latest: ${esc(runName(latestId()))}</option>` + S.meta.runs.map(r => `<option value="${esc(r.id)}">${esc(r.name)}${r.status === 'complete' ? '' : ` · ${esc(r.status)}`}</option>`).join('');
   sel.value = S.follow ? '__latest' : S.runId;
 }
 async function switchRun(id) { S.runId = id; S.b = await loadRun(id); resetWorkflow(); renderAll(); fit(); }
@@ -91,7 +92,7 @@ async function poll() {
     if (signature === S.sig) return;
     const before = latestId(); await loadMeta(); S.cache = {};
     fillPicker();
-    if (S.follow && latestId() !== before) { await switchRun(latestId()); toast(`New run ${S.runId} loaded.`); }
+    if (S.follow && latestId() !== before) { await switchRun(latestId()); toast(`New run loaded: ${runName(S.runId)}.`); }
   } catch (e) { /* server restarting */ }
 }
 
@@ -172,7 +173,7 @@ function add(type, id, at) {
     toast(`${NODES[id].name} joined the workflow; it connects in its stage's place.`);
   } else if (type === 'pc') {
     if (S.pc.has(id)) return toast(`${mname(id)} is already a portfolio agent.`);
-    if (!S.b.committee?.candidates.some(c => c.id === id)) return toast(`${mname(id)} did not run in ${S.runId}, so it has no portfolio to add.`);
+    if (!S.b.committee?.candidates.some(c => c.id === id)) return toast(`${mname(id)} did not run in ${runName(S.runId)}, so it has no portfolio to add.`);
     if (!present('pc')) S.nodes.pc.present = true;
     S.pc.add(id); toast(`${mname(id)} joined the portfolio agents; the vote and the CIO recount.`);
   } else if (type === 'ens') {
@@ -342,7 +343,7 @@ function narration(id, ev) {
 }
 function renderStepper(ev) {
   const ids = steps(), cur = ids[S.step];
-  const [t, p] = cur ? narration(cur, ev) : ['Step through the process', `Press Next or Play to walk the ${ids.length} agents in order. Each step lights the agent, the files it receives, and what it did in run ${S.runId}.`];
+  const [t, p] = cur ? narration(cur, ev) : ['Step through the process', `Press Next or Play to walk the ${ids.length} agents in order. Each step lights the agent, the files it receives, and what it did in this run.`];
   $('#stepper').innerHTML = `<div class="sbtns"><button class="sb" id="sprev" ${S.step <= 0 ? 'disabled' : ''} aria-label="Previous step">◀</button><button class="sb primary" id="splay">${S.playing ? 'Pause' : S.step >= 0 ? 'Play' : 'Play all'}</button><button class="sb" id="snext" ${S.step >= ids.length - 1 ? 'disabled' : ''} aria-label="Next step">▶</button></div>
     <div class="stext"><h2>${cur ? `Step ${S.step + 1} of ${ids.length} · ` : ''}${esc(t)}</h2><p>${esc(p)}</p></div>
     <div class="sdots">${ids.map((id, i) => `<button class="${i === S.step ? 'on' : i < S.step ? 'done' : ''}" data-s="${i}" title="${esc(NODES[id].name)}" aria-label="Step ${i + 1}: ${esc(NODES[id].name)}"></button>`).join('')}</div>`;
@@ -404,7 +405,7 @@ function tabMethod(sel, ev, arch) {
     return `<p><span class="tag" style="color:${CAT[m.category]}">${esc(nice(m.category))}</span><span class="tag t-plain">${m.uses_cmas ? 'uses the return forecasts' : 'ignores return forecasts'}</span></p>
       <p>${esc(m.doc || '')}</p><p class="small">Reference: ${esc(m.reference || '')}</p>${r}
       <h3>How the agent works</h3><p class="small">A script computes the weights with this method, tuning its own parameter toward the 8–12% volatility band where it has one. The LLM agent cannot change the weights; it writes the case for them (what the method assumes, where it is vulnerable), and it defends or revises them after peer review.</p>
-      ${c ? `<details><summary>The agent's case in ${esc(S.runId)}</summary><p class="text">${esc(clip((c.revised || c.proposal)?.rationale, 1400))}</p></details>` : ''}`;
+      ${c ? `<details><summary>The agent's case in ${esc(runName(S.runId))}</summary><p class="text">${esc(clip((c.revised || c.proposal)?.rationale, 1400))}</p></details>` : ''}`;
   }
   if (sel.kind === 'ens') {
     const m = S.meta.methods.ensembles.find(x => x.id === sel.id);
@@ -427,9 +428,9 @@ function tabMethod(sel, ev, arch) {
     cio: `Builds eight ensembles of the candidates, checks each against the IPS (repairing or withholding those that fail), scores them on the same six dimensions as the candidates and chooses one, explaining the trade-off. Current technique: <b>${esc(nice(S.tech))}</b>. ${esc(S.meta.methods.ensembles.find(x => x.id === S.tech)?.doc || '')}`,
   }[id] || '';
   return `<p>${esc(a?.role || '')}</p><p class="small">${extra}</p>
-    ${a ? `<h3>Built from</h3><p class="small">${a.tier ? `Model: ${a.tier === 'flagship' ? 'Claude Opus (flagship tier)' : 'Claude Sonnet (low-cost tier)'} · ` : ''}writes <code>${esc(a.contract)}</code>${a.free ? ` · free mode: ${esc(a.free)}` : ''}</p>
+    ${a ? `<h3>Built from</h3><p class="small">${a.tier ? `Model: ${a.tier === 'opus' ? 'Claude Opus' : 'Claude Sonnet'} · ` : ''}writes <code>${esc(a.contract)}</code></p>
     ${a.skills.map(s => `<details><summary>Skill: ${esc(nice(s.id))}</summary><p class="small">${esc(s.summary || '')}</p></details>`).join('')}` : ''}
-    ${S.b.timing?.[{cma_judge: 'cma', cma_methods: 'cma', peer_review: 'committee', vote: 'committee', revision: 'committee', cro: 'committee'}[id] || id] ? `<p class="small">In ${esc(S.runId)}: ${S.b.timing[{cma_judge: 'cma', cma_methods: 'cma', peer_review: 'committee', vote: 'committee', revision: 'committee', cro: 'committee'}[id] || id].calls} model calls for this stage group.</p>` : ''}`;
+    ${S.b.timing?.[{cma_judge: 'cma', cma_methods: 'cma', peer_review: 'committee', vote: 'committee', revision: 'committee', cro: 'committee'}[id] || id] ? `<p class="small">In ${esc(runName(S.runId))}: ${S.b.timing[{cma_judge: 'cma', cma_methods: 'cma', peer_review: 'committee', vote: 'committee', revision: 'committee', cro: 'committee'}[id] || id].calls} model calls for this stage group.</p>` : ''}`;
 }
 function tabInputs(sel, ev) {
   const b = S.b;
@@ -497,7 +498,7 @@ function tabJudging(sel, ev) {
         ${num(a.blend_pct) ? `<i style="position:absolute;top:1px;width:3px;height:15px;left:calc(${X(a.blend_pct)}% - 1px);background:var(--slate)"></i>` : ''}
         ${num(a.final_pct) ? `<i style="position:absolute;top:3px;width:11px;height:11px;left:calc(${X(a.final_pct)}% - 5px);background:var(--orange);transform:rotate(45deg)"></i>` : ''}</div><span class="v">${pct(a.final_pct, 2)}</span></div>`).join('')}</div><p class="small">Axis ${lo}% to ${hi}% a year.</p>`;
     }
-    case 'covariance': { const cv = b.covariance; return cv ? io('judged', `Chosen: ${nice(cv.method)}`, `${bars(cv.validation.map(v => [nice(v.method), v.abs_log_error]), {d: 3, unit: ''})}<details open><summary>Why</summary><p class="text small">${esc(cv.rationale || 'Free run: the default.')}</p></details>`) : ''; }
+    case 'covariance': { const cv = b.covariance; return cv ? io('judged', `Chosen: ${nice(cv.method)}`, `${bars(cv.validation.map(v => [nice(v.method), v.abs_log_error]), {d: 3, unit: ''})}<details open><summary>Why</summary><p class="text small">${esc(cv.rationale || 'The default estimator.')}</p></details>`) : ''; }
     case 'cro': return io('judged', 'Which risk binds', ev.ids.map(i => b.committee.candidates.find(x => x.id === i)).slice(0, 15).map(x => `<details><summary>${esc(mname(x.id))} · risk ${f(x.risk.score, 2)}</summary><p class="small">${esc(clip(x.risk.commentary, 500))}</p></details>`).join(''));
     case 'peer_review': return reviewMatrix(ev);
     case 'vote': return ballotMatrix(ev);
@@ -543,26 +544,27 @@ function playBallots(ev) {
 function ensembleBoard(ev) {
   const b = S.b, list = b.ensembles;
   if (!list) return `<p class="small">The eight ensembles are rebuilt from the data lake, which this copy cannot reach. The run chose <b>${esc(nice(b.cio?.method))}</b>.</p>`;
-  return `<p class="small">The CIO's own scoreboard in ${esc(S.runId)}: each ensemble on the six-dimension score, after the IPS check. Click a row to make it the CIO's technique.</p>
+  return `<p class="small">The CIO's own scoreboard in ${esc(runName(S.runId))}: each ensemble on the six-dimension score, after the IPS check. Click a row to make it the CIO's technique.</p>
     <div class="scroll"><table><tr><th>Technique</th><th class="r">Score</th><th class="r">Vol</th><th>Status</th></tr>${list.map(e => `<tr class="click ${e.method === S.tech ? 'pick' : ''}" data-ens="${esc(e.method)}" style="cursor:pointer"><td>${esc(nice(e.method))}${e.method === b.cio?.method ? ' ★' : ''}${e.method === b.cio?.rule_choice ? ' · rule' : ''}</td><td class="r">${f(e.score, 3)}</td><td class="r">${pct(e.vol_pct, 2)}</td><td>${e.offered ? '<span class="tag t-ok">offered</span>' : e.compliant ? '<span class="tag t-plain">withheld</span>' : '<span class="tag t-bad">breaches</span>'}</td></tr>`).join('')}</table></div>
     <p class="small">★ the CIO's choice in this run · "rule" the deterministic rule's choice. ${b.cio?.rule_choice === b.cio?.method ? 'They agree.' : ''}</p>`;
 }
 
 // ============================================================ result card
 function renderResult(ev) {
-  const b = S.b, r = ev.result, run = b.cio, el = $('#result');
+  const b = S.b, r = ev.result, el = $('#result');
+  const run = b.cio && r && !r.exact ? Engine.baseline(b, S.meta.benchmark) : b.cio;
   if (ev.issues.length && !r) { el.innerHTML = `<div class="rhead"><h2>Workflow incomplete</h2></div><ul class="checks">${ev.issues.map(i => `<li style="color:var(--bad)">${esc(i)}</li>`).join('')}</ul>`; return; }
   if (!r) { el.innerHTML = `<div class="rhead"><h2>No allocation</h2></div><p class="small">${esc(ev.error || b.escalation || '')}</p>`; return; }
   const g = {}; for (const [a, w] of Object.entries(r.weights)) { const k = S.groupOf[a] || 'other'; g[k] = (g[k] || 0) + w; }
   const d = (k, dd = 2) => run && !r.exact ? ` <span class="small">(${sgn(r[k] - run[k], dd)})</span>` : '';
   const notes = [
     ...(r.compliant ? ['<li style="color:var(--good)">Inside every IPS limit checked</li>'] : r.violations.map(v => `<li style="color:var(--bad)">${esc(v)}</li>`)),
-    ...(!r.exact && !r.compliant ? ['<li class="small">The real CIO would shift weight toward peer-approved candidates (at most 20% moved) or withhold this ensemble.</li>'] : []),
+    ...(!r.exact && !r.compliant ? ['<li class="small">The CIO would next shift weight toward peer-approved candidates to bring it into the band. Differences are against the run\u2019s own blend before that adjustment.</li>'] : []),
     ...(r.exact && r.moved > 0.05 ? [`<li class="small">Brought inside the IPS by moving ${pct(r.moved, 1)} of the portfolio.</li>`] : []),
     ...(!r.exact ? ['<li class="small">Computed in the page from this run’s forecasts and risk model. Drawdown is not recomputed; ballots, reviews and revisions are the run’s own.</li>'] : []),
     ...ev.issues.map(i => `<li style="color:var(--bad)">${esc(i)}</li>`),
   ];
-  el.innerHTML = `<div class="rhead"><h2>${r.exact ? 'Recommendation' : 'What-if'}</h2><p class="small">${r.exact ? `${esc(S.runId)}'s CIO · ${esc(nice(r.method))}` : `${esc(nice(r.method))} on your workflow`}</p></div>
+  el.innerHTML = `<div class="rhead"><h2>${r.exact ? 'Recommendation' : 'What-if'}</h2><p class="small">${r.exact ? `${esc(runName(S.runId))} · CIO: ${esc(nice(r.method))}` : `${esc(nice(r.method))} on your workflow`}</p></div>
     <div class="rfig"><b class="fig-num">${pct(r.return_pct, 2)}</b><span>return${d('return_pct')}</span></div>
     <div class="rfig"><b class="fig-num">${pct(r.vol_pct, 2)}</b><span>volatility${d('vol_pct')}</span></div>
     <div class="rfig"><b class="fig-num">${pct(r.te_pct, 2)}</b><span>tracking error${d('te_pct')}</span></div>
@@ -572,23 +574,6 @@ function renderResult(ev) {
     <span class="tag ${r.compliant && !ev.issues.length ? 't-ok' : 't-bad'}">${r.compliant && !ev.issues.length ? 'inside the IPS' : 'IPS issue'}</span>
     <details class="rmore"><summary>Details</summary><ul class="checks">${notes.join('')}</ul></details>`;
 }
-
-// ============================================================ n8n export
-function n8nWorkflow(free) {
-  const ids = steps();
-  return Engine.n8n({steps: ids, asOf: S.b.summary.as_of, runId: `${S.b.summary.id}-n8n`, free,
-    names: Object.fromEntries(ids.map(id => [id, NODES[id].name.replace('×', 'x')])),
-    positions: Object.fromEntries(ids.map(id => [id, [Math.round(240 + S.nodes[id].x * 0.6), Math.round(S.nodes[id].y * 0.6)]]))});
-}
-function openExport() {
-  const draw = () => {
-    $('#n8njson').value = JSON.stringify(n8nWorkflow($('#n8nfree').checked), null, 2);
-    const skipped = ORDER.filter(id => !present(id) && id !== 'data');
-    $('#n8nnote').textContent = `${steps().length} nodes, run in sequence. Replace /path/to/… with the repository's folder.${skipped.length ? ` Skipped stages (${skipped.map(id => NODES[id].name).join(', ')}) are left out, but later stages expect their files, so a run may stop there.` : ''} The command line cannot yet take your portfolio-method subset or CIO technique; those edits stay in the Studio. Needs self-hosted n8n with the Execute Command node enabled; not yet tested in n8n.`;
-  };
-  $('#n8nfree').onchange = draw; draw(); $('#n8n').showModal();
-}
-$('#n8ncopy').onclick = async () => { try { await navigator.clipboard.writeText($('#n8njson').value); toast('Copied. In n8n: Workflows → Import, then paste.'); } catch (e) { $('#n8njson').select(); toast('Select-all done: press Ctrl+C to copy.'); } };
 
 // ============================================================ what-if presets
 const PRESETS = [
@@ -622,10 +607,9 @@ function renderAll(redrawLib = true) {
 }
 $('#search').addEventListener('input', renderLib);
 $('#reset').onclick = () => { resetWorkflow(); renderAll(); fit(true); toast('Workflow reset to the run as it was.'); };
-$('#export').onclick = openExport;
 $('#run').onchange = async ev => { const v = ev.target.value; S.follow = v === '__latest'; await switchRun(S.follow ? latestId() : v); };
 document.addEventListener('keydown', ev => {
-  if (ev.target.closest('input, textarea, select') || $('#n8n').open) return;
+  if (ev.target.closest('input, textarea, select')) return;
   if (ev.key === 'ArrowRight') goStep(S.step + 1);
   if (ev.key === 'ArrowLeft') goStep(S.step - 1);
 });

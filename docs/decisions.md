@@ -1456,3 +1456,16 @@ packet; every sheet tab of every agent and a candidate; a review opened from the
 memo's traced figures; the ballot count; a preset) with no JavaScript error. Proposed beside the Explorer and the Studio
 (`docs/visualization_proposal.md`). Snapshot of all three, the Showcase first: https://claude.ai/artifact/RY9NSAQJVrSKJJygeJ5nfv.
 
+### 79. The demo pages show only the agents' runs, by readable names, without cost — settled, 2026-12-07
+The owner's ruling: model cost and the `--no-llm` runs are for the owner's own use, not the
+presentation. Cost and token fields no longer enter the page data, so they cannot be read from the
+published files either. Runs without model calls are hidden unless the server starts with
+`--all-runs`. The 49-date backtest, the regime test and the sensitivity test were made without the
+agents; they are left out of the pages rather than shown unlabelled, and the Explorer's Backtests tab
+became History, the agents' own runs at 2008, 2020 and 2022. Names come from `config/run_names.yaml`,
+else the as-of month; folders keep their ids. Export to n8n was removed: untested, and its commands
+carried the spend or no-model flags. Those results stay in the report and `results/`.
+
+The same change corrected the what-if. It compared an edited blend, which the page cannot repair,
+with the run after the CIO's policy repair, so every edit seemed to lower volatility. It now compares
+with the run's blend before the repair (`Engine.baseline`, tested against the recorded figure).

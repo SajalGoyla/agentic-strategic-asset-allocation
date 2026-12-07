@@ -60,6 +60,7 @@ uv run saa-dashboard                      # Streamlit dashboard (`uv sync --extr
 uv run saa-explorer [export]             # interactive explorer; live over results/ (decision 76)
 uv run saa-studio                         # Agent Studio: n8n-style workflow demo (decision 77)
 uv run saa-showcase                       # Showcase: the visual, Apple-style edition (decision 78)
+# the demo pages hide --no-llm runs unless --all-runs; names: config/run_names.yaml (decision 79)
 uv run saa-contracts                      # regenerate schemas/ after changing a contract
 ```
 
