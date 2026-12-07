@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>Agent Studio</h1>
+    <p>The investment committee as a workflow you can edit, step through and inspect</p>
+  </div>
+  <div class="bar-ctl">
+    <label for="run" class="sr">Run</label>
+    <select id="run" title="Pipeline run"></select>
+    <span id="live" class="live" hidden>Live</span>
+    <button class="tb" id="reset" title="Put every agent back where the run had it">Reset</button>
+    <button class="tb" id="export" title="Export this workflow as an n8n workflow">Export to n8n</button>
+    <a class="tb link" href="explorer.html#story">Explorer view</a>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="palette" aria-label="Agent library">
+    <input id="search" type="search" placeholder="Search agents and methods" aria-label="Search agents and methods">
+    <p class="hint">Drag onto the canvas, or press <b>+</b>. Click to read what it does.</p>
+    <div id="presets"></div>
+    <div id="lib"></div>
+  </aside>
+
+  <section class="stagearea">
+    <div class="canvas" id="canvas" tabindex="0" aria-label="Workflow canvas">
+      <div class="world" id="world">
+        <svg class="edges" id="edges" width="2400" height="1300" aria-hidden="true"></svg>
+        <div id="nodes"></div>
+      </div>
+      <div class="zoomctl">
+        <button class="zb" id="zin" aria-label="Zoom in">+</button>
+        <button class="zb" id="zout" aria-label="Zoom out">−</button>
+        <button class="zb" id="zfit" aria-label="Fit the workflow">Fit</button>
+      </div>
+      <div class="result" id="result" aria-live="polite"></div>
+      <div class="dropmsg" id="dropmsg" hidden></div>
+    </div>
+    <div class="stepper" id="stepper"></div>
+  </section>
+
+  <aside class="inspector" id="inspector" aria-label="Inspector"></aside>
+</div>
+
+<dialog id="n8n">
+  <form method="dialog" class="dlg">
+    <h2>Export to n8n</h2>
+    <p>Each agent in your workflow becomes an n8n <i>Execute Command</i> node that runs that stage of the real pipeline with <code>saa-run --from … --to …</code>, chained in the order on the canvas. In n8n: <b>Workflows → Import from file</b> (or paste), then run it on the machine that holds this repository.</p>
+    <label class="chk"><input type="checkbox" id="n8nfree" checked> Free mode (<code>--no-llm</code>): no API key, no spend</label>
+    <textarea id="n8njson" spellcheck="false" aria-label="n8n workflow JSON"></textarea>
+    <p class="small" id="n8nnote"></p>
+    <div class="dlg-btns"><button type="button" class="tb primary" id="n8ncopy">Copy JSON</button><button class="tb" value="close">Close</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="studio-engine.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>
