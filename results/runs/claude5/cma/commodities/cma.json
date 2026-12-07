@@ -1,0 +1,84 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:41:58.171802Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/commodities/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/commodities/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/commodities/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3662,
+        "output_tokens": 2141,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0602916,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/commodities/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "commodities",
+    "horizon_years": 3,
+    "expected_return_pct": 6.54,
+    "volatility_pct": 19.1958,
+    "method_range": [
+      6.0624,
+      7.5256
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "historical_erp",
+          "weight": 0.45
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.35
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.2
+        }
+      ],
+      "expected_return_pct": 6.54,
+      "confidence": "low",
+      "dispersion": "tight",
+      "regime_logic": "Stage 1 calls late cycle with stagflationary risk at only medium confidence (0.50). Flat growth, above-trend inflation and restrictive real rates are the one environment where a commodity basket earns its place, because inflation is its strongest exposure in the universe. Exhibit 4 tilts late cycle toward regime-adjusted methods, but the regime candidate adds little here. Its late-cycle forward excess return (+3.35%) is almost identical to its own unconditional figure (+3.21%), so the regime label barely changes the forecast. Most of its 1.06pp gap over historical_erp comes from the different forward-window sample, not from the regime. With regime confidence only medium and a 20-30% recession probability, I give regime_adjusted 20%, below its auto-blend share of 31%. A recession would hit energy-heavy demand hard, the downside of a crude-dominated basket (consideration 4).",
+      "valuation_context": "Commodities have no yield and no earnings, so there is no valuation anchor (consideration 5). The two cash-flow methods and the yield builder are correctly unavailable and carry no weight. The only usable valuation-like information is the curve and spot path. A 31.7% one-year gain and 12% over three years mean spot has already moved a long way, and the -0.37 mean-reversion signal flags that stretch. Spot strength is not this asset's return (consideration 2). The forward return is collateral (the 4.22% T-bill) plus spot change plus roll, and over long stretches the roll has dominated. DBC's optimum-yield rule reduces contango drag but does not remove it. The historical_erp candidate is built from the fund/index total-return series since 1990, so roll is already embedded, and I treat it as the most honest anchor. I did not lean on the strong recent windows (8.6% over 10y, 11.6% over 5y), which reflect an inflation episode rather than a durable premium.",
+      "signal_alignment": "The +0.30 composite is driven almost entirely by momentum. Relative momentum is +1.00 (top of 18) and 12-1 momentum is +0.72, offset by mean reversion at -0.37 and a flat trend at -0.03. The macro alignment signals are near zero, so the measured dimension exposures give no directional support beyond the regime_fit of +0.19. Commodity momentum is real but decays well within a 3-year horizon, and a stretched three-year run argues for some giveback. I therefore treat the signals as permission to sit modestly above the equilibrium floor, not as a reason to go to the top of the range. The blend sits slightly below the auto-blend, hedging against the momentum reading.",
+      "rationale": "Dispersion is tight (6.06-7.53%, 1.46pp), so the choice matters at the margin. The guidance for gold and commodities is to keep confidence modest, since the remaining candidates are weaker than for cash-flow assets.\n\nThe weights are 45% historical_erp, 35% bl_equilibrium and 20% regime_adjusted, giving 6.54%. That is 2.32pp of excess over the 4.22% T-bill and an ex-ante Sharpe of about 0.12 at 19.2% volatility.\n\n- **historical_erp (45%)** is the anchor. It comes from the fund/index total-return history, so it already nets roll costs, the trap consideration 2 warns about.\n- **bl_equilibrium (35%)** is held up despite its proxy weight (DBC's 0.1% share of ETF AUM). Its 1.84% excess, Sharpe about 0.10, matches the near-0.09 ex-ante Sharpe consideration 3 cites for this asset.\n- **regime_adjusted (20%)** is cut from 31%. Its regime premium barely differs from its own unconditional figure, and the regime call is only medium confidence.\n\nConsideration 3 drives the framing. Commodities belong in the portfolio as the strongest inflation hedge in a late-cycle, stagflation-risk environment, not as a return engine. The estimate should not be pushed up on the back of a 31.7% trailing year. Consideration 4 also applies: the basket is largely an oil position, so the 19.2% volatility and the recession tail are crude risk.\n\nThe governing IPS (config/ips.yaml) is ratified."
+    }
+  }
+}

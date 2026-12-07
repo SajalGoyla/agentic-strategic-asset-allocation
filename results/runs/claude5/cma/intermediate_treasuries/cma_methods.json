@@ -1,0 +1,142 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "cma_methods",
+    "agent": "intermediate-treasuries",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:39:54.038083Z",
+    "produced_by": "script",
+    "provenance": {
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      },
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/prices_daily": {
+        "run_id": "20261203T213443Z",
+        "sha256": "9876003163b45ecbb4b268ef89d72e0c77c28230450e1687d22bde482ddc8a2f"
+      },
+      "valuation/shiller_us_equity": {
+        "run_id": "20261203T213443Z",
+        "sha256": "cd7bd92e01df213fd104d43c233311469dc988ee65ff898fa7543d4b84c87027"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "surveys/spf_median": {
+        "run_id": "20261203T213443Z",
+        "sha256": "8b0abc620d9cedf3b6a7b35b0ed9708fa40472e783dbccae15d87c9dfc7a799d"
+      }
+    },
+    "inputs": [],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [],
+    "report_path": "reports/cma_methods.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "intermediate_treasuries",
+    "horizon_years": 3,
+    "volatility_pct": 6.457,
+    "methods": [
+      {
+        "method": "historical_erp",
+        "expected_return_pct": 6.663,
+        "confidence": 0.3,
+        "components": {
+          "risk_free_pct": 4.22,
+          "excess_return_pct": 2.443,
+          "months": 443.0
+        },
+        "rationale": "+2.44% mean excess return over T-bills across 443 months since 1990-01, plus the 4.22% T-bill yield.",
+        "unavailable_reason": null
+      },
+      {
+        "method": "regime_adjusted",
+        "expected_return_pct": 5.5717,
+        "confidence": 0.25,
+        "components": {
+          "risk_free_pct": 4.22,
+          "regime_excess_return_pct": 0.9067,
+          "unconditional_excess_return_pct": 2.3382,
+          "regime_months": 133.0,
+          "credibility_weight": 0.6891
+        },
+        "rationale": "After the 133 past months labelled late_cycle, excess returns over the next 3 years averaged +0.91% a year (all months +2.34%); credibility weight 0.69, plus 4.22% T-bill.",
+        "unavailable_reason": null
+      },
+      {
+        "method": "bl_equilibrium",
+        "expected_return_pct": 4.3099,
+        "confidence": 0.4,
+        "components": {
+          "risk_free_pct": 4.22,
+          "implied_excess_return_pct": 0.0899,
+          "market_weight_pct": 2.6952,
+          "risk_aversion": 2.5
+        },
+        "rationale": "Equilibrium excess return +0.09% at a 2.7% market weight and risk aversion 2.50, plus 4.22% T-bill. Weights are ETF sizes (fund snapshot AUM, 2026-12-03), a proxy for asset-class size.",
+        "unavailable_reason": null
+      },
+      {
+        "method": "inverse_gordon",
+        "expected_return_pct": null,
+        "confidence": 0.0,
+        "components": {},
+        "rationale": "Unavailable: not applicable to fixed_income",
+        "unavailable_reason": "not applicable to fixed_income"
+      },
+      {
+        "method": "implied_erp_cape",
+        "expected_return_pct": null,
+        "confidence": 0.0,
+        "components": {},
+        "rationale": "Unavailable: not applicable to fixed_income",
+        "unavailable_reason": "not applicable to fixed_income"
+      },
+      {
+        "method": "survey_consensus",
+        "expected_return_pct": 4.2085,
+        "confidence": 0.5,
+        "components": {
+          "survey_pct": 4.0,
+          "variance_addback_pct": 0.2085
+        },
+        "rationale": "SPF median BOND10 4.00% a year over 10 years + 0.21% variance add-back.",
+        "unavailable_reason": null
+      },
+      {
+        "method": "yield_building_block",
+        "expected_return_pct": 5.2335,
+        "confidence": 0.8,
+        "components": {
+          "yield_pct": 5.025,
+          "credit_loss_pct": -0.0,
+          "variance_addback_pct": 0.2085
+        },
+        "rationale": "5.03% starting yield - 0.00% expected credit loss + 0.21% variance add-back (mean of DGS7, DGS10).",
+        "unavailable_reason": null
+      },
+      {
+        "method": "auto_blend",
+        "expected_return_pct": 5.0697,
+        "confidence": 0.5344,
+        "components": {
+          "weight:historical_erp": 0.1333,
+          "weight:regime_adjusted": 0.1111,
+          "weight:bl_equilibrium": 0.1778,
+          "weight:survey_consensus": 0.2222,
+          "weight:yield_building_block": 0.3556
+        },
+        "rationale": "Confidence-weighted average of 5 methods: historical_erp 13%, regime_adjusted 11%, bl_equilibrium 18%, survey_consensus 22%, yield_building_block 36%.",
+        "unavailable_reason": null
+      }
+    ]
+  }
+}

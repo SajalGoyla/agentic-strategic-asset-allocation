@@ -1,0 +1,96 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:41:58.147270Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/us_large_cap/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/us_large_cap/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/us_large_cap/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 4001,
+        "output_tokens": 2615,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.103599,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/us_large_cap/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "us_large_cap",
+    "horizon_years": 3,
+    "expected_return_pct": 7.62,
+    "volatility_pct": 14.7463,
+    "method_range": [
+      2.6087,
+      12.6958
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "implied_erp_cape",
+          "weight": 0.3
+        },
+        {
+          "method": "survey_consensus",
+          "weight": 0.25
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.2
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.15
+        },
+        {
+          "method": "inverse_gordon",
+          "weight": 0.1
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.0
+        }
+      ],
+      "expected_return_pct": 7.62,
+      "confidence": "medium",
+      "dispersion": "wide",
+      "regime_logic": "Stage 1 calls late cycle with stagflationary risk at only medium confidence (0.50): flat growth, above-trend inflation, restrictive real rates, and a 20-30% recession probability. Exhibit 4 says late cycle should tilt toward valuation and regime-adjusted methods. US Large Cap is now a technology-heavy, long-duration sleeve (consideration 3), and it is the asset most exposed to restrictive real rates holding multiples down. The regime_adjusted candidate (12.16%) helps less than its label suggests. Its conditional premium (+7.74%) sits only slightly below the unconditional one, it is drawn from a 1990-2026 sample of unusually strong equity returns, and its credibility weight (0.69) rests on a regime call that is itself only medium-confidence. I keep it at 15% as the regime-conditioned voice. I give zero weight to historical_erp (12.70%), because it is the backward-looking method least suited to a late-cycle environment at extreme valuations.",
+      "valuation_context": "Valuations are stretched. CAPE is 40.3 against a post-1990 median of 26.4, and the CAPE signal is the most bearish reading in the panel (-0.77), so I tilt toward the valuation methods. implied_erp_cape (6.06%) gets the largest weight. It is a clean earnings-yield anchor and makes no assumption about how fast valuations revert. inverse_gordon (2.61%) understates the return for two reasons, so it gets only 10%. First, consideration 4: its net buyback yield is 0.00% because WRDS payout data were unavailable. Net buybacks have run about 1-3% a year, so the true figure is likely 1-3pp higher, and that is the bias decision 23 was meant to remove. Second, the -4.14% valuation-drift term assumes reversion to 26.4 at a steady pace, but valuation mean reversion is slow and a 3-year horizon is short for it to play out. I did not adjust its number. I down-weighted it and kept it only as a directional reminder of downside if multiples compress. Concentration (consideration 2) adds to the case for caution: with the top ten names near a third of the index, the index return depends on a few richly valued growth franchises.",
+      "signal_alignment": "The composite signal is -0.30 and agrees with the valuation methods rather than the historical ones. The CAPE signal (-0.77), mean reversion after a strong 3-year run (-0.41; the trailing 3-year return is 18.5% at a Sharpe of 1.14) and a price below its 10-month average (trend -0.24) all point to below-history returns. Relative momentum is still positive (+0.44), so US large caps lead the other asset classes, and 12-1 momentum is flat. That argues against going all the way to the low end of the range. The macro alignments are near zero, so they neither confirm nor contradict. On the dollar (consideration 5): with about 40% of revenue earned abroad, a strong dollar is an earnings headwind, but the index has tended to hold up on safe-haven dollar rallies. I did not read the dollar's return sign as an earnings signal, and it does not shift the estimate. The signals support pulling the estimate below the 8.37% auto-blend, not a move to the floor.",
+      "rationale": "The final estimate is 7.62%, a custom blend: implied_erp_cape 30%, survey_consensus 25%, bl_equilibrium 20%, regime_adjusted 15%, inverse_gordon 10%, historical_erp 0%. Wide dispersion (10.1pp) reflects a real split between backward-looking premia (12-13%) and valuation anchors (2.6-6%), so I took a view rather than averaging by stated confidence. Survey (8.09%, the SPF 10-year median plus variance add-back) and Black-Litterman equilibrium (8.45%) are forward-looking and not tied to the hindsight in the post-1990 sample, so together they carry 45% as the centre of gravity. The valuation tilt brings the result 0.75pp below the auto-blend. That is deliberate but restrained. Mean reversion is slow over 3 years, the Gordon figure is biased low by missing buybacks, and relative momentum is still positive. The implied excess return is about 3.4pp over a 4.22% T-bill, a Sharpe of roughly 0.23 at 14.75% volatility. That is modest but consistent with CAPE above 40. Because the S&P 500 is 60% of the IPS benchmark (consideration 1), this estimate moves every tracking-error figure downstream, which is another reason to stay near the centre of the credible forward-looking methods rather than at an extreme. The estimate lies within [2.61, 12.70]. It is governed by config/ips.yaml, which is ratified as of this run."
+    }
+  }
+}
