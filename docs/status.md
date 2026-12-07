@@ -14,7 +14,7 @@ a new numbered decision that supersedes it instead.
 - **Phase 4:** evaluation and stress tests (67), a 49-date free backtest (68), regime and
   sensitivity tests (69), the dashboard (70), the adviser questions settled (72-74).
 - **Deliverables:** `docs/final_report.md`, `docs/stress_test_memo.md`, `docs/demo_script.md`,
-  and the presentation (decision 75): the 14-slide deck for Prof. Glasserman at https://claude.ai/artifact/3u5rshFcMe1rt3bZU9P6Ni
+  and the presentation (decision 75): the 13-slide deck for Prof. Glasserman at https://claude.ai/artifact/3u5rshFcMe1rt3bZU9P6Ni
   (source in `docs/presentation/professor-deck/`), with `docs/presentation/deck.md` as the
   outline for a longer class version.
 - **Pipeline explorer** (decision 76, 2026-12-03): `uv run saa-explorer` for the live view
