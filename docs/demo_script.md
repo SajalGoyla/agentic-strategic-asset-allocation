@@ -15,8 +15,8 @@ that run's; check them if a newer run is showing.
 5. **Voting and judging (3 min).** Count the ballots. CVaR min wins with 67 points; Market cap is
    last with -28. Then the ballot grid, and one peer review opened from the Peer review tile.
 6. **Change the committee (2 min).** Tap CVaR min off in the dock. Resampled frontier takes its place
-   on the shortlist, yet the portfolio barely moves: the CIO blends widely. Reset. Then switch off
-   Peer review and drag it back onto the map.
+   on the shortlist, yet the portfolio barely moves: the CIO blends widely. Reset. Then tap
+   Peer review off and drag it back onto the Committee card just above the dock.
 7. **Ask him (1 min).** What would help the course most?
 
 ## Likely questions
