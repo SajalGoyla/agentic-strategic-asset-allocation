@@ -10,13 +10,13 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from saa.contracts.base import Tier
 from saa.llm import AGENT_TIERS
 
 AGENTS_DIR = Path(__file__).resolve().parents[1] / "agents"
 SKILLS_DIR = Path(__file__).resolve().parents[1] / "skills"
 
-# kind: "llm" for an agent that makes model calls in a paid run, "script" for a deterministic
-# step. Each LLM agent has a rule-based stand-in on the free path (decision 66).
+# kind: "llm" for an agent that makes model calls, "script" for a deterministic step.
 STAGES = [
     {
         "id": "macro",
@@ -31,7 +31,6 @@ STAGES = [
                 "doc": "macro",
                 "skills": ["macro_regime"],
                 "contract": "macro-view.json",
-                "free": "keeps the rule-based regime and confidence",
             },
         ],
         "out": "macro-view.json",
@@ -49,7 +48,6 @@ STAGES = [
                 "doc": None,
                 "skills": ["historical_analysis", "cma_methods", "signals"],
                 "contract": "cma_methods.json",
-                "free": None,
             },
             {
                 "id": "cma_judge",
@@ -58,7 +56,6 @@ STAGES = [
                 "doc": "cma_judge",
                 "skills": ["cma_methods"],
                 "contract": "cma.json",
-                "free": "accepts each asset's confidence-weighted auto-blend",
             },
         ],
         "out": "cma.json x 18",
@@ -76,7 +73,6 @@ STAGES = [
                 "doc": "covariance",
                 "skills": ["covariance"],
                 "contract": "covariance.json",
-                "free": "keeps the Ledoit-Wolf default",
             },
         ],
         "out": "covariance.json",
@@ -94,7 +90,6 @@ STAGES = [
                 "doc": "pc",
                 "skills": ["portfolio_construction"],
                 "contract": "pc_proposal.json",
-                "free": "keeps each optimiser's default and a templated case",
             },
             {
                 "id": "pc_researcher",
@@ -103,7 +98,6 @@ STAGES = [
                 "doc": "pc_researcher",
                 "skills": ["portfolio_construction"],
                 "contract": "pc_research.json",
-                "free": "the paper's own choice, maximum entropy",
             },
         ],
         "out": "pc_proposal.json x 15",
@@ -121,7 +115,6 @@ STAGES = [
                 "doc": "cro",
                 "skills": ["risk"],
                 "contract": "cro_report.json",
-                "free": "metrics and a templated reading",
             },
             {
                 "id": "peer_review",
@@ -130,7 +123,6 @@ STAGES = [
                 "doc": "peer_review",
                 "skills": ["peer_review"],
                 "contract": "peer_review-*.json",
-                "free": "the six-dimension metric score, stated plainly",
             },
             {
                 "id": "vote",
@@ -139,7 +131,6 @@ STAGES = [
                 "doc": "vote",
                 "skills": ["voting", "method_scoring"],
                 "contract": "vote_tally.json",
-                "free": "ballots ranked by metric score, nudged toward the voter's family",
             },
             {
                 "id": "revision",
@@ -148,7 +139,6 @@ STAGES = [
                 "doc": "revision",
                 "skills": ["portfolio_construction"],
                 "contract": "pc_proposal-revised.json",
-                "free": "keeps each portfolio",
             },
         ],
         "out": "vote_tally.json",
@@ -166,7 +156,6 @@ STAGES = [
                 "doc": "cio",
                 "skills": ["ensemble", "method_scoring", "grounding"],
                 "contract": "cio_decision.json",
-                "free": "the best composite score",
             },
         ],
         "out": "cio_decision.json + board memo",
@@ -207,7 +196,7 @@ def architecture() -> dict:
                 {
                     **a,
                     "role": _role(a["doc"]),
-                    "tier": tier.value if tier else None,
+                    "tier": None if tier is None else "opus" if tier is Tier.FLAGSHIP else "sonnet",
                     "skills": [{"id": s, "summary": _skill_summary(s)} for s in a["skills"]],
                 }
             )

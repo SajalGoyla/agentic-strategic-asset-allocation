@@ -28,6 +28,7 @@ uv run saa-run --as-of 2026-10-01 --run-id claude5 --cap-usd 8
 uv run saa-dashboard                   # the dashboard on the tracked results
 uv run saa-explorer                    # the interactive explorer; new runs appear on their own
 uv run saa-studio                      # the Agent Studio: drag agents, step through, inspect, vote
+uv run saa-showcase                    # the same, visual-first: a premium product-page edition
 ```
 
 `saa-run` chains every stage below and writes `results/runs/<run-id>/` (tracked) unless

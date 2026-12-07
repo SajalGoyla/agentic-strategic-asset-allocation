@@ -268,7 +268,7 @@ Each step lists the command and what to expect. No step needs an API key except 
   live over `results/` (decision 76); snapshot at https://claude.ai/artifact/KdfkA41wywwAV6QBLtGzac.
 
 - **Commands**: `CLAUDE.md` (every stage), `README.md` (quickstart, backtests).
-- **Architecture**: `DESIGN.md`; decisions with their evidence: `docs/decisions.md` (77
+- **Architecture**: `DESIGN.md`; decisions with their evidence: `docs/decisions.md` (78
   entries); IPS: `docs/ips.md`; contracts: `docs/contracts.md`, `schemas/`.
 - **Code**: `src/saa/` (agents, skills, contracts, data, orchestration, backtest, viz);
   tests: `tests/` (all offline).

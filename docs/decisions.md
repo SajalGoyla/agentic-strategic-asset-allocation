@@ -1423,3 +1423,49 @@ results.
 Status: proposed to the adviser with the Explorer for comparison; the choice is his. Snapshot of
 both: https://claude.ai/artifact/TbrF9BdKT4rupcdgGD2mDi.
 
+### 78. A visual-first Showcase edition of the Studio — proposed, 2026-12-06
+The owner asked for a version that is more visual than descriptive, with a better colour theme
+and a premium, modular feel in the manner of Apple's product pages. The Showcase
+(`uv run saa-showcase`, `src/saa/explorer/web/showcase.{html,css,js}`) keeps the Studio's
+content and its engine (`studio-engine.js`, unchanged) and redraws it: a frosted navigation bar;
+a hero with the recommendation as an allocation ring and three figures; the six stages as
+rounded cards each carrying a live mini-chart (dimension bars, the 18 judged returns, the
+correlation heat-map, the agents' avatars, the shortlist count, the CIO's ring); a floating play
+bar; a dock of the 15 portfolio agents and 8 CIO techniques to drag onto stages 4 and 6 or tap on
+and off; a bento of the judging (Borda race, review network, judges' dot strips, the CIO's eight
+options); a what-if card with the run's ring as a ghost around the new one; and agent sheets that
+slide up with Method, In → Out and Judging, each file shown as a small chart. Extended the same day, when the owner found the first cut light on detail: a full
+**pipeline map** (data and 11 agents in stage colours, files as wires that reroute around a
+switched-off agent, a packet on the active wire); a **Now playing** card that narrates each step
+and shows its inputs and outputs; **committee roles** (macro agent, risk officer, peer review,
+vote, revision) in the dock, dragged onto the map or tapped off; per-agent sheets with a
+Computed / Judged / Checked panel, the formula for every agent, portfolio method and ensemble
+technique, the model, its calls and cost in the run, and the free-mode stand-in; In → Out with
+every file as a chart over all 18 assets; and a judging bento of nine tiles (Borda race, review
+network, the full ballot matrix, vote-plus-metric composite with the three-family rule, the 18
+judges, the macro agent against its rule, the risk officer, revision before and after, the
+figure check) and the CIO's eight options, plus a "What changed" list on the what-if (agents
+removed, shortlist gains and losses, techniques made unavailable). Colour is the
+system palette (blue, teal, orange, grey for the asset groups; one accent blue), light by
+default with a true-black dark theme; type is the system font (SF Pro on Apple devices, Inter
+elsewhere). Captions replace paragraphs; the long text the Studio shows stays one tap away.
+Checked in headless Chrome over the DevTools protocol: 22 interactions across all six points of
+the brief (map nodes and wires; switching a role off and dragging it back; removing and
+re-dropping a portfolio agent; dropping a technique; stepping with the lit node and moving
+packet; every sheet tab of every agent and a candidate; a review opened from the matrix; the
+memo's traced figures; the ballot count; a preset) with no JavaScript error. Proposed beside the Explorer and the Studio
+(`docs/visualization_proposal.md`). Snapshot of all three, the Showcase first: https://claude.ai/artifact/RY9NSAQJVrSKJJygeJ5nfv.
+
+### 79. The demo pages show only the agents' runs, by readable names, without cost — settled, 2026-12-07
+The owner's ruling: model cost and the `--no-llm` runs are for the owner's own use, not the
+presentation. Cost and token fields no longer enter the page data, so they cannot be read from the
+published files either. Runs without model calls are hidden unless the server starts with
+`--all-runs`. The 49-date backtest, the regime test and the sensitivity test were made without the
+agents; they are left out of the pages rather than shown unlabelled, and the Explorer's Backtests tab
+became History, the agents' own runs at 2008, 2020 and 2022. Names come from `config/run_names.yaml`,
+else the as-of month; folders keep their ids. Export to n8n was removed: untested, and its commands
+carried the spend or no-model flags. Those results stay in the report and `results/`.
+
+The same change corrected the what-if. It compared an edited blend, which the page cannot repair,
+with the run after the CIO's policy repair, so every edit seemed to lower volatility. It now compares
+with the run's blend before the repair (`Engine.baseline`, tested against the recorded figure).
