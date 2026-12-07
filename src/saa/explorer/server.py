@@ -108,7 +108,7 @@ def handler(explorer: Explorer):
                     if bundle is None:
                         return self._send(404, b"no such run", "text/plain")
                     return self._json(bundle)
-                name = "index.html" if path in ("/", "") else path.lstrip("/")
+                name = "index.html" if path in ("/", "", "/explorer.html") else path.lstrip("/")
                 file = (WEB / name).resolve()
                 if file.parent != WEB.resolve() or not file.exists():
                     return self._send(404, b"not found", "text/plain")
@@ -125,6 +125,8 @@ def export(explorer: Explorer, out: Path) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     for f in WEB.iterdir():
         shutil.copy2(f, out / f.name)
+    # The studio links to the explorer by this name, here and when published.
+    shutil.copy2(WEB / "index.html", out / "explorer.html")
     data = out / "data"
     data.mkdir(exist_ok=True)
     meta = explorer.meta(live=False)
@@ -145,6 +147,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--runs-dir", default=str(RUNS), help="folder of run folders")
     parser.add_argument("--out", default="data/explorer-export", help="export: output folder")
+    parser.add_argument(
+        "--page", default="index.html", help="page to open: index.html (explorer) or studio.html"
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)-7s %(name)s: %(message)s")
     config = load_config()
@@ -157,7 +162,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     server = ThreadingHTTPServer(("127.0.0.1", args.port), handler(explorer))
-    url = f"http://127.0.0.1:{args.port}/"
+    url = f"http://127.0.0.1:{args.port}/{'' if args.page == 'index.html' else args.page}"
     print(
         f"saa-explorer: {url}  (reads {explorer.runs}; new runs appear on their own; Ctrl+C stops)"
     )
@@ -168,6 +173,11 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         pass
     return 0
+
+
+def studio_main(argv: list[str] | None = None) -> int:
+    """`saa-studio`: the same server, opening the Agent Studio (decision 77)."""
+    return main([*(argv if argv is not None else sys.argv[1:]), "--page", "studio.html"])
 
 
 if __name__ == "__main__":

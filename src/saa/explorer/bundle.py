@@ -22,7 +22,7 @@ from saa.skills.grounding import evidence_values, quoted_spans
 log = logging.getLogger(__name__)
 
 # Bump when the bundle's shape or content changes, so cached bundles are rebuilt.
-BUNDLE_VERSION = 2
+BUNDLE_VERSION = 4
 RUNS = PROJECT_ROOT / "results" / "runs"
 BACKTESTS = PROJECT_ROOT / "results" / "backtests"
 MEMO_SECTIONS = [
@@ -434,6 +434,8 @@ def _cio(run_dir: Path, recomputed: dict | None) -> dict | None:
                 else None
             )
         ),
+        # Each candidate's six-dimension score: what the ensemble techniques weight by.
+        "scores": {m["agent_id"]: m for m in b.get("method_scores", [])},
         "schema": d["header"]["schema_version"],
         "paid": bool(d["header"].get("model_calls")),
     }
@@ -492,7 +494,15 @@ def run_bundle(run_dir: Path, *, store=None, config=None) -> dict:
         ),
         "recompute_error": (recomputed or {}).get("error"),
         "evaluation": _evaluation(run_dir),
+        "research": _research(run_dir),
     }
+
+
+def _research(run_dir: Path) -> dict | None:
+    b = _body(run_dir / "pc" / "pc_research.json")
+    if b is None:
+        return None
+    return {k: b.get(k) for k in ("method_name", "objective", "reference", "rationale")}
 
 
 def cached_run_bundle(run_dir: Path, *, store=None, config=None, cache_dir: Path | None = None):
@@ -508,12 +518,72 @@ def cached_run_bundle(run_dir: Path, *, store=None, config=None, cache_dir: Path
     return bundle
 
 
+def _doc(fn) -> str:
+    """A function's docstring as one paragraph of prose, for the Method tab."""
+    text = (fn.__doc__ or "").strip().split("\n\n")[0]
+    return " ".join(text.split())
+
+
+def methods_catalogue() -> dict:
+    """What each portfolio method and CIO ensemble technique is, from the code's own docstrings."""
+    from saa.skills.ensemble import ensembles as ens
+    from saa.skills.portfolio_construction.methods import METHODS
+
+    pc = [
+        {
+            "id": m.id,
+            "name": m.name,
+            "category": m.category,
+            "reference": m.reference,
+            "uses_cmas": m.uses_cmas,
+            "doc": _doc(m.build),
+        }
+        for m in METHODS.values()
+    ]
+    from saa.skills.portfolio_construction.methods import adversarial_diversifier
+
+    pc += [
+        {
+            "id": "adversarial_diversifier",
+            "name": "Adversarial diversifier",
+            "category": "non_traditional",
+            "reference": "Ang, Azimbayev and Kim (2026) §3.4",
+            "uses_cmas": True,
+            "doc": _doc(adversarial_diversifier),
+        },
+        {
+            "id": "pc_researcher",
+            "name": "PC researcher",
+            "category": "pc_researcher",
+            "reference": "Ang, Azimbayev and Kim (2026) §3.4",
+            "uses_cmas": True,
+            "doc": "An LLM agent reads the portfolio-construction literature, names the objective "
+            "the other methods cannot express, and proposes a method to fill that gap; its "
+            "portfolio is built by a script from a library of implemented objectives.",
+        },
+    ]
+    fns = {
+        "simple_average": ens.simple_average,
+        "inverse_tracking_error": ens.inverse_tracking_error,
+        "backtest_sharpe_weighted": ens.backtest_sharpe_weighted,
+        "meta_optimization": ens.meta_optimization,
+        "regime_conditional": ens.regime_conditional,
+        "composite_score": ens.composite_score_weighted,
+        "trimmed_mean": ens.trimmed_mean,
+        "single_method": ens.single_method,
+    }
+    plain = {"simple_average": "Equal weight on every candidate that passed the IPS on its own."}
+    ensembles = [{"id": k, "doc": _doc(f) or plain.get(k, "")} for k, f in fns.items()]
+    return {"pc": pc, "ensembles": ensembles}
+
+
 def static_bundle(config=None) -> dict:
-    """What every run shares: the architecture, the universe, the IPS limits."""
+    """What every run shares: the architecture, the universe, the IPS limits, the methods."""
     config = config or load_config()
     vol = config.ips.objectives.volatility
     return {
         "architecture": architecture(),
+        "methods": methods_catalogue(),
         "assets": [
             {"id": a.id, "name": a.name, "group": a.group, "cash_like": a.cash_like}
             for a in config.universe.assets
