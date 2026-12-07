@@ -14,6 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 import numpy as np
+import yaml
 
 from saa.config import PROJECT_ROOT, load_config
 from saa.explorer.architecture import architecture
@@ -22,9 +23,10 @@ from saa.skills.grounding import evidence_values, quoted_spans
 log = logging.getLogger(__name__)
 
 # Bump when the bundle's shape or content changes, so cached bundles are rebuilt.
-BUNDLE_VERSION = 4
+BUNDLE_VERSION = 5
 RUNS = PROJECT_ROOT / "results" / "runs"
 BACKTESTS = PROJECT_ROOT / "results" / "backtests"
+RUN_NAMES = PROJECT_ROOT / "config" / "run_names.yaml"
 MEMO_SECTIONS = [
     ("recommendation", "Recommendation"),
     ("expected_performance_vs_benchmark", "Expected performance against the benchmark"),
@@ -72,7 +74,6 @@ def _headers(run_dir: Path) -> list[dict]:
 def run_summary(run_dir: Path) -> dict:
     headers = _headers(run_dir)
     times = [h["generated_at"] for h in headers if h.get("generated_at")]
-    cost = sum(c.get("cost_usd") or 0 for h in headers for c in h.get("model_calls", []))
     has_cio = (run_dir / "cio" / "cio_decision.json").exists()
     has_tally = (run_dir / "review" / "vote_tally.json").exists()
     status = "complete" if has_cio else ("escalated" if has_tally else "partial")
@@ -81,18 +82,34 @@ def run_summary(run_dir: Path) -> dict:
         "id": run_dir.name,
         "as_of": as_of,
         "finished": max(times) if times else None,
-        "cost_usd": round(cost, 4),
-        "paid": cost > 0,
+        "agents": any(h.get("model_calls") for h in headers),
         "status": status,
     }
 
 
-def list_runs(root: Path = RUNS) -> list[dict]:
-    """Every run, newest first by when its last file was written."""
+def list_runs(root: Path = RUNS, *, rule_runs: bool = False) -> list[dict]:
+    """The runs the pages show, newest first by when each run's last file was written.
+
+    Only runs made by the LLM agents, unless ``rule_runs``: a ``--no-llm`` run is the owner's own
+    analysis, and must not turn up as the latest run in a presentation (decision 79).
+    """
     if not root.exists():
         return []
     runs = [run_summary(p) for p in root.iterdir() if p.is_dir() and any(p.rglob("*.json"))]
-    return sorted(runs, key=lambda r: r["finished"] or "", reverse=True)
+    runs = [r for r in runs if r["agents"] or rule_runs]
+    runs.sort(key=lambda r: r["finished"] or "")
+    given = yaml.safe_load(RUN_NAMES.read_text(encoding="utf-8")) if RUN_NAMES.exists() else {}
+    used = {given[r["id"]] for r in runs if r["id"] in given}
+    for r in runs:
+        name = given.get(r["id"])
+        if name is None:
+            base = datetime.fromisoformat(r["as_of"]).strftime("%B %Y") if r["as_of"] else r["id"]
+            name, n = base, 2
+            while name in used:
+                name, n = f"{base}, run {n}", n + 1
+            used.add(name)
+        r["name"] = name
+    return runs[::-1]
 
 
 # --------------------------------------------------------------------------- stages
@@ -126,10 +143,6 @@ def _stage_timing(headers: list[dict]) -> dict:
             "first": times[0] if times else None,
             "last": times[-1] if times else None,
             "calls": sum(c.get("attempts") or 1 for c in calls),
-            "cost_usd": round(sum(c.get("cost_usd") or 0 for c in calls), 4),
-            "tokens": sum(
-                (c.get("input_tokens") or 0) + (c.get("output_tokens") or 0) for c in calls
-            ),
             "models": models,
             "producer": sorted({h.get("produced_by") for h in hs}),
         }
@@ -437,7 +450,7 @@ def _cio(run_dir: Path, recomputed: dict | None) -> dict | None:
         # Each candidate's six-dimension score: what the ensemble techniques weight by.
         "scores": {m["agent_id"]: m for m in b.get("method_scores", [])},
         "schema": d["header"]["schema_version"],
-        "paid": bool(d["header"].get("model_calls")),
+        "agents": bool(d["header"].get("model_calls")),
     }
 
 
@@ -599,16 +612,11 @@ def static_bundle(config=None) -> dict:
     }
 
 
-def backtests_bundle(root: Path = BACKTESTS) -> dict:
-    out = {}
-    if not root.exists():
-        return out
-    for folder in sorted(p for p in root.iterdir() if p.is_dir()):
-        entry = {}
-        for name in ("summary", "regimes", "sensitivity", "compare"):
-            d = _load(folder / f"{name}.json")
-            if d is not None:
-                entry[name] = d
-        if entry:
-            out[folder.name] = entry
-    return out
+def history_bundle(root: Path = BACKTESTS) -> dict:
+    """How the agents' past recommendations turned out, per horizon in months.
+
+    Only the agents' own runs. The long backtest, the regime test and the sensitivity test were
+    run without the LLM agents, so the pages leave them out rather than show them unlabelled.
+    """
+    d = _load(root / "paid" / "summary.json")
+    return {h: v["per_date"] for h, v in d["horizons"].items()} if d else {}

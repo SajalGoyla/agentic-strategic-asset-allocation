@@ -121,19 +121,20 @@ const Engine = (() => {
     }
   }
 
-  // The workflow as an n8n workflow: one Execute Command node per agent, each running that
-  // stage of the real pipeline (saa-run --from/--to), chained in workflow order.
-  const STAGE_RANGE = {macro: ['macro', 'macro'], cma_methods: ['historical-analysis', 'signals'], cma_judge: ['cma-judge', 'cma-validate'], covariance: ['covariance', 'covariance'], pc: ['pc', 'pc'], cro: ['cro', 'cro'], peer_review: ['peer-review', 'peer-review'], vote: ['vote', 'vote'], revision: ['revise', 'revise'], cio: ['cio', 'cio'], memo: ['stress', 'evaluate']};
-  function n8n({steps, names, positions, asOf, runId, free, repo = '/path/to/agentic-strategic-asset-allocation'}) {
-    const cmd = id => id === 'data' ? `cd ${repo} && uv run saa-data ingest`
-      : `cd ${repo} && uv run saa-run --as-of ${asOf} --run-id ${runId} --from ${STAGE_RANGE[id][0]} --to ${STAGE_RANGE[id][1]}${free ? ' --no-llm' : ' --cap-usd 8'}`;
-    const nodes = [{parameters: {}, id: 'start', name: 'Start', type: 'n8n-nodes-base.manualTrigger', typeVersion: 1, position: [0, 300]},
-      ...steps.map(id => ({parameters: {command: cmd(id)}, id: `saa-${id}`, name: names[id], type: 'n8n-nodes-base.executeCommand', typeVersion: 1, position: positions[id]}))];
-    const chain = ['Start', ...steps.map(id => names[id])], connections = {};
-    for (let i = 0; i < chain.length - 1; i++) connections[chain[i]] = {main: [[{node: chain[i + 1], type: 'main', index: 0}]]};
-    return {name: `Agentic SAA pipeline (${runId})`, nodes, connections, active: false, settings: {executionOrder: 'v1'}};
+  // The run's own blend before the CIO's policy repair. An edited workflow is compared with
+  // this, not with the repaired result: the page cannot repair an edit, so comparing with the
+  // repaired run would show a fall in volatility for any change at all.
+  function baseline(b, bench) {
+    const com = b.committee, ids = com.candidates.map(c => c.id), sc = b.cio.scores || {};
+    const version = c => (com.shortlist.includes(c.id) && c.revised) || c.proposal;
+    const pick = fn => Object.fromEntries(com.candidates.map(c => [c.id, fn(c)]));
+    const weightsOf = pick(c => version(c).weights), C = covariance(b.covariance), mu = Object.fromEntries(b.cma.map(a => [a.asset, a.final_pct]));
+    const t = technique(b.cio.method, {ids, weightsOf, C, tally: recount(com, new Set(ids)), sharpe: pick(c => c.risk?.backtest_sharpe), regimeFit: pick(c => sc[c.id]?.regime_fit), compliant: pick(c => version(c).compliant), has: {cro: true, macro: true, vote: true}});
+    if (t.error || !b.cio.repair) return {weights: b.cio.weights, return_pct: b.cio.return_pct, vol_pct: b.cio.vol_pct, te_pct: b.cio.te_pct, sharpe: b.cio.sharpe, repaired: false};
+    const w = blend(t.w, weightsOf);
+    return {weights: w, ...stats(w, {C, mu, rf: mu.cash ?? 0, bench}), repaired: true};
   }
 
-  return {recount, covariance, quad, stats, blend, technique, minmax, normalised, diversity, n8n, STAGE_RANGE, BORDA, BOTTOM};
+  return {baseline, recount, covariance, quad, stats, blend, technique, minmax, normalised, diversity, BORDA, BOTTOM};
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

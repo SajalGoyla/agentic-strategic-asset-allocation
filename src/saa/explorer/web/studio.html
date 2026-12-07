@@ -19,7 +19,7 @@
     <select id="run" title="Pipeline run"></select>
     <span id="live" class="live" hidden>Live</span>
     <button class="tb" id="reset" title="Put every agent back where the run had it">Reset</button>
-    <button class="tb" id="export" title="Export this workflow as an n8n workflow">Export to n8n</button>
+    <a class="tb link" href="showcase.html">Showcase</a>
     <a class="tb link" href="explorer.html#story">Explorer view</a>
   </div>
 </header>
@@ -52,16 +52,6 @@
   <aside class="inspector" id="inspector" aria-label="Inspector"></aside>
 </div>
 
-<dialog id="n8n">
-  <form method="dialog" class="dlg">
-    <h2>Export to n8n</h2>
-    <p>Each agent in your workflow becomes an n8n <i>Execute Command</i> node that runs that stage of the real pipeline with <code>saa-run --from … --to …</code>, chained in the order on the canvas. In n8n: <b>Workflows → Import from file</b> (or paste), then run it on the machine that holds this repository.</p>
-    <label class="chk"><input type="checkbox" id="n8nfree" checked> Free mode (<code>--no-llm</code>): no API key, no spend</label>
-    <textarea id="n8njson" spellcheck="false" aria-label="n8n workflow JSON"></textarea>
-    <p class="small" id="n8nnote"></p>
-    <div class="dlg-btns"><button type="button" class="tb primary" id="n8ncopy">Copy JSON</button><button class="tb" value="close">Close</button></div>
-  </form>
-</dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="studio-engine.js"></script>
 <script src="studio.js"></script>

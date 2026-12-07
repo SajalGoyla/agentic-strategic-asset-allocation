@@ -41,7 +41,7 @@ def offline(runs, tmp_path) -> Explorer:
 
 def test_runs_are_listed_newest_first_with_their_outcome(runs):
     listed = {r["id"]: r for r in list_runs(runs)}
-    assert listed["claude4"]["status"] == "complete" and listed["claude4"]["paid"]
+    assert listed["claude4"]["status"] == "complete" and listed["claude4"]["agents"]
     if "claude-2022-01" in listed:
         assert listed["claude-2022-01"]["status"] == "escalated"
     finished = [r["finished"] for r in list_runs(runs)]
@@ -108,3 +108,47 @@ def test_export_writes_a_static_copy(runs, tmp_path):
     meta = json.loads((out / "data" / "meta.json").read_text(encoding="utf-8"))
     assert meta["live"] is False
     assert (out / "data" / "run-claude4.json").exists()
+
+
+def _drop_model_calls(run_dir):
+    for p in run_dir.rglob("*.json"):
+        d = json.loads(p.read_text(encoding="utf-8"))
+        if d.get("header", {}).get("model_calls"):
+            d["header"]["model_calls"] = []
+            p.write_text(json.dumps(d), encoding="utf-8")
+
+
+def test_runs_made_without_the_agents_stay_out_of_the_pages(runs):
+    """Decision 79: a rules-only run must not turn up as the latest run in a presentation."""
+    shutil.copytree(runs / "claude4", runs / "mine")
+    _drop_model_calls(runs / "mine")
+    assert "mine" not in {r["id"] for r in list_runs(runs)}
+    assert "mine" in {r["id"] for r in list_runs(runs, rule_runs=True)}
+
+
+def test_every_run_has_a_readable_name(runs):
+    shutil.copytree(runs / "claude4", runs / "x1")
+    shutil.copytree(runs / "claude4", runs / "x2")
+    names = {r["id"]: r["name"] for r in list_runs(runs)}
+    assert names["claude4"] == "October 2026, repeat run"
+    assert {names["x1"], names["x2"]} == {"October 2026", "October 2026, run 2"}
+
+
+def test_no_cost_or_rules_only_result_reaches_the_pages(runs, tmp_path):
+    """Decision 79, checked on what a viewer could download, not only on what is drawn."""
+    out = export(offline(runs, tmp_path), tmp_path / "site")
+    for p in [*out.glob("*.*"), *out.glob("data/*.json")]:
+        text = p.read_text(encoding="utf-8")
+        for word in (
+            "cost_usd",
+            "no-llm",
+            "cap-usd",
+            "low_cost",
+            "low-cost tier",
+            "semiannual-free",
+            "Free path",
+            "free mode",
+            "Model spend",
+            "API key",
+        ):
+            assert word not in text, (p.name, word)

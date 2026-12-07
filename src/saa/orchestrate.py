@@ -267,7 +267,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {step.stage:<20} {status:<7} {step.seconds:6.1f}s")
     print(f"  run folder           {result.run_root}")
     print(f"  model spend          ${result.cost_usd:.4f}")
-    print("  explore it           uv run saa-explorer  (an open explorer picks it up on its own)")
+    print(f"  explore it           uv run saa-showcase{' --all-runs' if args.no_llm else ''}")
     return 0 if result.ok else 1
 
 
