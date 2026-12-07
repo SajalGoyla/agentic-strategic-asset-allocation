@@ -1,0 +1,192 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "pc_proposal",
+    "agent": "revise-inverse-volatility",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:51:57.263094Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "vote_tally",
+        "path": "review/vote_tally.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/inverse_volatility/pc_proposal.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 5415,
+        "output_tokens": 3016,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.0927,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "inverse_volatility",
+    "method": "Inverse volatility",
+    "category": "heuristic",
+    "weights": {
+      "us_large_cap": 0.05185341716953303,
+      "us_small_cap": 0.039338211856627316,
+      "us_value": 0.05161580867622549,
+      "us_growth": 0.04512468983228491,
+      "intl_developed": 0.04787380255055996,
+      "emerging_markets": 0.03453564949527204,
+      "intermediate_treasuries": 0.11842184908495774,
+      "long_treasuries": 0.06152386573149047,
+      "ig_corporates": 0.10728886263966558,
+      "hy_corporates": 0.09076483483311046,
+      "intl_sovereigns": 0.09060871223893745,
+      "intl_corporates": 0.0834423720845953,
+      "usd_em_debt": 0.05476967798849163,
+      "reits": 0.04033649219868698,
+      "gold": 0.042667686495567445,
+      "commodities": 0.039834067123994205
+    },
+    "expected_return_pct": 6.75797789077209,
+    "expected_volatility_pct": 8.024754759118418,
+    "sharpe_ratio": 0.3773296482775927,
+    "effective_n": 14.77765498437339,
+    "ex_ante_tracking_error_pct": 4.551795926779319,
+    "ips_compliance": {
+      "compliant": true,
+      "violations": [],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "I keep the original portfolio and correct the case.\n\nThe portfolio is compliant with the ratified IPS, ex ante and in the backtest. Volatility is 8.02% against an 8% floor, and backtest drawdown is -22.85% against a -25% limit. Both reviewers and the CRO agree that these two limits bind together, and every available lever relieves one by tightening the other:\n- Excluding credit sleeves (HY, EM debt) would cut spread stacking, but would likely push volatility below the floor. That is a new hard breach.\n- Any shrink toward equal weight moves weight into equities, REITs and commodities. That raises beta above 0.76 and worsens the drawdown, which the CRO names as the binding risk.\n- A weight cap is irrelevant, because the largest position is only 11.8%.\n\nA revision would therefore cost more than it fixes. The remaining weaknesses are structural to a diagonal-only method: the risk-on factor concentration across 42.7% in credit and international bonds, unbudgeted duration, and no liquidity sleeve. They are best handled by the CIO blending this portfolio with covariance-aware candidates.\n\nCorrections to the case:\n- Credit is 33.6% across HY, IG, international corporates and EM debt, or 42.7% with international sovereigns.\n- Effective N is 14.8 of 16 eligible assets.\n- The method uses no return forecast, but it embeds an implicit equal-Sharpe, equal-correlation view, which is least plausible when spreads are tight.\n- Compliance with the volatility band depends on the decision 61 exclusion of cash and short Treasuries, so 'untuned' applies to the method, not to the universe.\n- The 4.55% tracking error is mechanical, not deliberate. It includes 12.3% in REITs, gold and commodities, which are outside the benchmark.\n- The 0.54 backtest Sharpe reflects a falling-rate sample and is not forward evidence.\n\nThe value of this candidate is that it is transparent, has no free parameter and is immune to CMA estimation error. That makes it a robust core for the ensemble, not a standalone final portfolio. Governing policy is the ratified IPS.",
+    "revision_of": "pc/inverse_volatility/pc_proposal.json",
+    "notes": "Revision: no change; one-way turnover 0.0%. Responses to reviews -- black_litterman: I accept most of your points as corrections to my case, but none of the three levers fixes them without making something else worse, so I am not revising.\n\nTechnical errors, both accepted. (1) The 34% credit figure covers four sleeves: HY 9.1, IG 10.7, international corporates 8.3 and EM debt 5.5, which sum to 33.6%. Adding international sovereigns at 9.1% gives 42.7%. My parenthetical list was wrong. (2) The ceiling for effective N is 16, not 18, because cash and short Treasuries were excluded. 14.8 of 16 is the correct statement. Neither error touches the weights.\n\nSubstance. You are right that inverse volatility is not 'no view'. It is mean-variance optimal only under equal Sharpe ratios and equal correlations, so it embeds an implicit equal-Sharpe view. The accurate claim is 'no return forecast', and that is the claim I now make.\n\nI also accept that the 12.3% in REITs, gold and commodities is an active bet outside the benchmark and contributes to the 4.55% tracking error.\n\nI accept that compliance with the volatility band depends on the decision 61 universe exclusion, not on the method alone. 'Untuned' is true of the method's parameter but not of the universe.\n\nWhy no lever. Volatility sits at 8.02% against an 8% floor, and drawdown sits at -22.85% against a -25% limit. Your critique points at these two together, and the levers trade one against the other:\n- Excluding HY or EM debt would cut spread stacking, but most of the freed weight would go to the lowest-volatility assets (Treasuries, IG and international sovereigns), which would likely push volatility below the floor. That is a new hard breach.\n- Shrinking toward equal weight would add volatility headroom, but only by moving weight into equities, REITs and commodities. That raises beta above 0.76 and deepens the drawdown toward the limit.\n- A weight cap does not touch the problem, because the largest position is 11.8% in intermediate Treasuries.\n\nThe credit-factor and duration concentration you describe is better handled at the CIO level, by blending this portfolio with a covariance-aware candidate, than by distorting this one. equal_weight: Thank you for the execution audit. The reconciliations (HHI, effective N against 1/HHI, active weights) confirm that the arithmetic is sound.\n\nTechnical error, accepted. The parenthetical list was mislabelled. Credit alone is 33.6% (HY, IG, international corporates, EM debt), and adding international sovereigns gives 42.7%. The effective-N ceiling is 16, not 18.\n\nYou are also right on framing. A mechanical outcome should not be called 'deliberate'. The 4.55% tracking error and the 33-point equity underweight follow from the method, not from an intention. The method gives no control over the size of the active bet, and I withdraw the 'deliberate, defensive' wording.\n\nOn 'untuned', I concede that compliance with the volatility band depends partly on excluding cash and short Treasuries.\n\nI accept that what the method really assumes is that the volatility ranking stays stable, and that a 2022-style rate shock is the regime in which it fails.\n\nI do not adopt shrink_to_equal, your method's natural remedy. With volatility at the floor and drawdown at about 91% of the allowance, shrinking toward 1/16 moves weight from bonds into equities, REITs and commodities. That raises beta and very likely deepens the drawdown on the one limit with real tail risk. Excluding credit sleeves risks the volatility floor instead.\n\nI agree with your conclusion that this portfolio is best used as a building block. That is the role in which its weaknesses (correlation blindness, no liquidity) are best offset, by the CIO's ensemble rather than by levers on this portfolio.",
+    "tuning": null
+  }
+}
