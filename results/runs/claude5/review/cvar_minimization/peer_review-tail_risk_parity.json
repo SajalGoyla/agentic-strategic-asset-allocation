@@ -1,0 +1,179 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "peer_review",
+    "agent": "review-cvar-minimization",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:49:54.631345Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/tail_risk_parity/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/tail_risk_parity/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4178,
+        "output_tokens": 3679,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0458268,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1452671794
+  },
+  "body": {
+    "reviewer_agent_id": "cvar_minimization",
+    "reviewer_category": "non_traditional",
+    "reviewed_agent_id": "tail_risk_parity",
+    "reviewed_category": "non_traditional",
+    "kind": "intra_category",
+    "strengths": [
+      "The output looks like equal-downside-risk-contribution working as designed, not a degenerate input. Weights run from 3.2% to 14.2%, with 14.4 effective assets out of 18. No asset dominates, and the ordering is sensible: lower-downside assets (intermediate Treasuries, IG, international sovereigns) get more weight than equities, gold, commodities and long Treasuries.",
+      "It is forecast-free. The weights use no CMAs, so the late-cycle concern about estimation error in expected returns does not reach them. The proposal also keeps the 0.38 forward Sharpe (from CMAs) separate from the 0.54 historical Sharpe, and says the first did not steer the weights.",
+      "The proposal is candid about its weaknesses and about the IPS breach. It identifies the 2022-style joint stock-bond sell-off as its main invalidation condition, and it does not tune the method to force compliance with the 8% volatility floor.",
+      "The cash-like exclusion (decision 61) is disclosed, and the proposal says what would happen without it (a drift to cash). That makes the main discretionary input visible.",
+      "The tracking error of 4.95% (about 82% of the 6% budget) shows a real departure from the benchmark. The portfolio is not a relabelled 60/40. The arithmetic ties out: weights sum to 100%, the active weights reconcile to a 60/30/10 benchmark, and the -25% drawdown headroom is about 4 points."
+    ],
+    "weaknesses": [
+      "The semicovariance rests on a small number of bad months from a 1993-onward sample of mostly falling yields. The largest weights go to the assets that were quiet in those months (intermediate Treasuries, IG, international sovereigns), so the portfolio is most exposed if the next stress is inflationary or rate-driven. The 1970s and early 1980s are absent from the panel. The sample thinness is acknowledged but not quantified, for example with bootstrap or leave-one-episode-out stability of the weights.",
+      "Equalising downside contributions does not equalise factor exposure. About 21.8% sits in Treasuries and 31.7% in credit, and these share duration and spread factors. The 0.02 concentration score and the 14.4 effective assets overstate diversification in a joint rates-and-credit shock. Gold at 5.6% is the only real offset. The CRO's drawdown component (0.84) shows how little room is left.",
+      "The portfolio fails the IPS volatility floor (7.66% vs 8.0%) and cannot be held as it stands. The breach is small and structural, so it is informative, but the proposal's claim that it can lower an ensemble's downside risk while leaving room for the 8% floor is untested. It also buys little protection in the stock-bond joint-decline scenario where an ensemble would most need it.",
+      "Ex-ante and backtest volatility are identical at 7.66%. The CRO reads this as the shrunk covariance matching the realised path, but exact agreement to two decimals suggests the backtest volatility may come from the same covariance estimate. Treat it as one measurement, not two. The 0.54 backtest Sharpe also flatters a duration-heavy book over a falling-yield sample.",
+      "Estrada's semicovariance below each asset's own mean is asymmetric and not guaranteed positive semidefinite. Spinu's solver needs a symmetric PSD matrix. The proposal does not say how this was handled (symmetrisation, endogenous versus exogenous threshold, or shrinkage), so I cannot confirm the estimator was applied correctly. The weights look plausible, but the case should state it."
+    ],
+    "technical_errors": [
+      "The narrative misdescribes the mechanism. It says the semicovariance 'gives more risk budget' to assets that fall together, and that quiet assets 'get large budgets'. Under risk parity the budgets are equal by construction. The semicovariance changes the weights needed to equalise contributions, so quiet assets get large weights, not large budgets. The numbers are consistent with correct ERC. Only the wording is wrong, but it blurs the account of where the estimation risk sits."
+    ],
+    "score": 0.6,
+    "rationale": "As an audit of execution, the output looks like downside-risk-parity working as intended. It is diversified in weights, the active weights and statistics reconcile, and nothing in the table points to a degenerate input. The volatility-floor breach is a modest, structural consequence of long-only, unlevered, equal-risk construction over a low-downside universe. It does not count against the construction, though it does limit standalone use. The case is weakened by three things. The tail estimate rests on few bad months in a falling-yield sample. Weight diversification hides the shared duration and spread exposure that dominates the risk, so the portfolio gives little cover in a 2022-style joint sell-off. The proposal does not say how the asymmetric Estrada semicovariance was made PSD for the solver. It is a credible forecast-free ballast candidate, and the CIO should test the blend claims, since the proposal admits it cannot support them. It is not a standalone recommendation, and I score it moderately."
+  }
+}

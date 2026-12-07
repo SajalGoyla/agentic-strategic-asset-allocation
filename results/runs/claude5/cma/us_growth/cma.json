@@ -1,0 +1,92 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:41:58.153318Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/us_growth/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/us_growth/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/us_growth/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3928,
+        "output_tokens": 2775,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.106507,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/us_growth/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "us_growth",
+    "horizon_years": 3,
+    "expected_return_pct": 8.12,
+    "volatility_pct": 16.9452,
+    "method_range": [
+      6.3967,
+      13.2733
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "historical_erp",
+          "weight": 0.05
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.05
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.3
+        },
+        {
+          "method": "inverse_gordon",
+          "weight": 0.25
+        },
+        {
+          "method": "implied_erp_cape",
+          "weight": 0.35
+        }
+      ],
+      "expected_return_pct": 8.12,
+      "confidence": "medium",
+      "dispersion": "wide",
+      "regime_logic": "Stage 1 reads late-cycle with stagflationary risk at medium confidence (0.50): flat growth, above-trend inflation and restrictive real rates. Exhibit 4 tilts late-cycle toward valuation and regime-adjusted methods. US Growth is the longest-duration equity sleeve in the universe and loses value mainly through the discount-rate channel, so restrictive real rates and sticky inflation hurt it directly. The regime_adjusted candidate (13.25%) adds almost nothing over historical_erp (13.27%). Its late-cycle premium (+8.97%) is close to the unconditional one (+9.15%), and the regime_fit signal (-0.01) also shows little regime dependence. It is mostly the 1990-2026 sample again, which included a secular fall in rates that powered growth multiples. I therefore give it only 5% and do not treat it as an independent regime view. A 20-30% recession probability adds downside that the backward-looking methods do not price.",
+      "valuation_context": "Valuation is the main decision here. IWF's trailing earnings yield is 3.42%, below the 4.22% T-bill, so the implied ERP over cash is near zero or negative before the inflation and variance terms; this is Key consideration 4 in action. I treat it as information about how expensive the sleeve is, not as an error. Neither valuation candidate is a clean read. implied_erp_cape uses the ETF trailing P/E rather than a CAPE, which is a proxy. inverse_gordon has two flaws that pull in opposite directions. It omits buybacks (no WRDS input), and buybacks are the main way mega-cap growth firms return cash, so its income is understated. It also sets valuation drift to zero, so it applies no multiple-compression markdown despite the extreme starting valuation. I judge these roughly offsetting and keep the Gordon figure at 25% rather than discarding it. Mean reversion in multiples is slow over a 3-year horizon, so I do not go to the bottom of the range. Black-Litterman (8.74%) is a third, cash-flow-independent anchor that sits near the valuation cluster, which supports the markdown. Following Key consideration 1, 60% sits on the valuation methods and 5% on historical_erp. That gives a -2.1pp adjustment to the auto-blend, in line with the paper's -2.0% and intended to be the largest markdown among the equity sleeves.",
+      "signal_alignment": "Signals confirm rather than contradict the valuation markdown. The composite is -0.19. Trend is -0.56, with price below its 10-month average. 12-1 momentum is -0.35 against the asset's own history. The 1-year return is -6.2% after a 15.8% annualised 3-year run, and the mean-reversion score (-0.18) flags that run as stretched. The macro alignment signals are all near zero, so the bearish tilt comes from price action, not measured macro exposure. Because nothing points bullish, I see no reason to hedge back toward the historical methods. I also do not push below the valuation cluster on momentum alone, because technical signals have little power at a 3-year horizon.",
+      "rationale": "Final estimate: 8.12%, a custom blend weighted toward the valuation and equilibrium methods. The weights are implied_erp_cape 35%, inverse_gordon 25%, bl_equilibrium 30%, regime_adjusted 5% and historical_erp 5%. The result lies inside the [6.40, 13.27] range and is about 2.1pp below the 10.23% auto-blend. Dispersion is wide (6.88pp) because of a structural gap between backward-looking estimates (~13.3%), inflated by a 1990-2026 sample of falling rates and multiple expansion, and forward-looking estimates (6.4-7.4%) starting from a sub-T-bill earnings yield. In a late-cycle, restrictive-real-rate regime, for the longest-duration and most concentrated equity sleeve, the forward-looking side deserves most of the weight. That matches the paper's 60% valuation / 5% historical split and its -2.0% markdown. I did not let the lowest candidate (inverse_gordon, 6.40%) set the estimate. Its missing buyback yield understates income, and its zero valuation drift understates the markdown, so I capped it at 25%. I placed Black-Litterman at 30% as a cash-flow-free cross-check. The implied Sharpe ratio is about 0.23 ((8.12-4.22)/16.95), below US Growth's long-run 0.54, which is consistent with stretched valuations. For the PC agents: US Growth correlates above 0.9 with US Large Cap, so it is a tilt toward a handful of mega-cap technology names, not a separate diversifying holding. Its effective breadth is far below its constituent count, because the top ten names can exceed half the index. This lower CMA should keep optimisers from stacking it on top of large cap. Fund-flow and positioning data were not available to this pipeline and played no part. Confidence is medium given the wide range and proxy valuation inputs. The governing IPS (config/ips.yaml) is ratified."
+    }
+  }
+}

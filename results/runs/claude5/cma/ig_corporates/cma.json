@@ -1,0 +1,80 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:41:58.163869Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/ig_corporates/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/ig_corporates/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/ig_corporates/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3815,
+        "output_tokens": 2397,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0660236,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/ig_corporates/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "ig_corporates",
+    "horizon_years": 3,
+    "expected_return_pct": 6.11,
+    "volatility_pct": 7.127,
+    "method_range": [
+      5.1889,
+      6.9361
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.8
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.2
+        }
+      ],
+      "expected_return_pct": 6.11,
+      "confidence": "medium_high",
+      "dispersion": "tight",
+      "regime_logic": "Late cycle with stagflationary risk matters for IG in two ways that pull against each other. The rates leg, about eight years of duration, is hurt if above-trend inflation keeps real rates restrictive and pushes Treasury yields up. A 20-30% recession probability would rally Treasuries but widen spreads, and correlation with equities rises in stress, so the credit leg gives back part of the duration gain. The regime_adjusted candidate captures this: excess returns in the three years after past late-cycle months were +1.33% versus +2.73% unconditionally, a reasonable estimate of spread-widening and downgrade drag at this stage of the cycle. It gets a 20% weight as a late-cycle haircut. That is more than its confidence-weighted share, because Exhibit 4 tilts late-cycle judgments toward regime methods. It is not more than that, because its credibility weight is 0.69 and its label history overlaps the 1990-2020 secular rally in rates.",
+      "valuation_context": "Through the asset's own lens, valuations are supportive. The BAA yield scores +0.48 and the BAMLC0A0CM spread +0.33 against their histories, so both the level and the spread sit on the attractive side, and because spreads mean-revert, the payoff from here is not the capped-upside case of tight spreads. Most of the 5.99% starting yield is the Treasury leg, and only a minority is spread. My view is mainly about that Treasury leg: over three years, against an eight-year duration, the starting yield is a good but imperfect anchor, with roll-down and reinvestment offsetting moderate yield rises. The spread leg mostly pays for illiquidity and mark-to-market risk, not default. The 0.10% expected loss is consistent with IG, and I do not deduct losses a second time. The index is now about half BBB, which adds downgrade and fallen-angel risk the 0.10% loss figure may understate; the regime haircut partly allows for it. I gave historical_erp no weight for two reasons. Its 6.94% was earned during a secular fall in yields that repriced duration upward. It was also earned by a higher-quality index than today's, so the historical average flatters it, as Key consideration 3 warns. I gave bl_equilibrium no weight because it is a CAPM-on-ETF-AUM artifact: it reflects LQD's fund size, not credit fundamentals.",
+      "signal_alignment": "Signals point in opposite directions and roughly cancel (composite +0.02). Valuation is bullish: yield level +0.48 and credit spread +0.33. Technicals are clearly bearish: momentum -0.44, trend -0.34 and relative momentum -0.56, following a -2.61% trailing year as yields rose. Macro alignment is near zero, apart from a mildly negative inflation alignment and regime fit (-0.11). For bonds, the starting yield predicts multi-year returns far better than price momentum does. Momentum mainly says the recent rate shock has already happened, and that shock is what lifted the yield anchor. So the signals support the yield-based estimate. The negative regime fit and inflation readings justify a modest trim below the pure yield figure, and I do not see grounds for a larger cut.",
+      "rationale": "For a fixed-income asset at a horizon reasonably near its duration, the cma-judge guidance names yield_building_block as the strongest single candidate. Here it also has the highest confidence (0.80) and uses current market yields, net of a small and appropriate IG credit loss. I weight it 80%. I weight regime_adjusted 20%, as a specific and stated reason to depart from the yield anchor: the late-cycle, stagflation-risk regime. In this regime, spread widening, the larger BBB share of the index, and stress correlation with equities have historically produced below-average excess returns. I exclude historical_erp because the secular yield decline and the index's downward quality drift make it overstate forward returns. I exclude bl_equilibrium because its equilibrium premium depends on ETF size, not on this market's yield. The result is 0.8 × 6.14 + 0.2 × 5.99 = 6.11%. That is inside the 5.19-6.94% range and slightly above the 6.04% auto-blend, which the excluded BL estimate pulls down. The estimate is consistent with a 7.13% volatility and an implied Sharpe of about 0.27 over the 4.22% T-bill. Dispersion is tight, so no candidate is far from this figure. My confidence is medium-high and not high because the three-year horizon is shorter than the eight-year duration, and inflation could push rates higher. The governing IPS (config/ips.yaml) is ratified."
+    }
+  }
+}

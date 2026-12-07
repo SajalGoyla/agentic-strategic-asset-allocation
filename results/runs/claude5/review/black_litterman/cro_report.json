@@ -1,0 +1,191 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "cro_report",
+    "agent": "cro",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:45:40.295169Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 2376,
+        "output_tokens": 4079,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.055832,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "portfolio_agent_id": "black_litterman",
+    "method": "Black-Litterman",
+    "category": "return_optimized",
+    "ex_ante_volatility_pct": 8.000237356409839,
+    "backtest_volatility_pct": 7.966860195026708,
+    "var_95_pct": 3.3861917241303336,
+    "cvar_95_pct": 4.961794039930592,
+    "max_drawdown_pct": -23.024568553557433,
+    "backtest_sharpe": 0.653002442139505,
+    "ex_ante_tracking_error_pct": 3.564263898439858,
+    "backtest_months": 402,
+    "effective_n": 5.356874681634209,
+    "concentration_hhi": 0.24838752604534658,
+    "factor_tilts": {
+      "active_cash": 0.0,
+      "active_equity": -0.17658261052710833,
+      "active_fixed_income": 0.10562305212713274,
+      "active_real_assets": 0.07095955839997561,
+      "benchmark_beta": 0.7995667229585302
+    },
+    "ips_compliance": {
+      "compliant": true,
+      "violations": [],
+      "not_evaluated": []
+    },
+    "risk_score": 0.4391388621599488,
+    "risk_score_components": {
+      "volatility": 0.00005933910245969898,
+      "concentration": 0.2041750275774258,
+      "drawdown": 0.9209827421422974,
+      "tail": 0.5942834886401748,
+      "tracking_error": 0.5940439830733096
+    },
+    "judgment": {
+      "key_risks": [
+        "Drawdown is the binding risk: the held path reaches -23.02% against a -25% limit, leaving about two points of headroom. The path-dependent loss comes from the 2000-02, 2008 and 2022 episodes, when the 42% equity sleeve (us_large_cap, us_value, us_small_cap, emerging_markets) and the 6% REIT position fell together.",
+        "Equity-bond diversification in the 42.9% intermediate_treasuries and 7.7% long_treasuries positions. About half the book is in nominal Treasuries, and the covariance matrix credits them with hedging the equity sleeve. If stocks and bonds fall together, as in an inflation shock, that hedge fails. 2022 is the only such episode in the 1993+ panel.",
+        "Duration: the 7.7% long_treasuries and 42.9% intermediate_treasuries are a rate-level bet in a late-cycle regime. The 1993-2026 sample is dominated by a secular fall in yields, which flatters realised bond returns and drawdowns.",
+        "Zero margin at the volatility floor: ex-ante volatility is exactly 8.00% and the backtest is 7.97%. The proposer reached the band by lowering gamma, so any shift in the covariance estimate or a calmer regime would put this candidate below the floor.",
+        "Dependence on the CMAs for the three largest positions (intermediate_treasuries 42.9%, us_large_cap 17.1%, us_value 13.3%). The proposer's ex-ante Sharpe is built from the same CMAs, so it is not independent evidence."
+      ],
+      "concentration_assessment": "Mostly the method working, with a caveat from the tuning. Black-Litterman is anchored to market-implied returns, 8 of 18 assets are held and effective N is 5.4. This is not the near-singular corner solution a raw optimiser produces. The one real concentration is intermediate_treasuries, which supplies most of the Herfindahl. It is a low-volatility asset, so its weight overstates its share of variance. Most of the portfolio's variance sits in the 42% equity sleeve, plus the REIT and EM positions. The tuning is the caveat: the proposer's default posterior portfolio had 1.87% volatility, and lowering gamma to 3.55 to reach the 8% floor shifted the weights toward the CMA return estimates. So the 43% Treasury weight reflects both the posterior and a gamma chosen to hit a band edge. It reads as a view-driven tilt rather than a covariance artefact, but it is a single-asset bet on the CMAs for intermediate Treasuries.",
+      "tail_risk_assessment": "The monthly VaR and CVaR are close to what a roughly normal 8% volatility portfolio would show. CVaR is only modestly above VaR, so the 402 months show no pronounced fat tail beyond the quantile. The backtest tail is credible for equities, EM and REITs, because 2000, 2008 and 2020 are in the sample. It is less credible for the half of the book in Treasuries. The panel starts in 1993, so it omits 1970s-style inflation and the 1980-81 yield spike, when stocks and bonds fell together. It is dominated by a three-decade bond rally, apart from 1994 and 2022. The 7.7% long_treasuries position has the most understated tail. Gold is only 1.0% and adds no meaningful tail exposure either way. I read the true tail, and so the true drawdown, as somewhat worse than -23%, and that matters because the margin to the -25% limit is thin. The realised backtest Sharpe of 0.65 likely reflects the bond tailwind and should not be read as the forward-looking figure.",
+      "ips_assessment": "There are no hard violations and no checks were left unevaluated. The IPS is ratified, so compliance is measured against a standing policy. A clean pass here is not the same as a robust one. Volatility sits on the floor, so the candidate is compliant only just. The drawdown limit has about two points of room against a tail that I judge understated. Tracking error of 3.56% uses a bit over half of the 6% budget, and benchmark beta of 0.80 with an active equity position of -17.7% shows a deliberate underweight to equities against the benchmark. In an ensemble this candidate would pull the blend's volatility toward the floor and add Treasury duration and an equity underweight. Breaches do not disqualify a candidate and none occurs here, so the hard limits will bind on the CIO's final portfolio.",
+      "commentary": "The risk that binds is drawdown, not volatility. The volatility component of the score is zero because the portfolio sits at the band floor, so the score says nothing about how thin that margin is. The drawdown component of 0.92 is the number to watch. At -23.02% against a -25% limit, a modestly worse stock-bond joint episode than 2022 or 2008 would breach, and the panel contains no 1970s-style inflation period to test that.\n\nFor volatility, the ex-ante and backtest figures agree (8.00% vs 7.97%). That is evidence that the shrunk covariance matrix describes this particular mix well over the realised path, and either number can be trusted for volatility. The ex-ante figure should not be used as a guide to the tail or the drawdown. Those depend on correlations between equities and Treasuries during stress, and the bond-friendly 1993-2026 sample makes the backtest's drawdown, and its 0.65 Sharpe, the more flattering reading.\n\nThe proposer's case holds up in the main. The Treasury weight is an anchored, view-informed position, not a near-singular covariance artefact. The reviewers should still weigh three things: gamma was tuned to hit the volatility floor, the CMAs for intermediate Treasuries, US large cap and value drive the largest positions, and the ex-ante Sharpe of 0.41 is computed from those same CMAs. I take no view on whether the CMAs are right. Nothing in the risk metrics can test them."
+    }
+  }
+}
