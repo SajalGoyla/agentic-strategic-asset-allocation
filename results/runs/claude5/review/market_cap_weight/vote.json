@@ -1,0 +1,155 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "vote",
+    "agent": "vote-market-cap-weight",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:50:44.976464Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 326,
+        "output_tokens": 1549,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.0485945,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "market_cap_weight",
+    "top_five": [
+      "cvar_minimization",
+      "inverse_volatility",
+      "risk_parity",
+      "tail_risk_parity",
+      "black_litterman"
+    ],
+    "bottom_flag": "pc_researcher",
+    "rationale": "IPS status: I was told it is ratified. The field header offers only draft or owner_approved with faculty sign-off outstanding, so I treat the limits as binding but cannot confirm faculty sign-off. My own method, cap-weight, fails the -25% drawdown limit at -40.9%, so I rank on what the CIO can build from, not on my own premise. First, cvar_minimization: no hard IPS breaches, the shallowest drawdown of the compliant portfolios (-19.6%), the highest backtest Sharpe among them (0.72) and the lowest TE (2.97%). The reviews flagged that its 8.12% return floor is an implicit forecast from 1993+ history. That is a fair caveat, but it is a disclosed tuning and not a technical error. Second, inverse_volatility: no breaches, no CMA input, 14.8 effective assets, and a clean execution per its intra-category reviewer. The reviews' caveats are mostly a universe-choice point and a minor 34% vs 42.7% arithmetic slip. Third, risk_parity: covariance-only, smooth weights with no corner solutions, drawdown -20.3%, and volatility of 7.56% is the closest miss to the 8% floor, so the CIO can fix it with a small tilt. Fourth, tail_risk_parity: similar breadth and drawdown (-20.9%), with a volatility miss of 7.66%. Its reviewer's mechanism critique is a description error, not a flaw in the weights. Fifth, black_litterman: no hard breaches and a good backtest Sharpe (0.65), but it sits exactly on the 8% volatility floor, which is a tuning artefact with zero margin, and its drawdown is -23.0%. It also relies on return forecasts, which §4.3 suggests are less reliable late-cycle. I include it for family diversity as the return-optimised representative. My first choice beats my fifth on drawdown (-19.6% vs -23.0%), backtest Sharpe (0.72 vs 0.65), tighter TE and no dependence on return views. Bottom flag is pc_researcher: it breaches return, volatility and TE, with 2.86% volatility far outside the band. Reviewers found its Sharpe-floor claim is met by de-risking into short Treasuries and cash, not by an informed allocation, and that its claim of likely IPS compliance is falsified by its own output. The CIO should not lean on it. I did not flag adversarial_diversifier, since it is candid and valuable as an orthogonal probe."
+  }
+}

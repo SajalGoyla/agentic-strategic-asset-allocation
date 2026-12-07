@@ -1,0 +1,155 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "vote",
+    "agent": "vote-hierarchical-risk-parity",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:50:44.973997Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 330,
+        "output_tokens": 1533,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.0484825,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "hierarchical_risk_parity",
+    "top_five": [
+      "cvar_minimization",
+      "inverse_volatility",
+      "risk_parity",
+      "black_litterman",
+      "tail_risk_parity"
+    ],
+    "bottom_flag": "market_cap_weight",
+    "rationale": "IPS status: I am told the governing IPS is ratified, so I treated the hard limits as binding. Only three candidates clear every hard check including backtest drawdown: cvar_minimization, inverse_volatility and black_litterman. I put those first, with the two closest covariance-based methods filling the rest, since the late-cycle regime favours covariance structure over return forecasts. 1) cvar_minimization is compliant, has the shallowest drawdown among the compliant portfolios (-19.6%) and the best backtest Sharpe among them (0.72). The reviews note that its 'forecast-free' label is overstated because the 8.12% return floor is a historical mean. It is also candid that it is a tuned point on the mean-CVaR frontier. Neither point is disqualifying. 2) inverse_volatility is compliant, has no free parameter and low CRO risk (0.43). Its reviewers found only loose numbers, such as the 34% vs 42.7% credit share, and no mechanical error. 3) risk_parity has the same covariance-only premise and is clean ERC per the intra-category review. Its only breach is a modest volatility shortfall (7.56% vs 8%), and its drawdown is -20.3%. 4) black_litterman is compliant and adds the return-optimized family for diversity. I rank it fourth because the reviews show it is tuned to sit exactly on the 8% volatility floor, with zero margin, and rests on unvalidated CMA views. 5) tail_risk_parity is a downside-risk variant of risk parity with a small volatility breach (7.66%) and a -20.9% drawdown. I take the review point that its tail-focused objective does not clearly improve drawdown. My first choice beats my fifth because cvar_minimization clears every hard IPS test with a shallower drawdown and higher backtest Sharpe, while tail_risk_parity still breaches the volatility floor and its tail-risk advantage is unproven. I did not rank maximum_diversification, despite its low drawdown (-16.7%), because it breaches both volatility and tracking error. I flag market_cap_weight: the backtest drawdown is -40.9% against a -25% limit, the CRO risk score is the worst in the field (0.80), and the reviews show the method's 'compliant core' claim is wrong and that ETF AUM is a poor proxy for asset-class market cap. The CIO should not lean on it. I did not flag adversarial_diversifier, since its orthogonality has value as an ensemble probe."
+  }
+}

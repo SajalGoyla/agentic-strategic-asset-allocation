@@ -1,0 +1,183 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "peer_review",
+    "agent": "review-risk-parity",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:49:54.625412Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/hierarchical_risk_parity/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/hierarchical_risk_parity/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4032,
+        "output_tokens": 3690,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.053474,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1452671794
+  },
+  "body": {
+    "reviewer_agent_id": "risk_parity",
+    "reviewer_category": "risk_structured",
+    "reviewed_agent_id": "hierarchical_risk_parity",
+    "reviewed_category": "risk_structured",
+    "kind": "intra_category",
+    "strengths": [
+      "The HRP mechanics look correctly applied. The weights sum to 99.9%, the Herfindahl of 0.108 reproduces from the table (1/HHI is about 9.2), and the 11.5 effective assets is the entropy-based figure, as the table label says. The numbers are internally consistent.",
+      "Concentration is mild. The largest position is 19.2% in intermediate Treasuries, 16 of 18 assets are held, and there are no corner weights. Together with no matrix inversion, this is the dispersion HRP is meant to give, not a degenerate-input pattern.",
+      "Ex-ante volatility (6.78%) and backtest volatility (6.79%) almost match, so the covariance input is not obviously corrupted. The low equity weight (11.3% across six equity assets) is what inverse-variance cluster budgeting should produce when equity vol is roughly 2-3 times bond vol.",
+      "The case is candid about its limits. It states the IPS breaches plainly, says it did not tune toward the band, and says it is not a standalone compliant recommendation. It also sets out what it would add to an ensemble.",
+      "The cash-like exclusion (decision 61) is disclosed and correctly described as a universe-construction choice, not a view on liquidity."
+    ],
+    "weaknesses": [
+      "The volatility is 6.78%, below the 8% floor, and tracking error is 6.14%, above the 6.0% budget. The CIO cannot move this portfolio toward the band by scaling. A blend with equity-heavy proposals would raise volatility but would not reduce the 49-point equity underweight that drives tracking error. Its usefulness depends on the other proposals, and the case does not show how.",
+      "Inverse-variance budgeting treats low volatility as safe. About 64% of the portfolio is duration-sensitive bonds, so the -21.3% drawdown (85% of the -25% limit) on a 6.8% volatility portfolio shows the weakness. In a late-cycle rates shock, stock-bond and credit correlations rise and the cluster budget does not account for it.",
+      "The 'no return-forecast bet' claim is only partly true. The weights are forecast-free, but the portfolio carries a large implicit duration and credit bet, and a large active equity underweight against the benchmark. The 6.14% expected return is below the benchmark, with no compensating evidence that the risk-adjusted trade is fair.",
+      "The tree structure shapes the result. The universe has seven bond assets and six equity assets, and the bond side splits across several clusters, so single-linkage chaining can produce a bond-heavy allocation from small changes in correlations. The proposal flags this but does not test stability across estimation windows.",
+      "hy_corporates (9.9%) and usd_em_debt (3.6%) behave like equity beta in a sell-off. HRP clusters on historical correlation, which may group them with bonds, so it may understate the real equity-like exposure.",
+      "Currency hedging of the international sleeves (about 24%) is not stated, and it matters for a 6.8%-volatility portfolio.",
+      "Expected return and tracking error are both 6.14%. This is probably a coincidence, but it is worth checking against the tracking-error code path."
+    ],
+    "technical_errors": [
+      "The case says the tracking error is 'mostly the cost of holding about 14% in equities'. The equity weights sum to 11.3% (2.2+1.4+2.4+1.7+2.4+1.2). More importantly, the mechanism is wrong. Tracking error comes mainly from the roughly 49-point equity underweight against the 60% benchmark equity weight, offset by about 38 points of fixed income overweight. It is not the cost of holding equities.",
+      "The case says the portfolio 'carries no return-forecast bet that could be wrong'. That overstates the point. The method uses no CMAs, but the stated 6.14% return and 0.36 Sharpe do come from CMAs, and the portfolio does take an implicit, unhedged duration and credit position.",
+      "Note for other readers: the CRO says the proposer's 0.36 Sharpe does not match 0.48. I do not treat this as an error. The 0.36 is ex-ante, (6.14% - about 3.7%) / 6.78%, and the 0.48 is the backtest Sharpe. They are different quantities."
+    ],
+    "score": 0.55,
+    "rationale": "As an HRP execution this is sound. The weights are internally consistent, the effective-N and Herfindahl figures reproduce, concentration is moderate, and no matrix is inverted. The result looks like HRP working as designed. The problems come from the method and the framing. HRP's inverse-variance budgeting gives a low-volatility, duration-heavy bond portfolio that breaches the volatility floor and the tracking-error budget, and uses 85% of the drawdown limit. The case also contains a real misattribution (14% equities versus 11.3%, with the wrong tracking-error mechanism) and an overstated 'no forecast bet' claim. I have not penalised the Sharpe difference, which comes from comparing ex-ante with backtest. The breaches are evidence, not disqualifying, since the hard limits bind on the CIO's final portfolio. I score it as a competent, honestly presented but not standalone-viable candidate, whose ensemble value depends on a blend that the proposal does not demonstrate."
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "header": {
+    "schema_version": "5.5.0",
+    "contract": "peer_review",
+    "agent": "review-pc-researcher",
+    "pipeline_run_id": "claude5",
+    "as_of": "2026-12-03",
+    "generated_at": "2026-12-03T21:49:54.644596Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261203T213443Z",
+        "sha256": "c74d1379c42a03d74982c422aa22918938a387eabfe8ebb07e0749097d856de6"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261203T213443Z",
+        "sha256": "84dfadb501ea9d84239aaba73b2d181748da7e3177f4b279583e4af32a664c06"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261203T213443Z",
+        "sha256": "a9d1214f9bfff12c65df53f069868eafc91ccd8ca0d8d15a6fb9012b0436de00"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/equal_weight/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/equal_weight/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3882,
+        "output_tokens": 3429,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0427348,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 1452671794
+  },
+  "body": {
+    "reviewer_agent_id": "pc_researcher",
+    "reviewer_category": "pc_researcher",
+    "reviewed_agent_id": "equal_weight",
+    "reviewed_category": "heuristic",
+    "kind": "inter_category",
+    "strengths": [
+      "The proposal states its premise plainly: expected returns and covariances are too noisy for an optimiser to add value. It gives an explicit 'invalidated if' list, so the claim can be tested.",
+      "Its construction is transparent and cannot hide estimation error. All 18 assets are held at 5.56%, giving 18.0 effective assets, and the weights contain no tuned parameter or leverage.",
+      "It passes every ex-ante IPS limit under the ratified policy. Volatility is 8.40% in the 8-12% band, expected return is 6.96%, and tracking error is 4.35% against its limit. The case says plainly that the drawdown breach is a separate backtest finding.",
+      "The self-critique matches the CRO's findings. It identifies the risk-blindness, the equity-like volatility dominance and the unintended active position against the benchmark. The CRO's arithmetic confirms its sleeve percentages: 33% equity, 22% US equity, 16.7% real assets and 44% fixed income.",
+      "It discounts the in-sample Sharpe of return-optimised methods, which is a fair point. Those methods are scored on the same CMAs they maximise.",
+      "As an ensemble component it is useful. It supplies a forecast-free baseline against which the CIO can judge what other candidates add."
+    ],
+    "weaknesses": [
+      "1/N is not forecast-free. It implicitly assumes equal expected returns, equal risk and equal correlations across all 18 slots. The 'no forecast bet' claim also depends on how the universe is cut: the 18 slots include four overlapping US equity sleeves, three nominal long-duration or sovereign bond lines, and cash. Slicing the same economic exposures differently would shift the weights and the risk. The portfolio therefore embeds an arbitrary taxonomy bet that is not hedged against error.",
+      "The DeMiguel-Garlappi-Uppal argument is aimed at estimating expected returns and the full covariance matrix. It does not show that the covariance matrix is unusable. The CRO finds ex-ante and backtest volatility agree at 8.40%, so the shrunk covariance describes realised risk well. That undercuts the premise that covariances are too noisy to use, and it weakens the case that 1/N is the best the information supports.",
+      "The late-cycle case is weaker than argued. Unreliable return forecasts argue against return-driven methods, not for ignoring risk structure. The cited §4.3 finding, that agents favoured covariance-driven methods in this regime, points away from 1/N. The portfolio takes no view on the cycle and holds the equity and cyclical-credit beta that falls together in a late-cycle turn.",
+      "The drawdown is -26.65% against the -25% limit. It is driven by the stacked equity, REIT, high-yield, EM-debt and commodity beta, which the proposal itself concedes. The CRO treats this as a lower bound because the backtest omits a 1970s-style inflation regime. That regime would hit the 44% in bonds, gold and commodities together, so a drawdown breach on a path that flatters the portfolio is a substantive failing and not a technicality.",
+      "Ex-ante compliance is partly by luck. Volatility of 8.40% sits only 0.4 points above the 8% floor. The proposal describes this as untuned, but it also means compliance can lapse with a modest fall in realised volatility. The 11% in cash and short Treasuries adds almost no risk, and carry drag is a risk to realised return.",
+      "Tracking error of 4.35% reflects a -54.4% active weight in us_large_cap and -24.4% in intermediate_treasuries relative to the policy anchor. The 1/N prior gives this no justification beyond ignorance. The case frames the tracking error as the price of ignoring the benchmark, but the IPS makes the benchmark a governing reference, so the tracking error is a real cost.",
+      "The case says the portfolio is 'one of the few candidates that passes the ex-ante limits'. It cannot see the other candidates, so that claim is unsupported."
+    ],
+    "technical_errors": [],
+    "score": 0.55,
+    "rationale": "As a reviewer outside the heuristic family, I tested the premise: that expected returns and covariances are too unstable to use. For the covariance half, the evidence in this run is against it. The CRO shows ex-ante and realised volatility agree at 8.40%, so the shrunk covariance is informative. For the return half, the premise is more defensible in a late-cycle regime with contested CMAs, and the DeMiguel et al. result supports it for mean-variance optimisation. That evidence does not extend to risk-aware construction, so it cannot justify ignoring the covariance matrix altogether. The proposal is also not neutral. Its weights depend on how the universe is sliced, and it ends up with stacked equity beta, real-asset overweights and an unintended 4.35% tracking error. The proposer is candid about these weaknesses. It passes the ex-ante IPS limits but breaches the drawdown limit by 1.65 points on a backtest the CRO calls optimistic about tail risk. The breach does not disqualify it. The IPS limits bind on the CIO's final portfolio, and the drawdown tells the ensemble what this sleeve contributes: robustness to forecast error but not to a shared-beta sell-off or an inflation shock. I score it mid-range. It is a clean, honest baseline with a defensible premise on returns, but the covariance premise is contradicted by the evidence, and the risk blindness is structural, not incidental."
+  }
+}
