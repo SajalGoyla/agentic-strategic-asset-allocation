@@ -337,7 +337,7 @@ function narration(id, ev) {
     vote: ['The committee votes', `${ev.tally.ballots} Borda ballots: each agent ranks its top five (5 to 1 points) and may flag one last (−2). Blended with the metric score, ${ev.tally.ranked.slice(0, 3).map(mname).join(', ')} lead; the shortlist is ${ev.tally.shortlist.map(mname).join(', ')}.`],
     revision: ['The shortlist revises', `The five shortlisted agents read their reviews and may change their portfolios before the CIO sees them.`],
     cio: ['The CIO decides', r ? `The CIO blends the candidates into eight ensembles, keeps those inside the IPS, and here uses ${nice(r.method)}: ${pct(r.return_pct, 2)} expected return at ${pct(r.vol_pct, 2)} volatility${r.exact ? '' : ' (what-if)'}.` : (ev.error || b.escalation || 'No allocation.')],
-    memo: ['The board memo', c?.grounding ? `The CIO writes a memo for non-technical trustees. ${c.grounding.checked - c.grounding.unsupported.length} of its ${c.grounding.checked} figures trace to the computed evidence.` : 'The CIO writes a memo for non-technical trustees.'],
+    memo: ['The board memo', c?.grounding ? `The CIO writes a memo for non-technical trustees. ${c.grounding.checked - c.grounding.unsupported.length} of the ${c.grounding.checked} figures in its write-up trace to the computed evidence.` : 'The CIO writes a memo for non-technical trustees.'],
   };
   return T[id] || [NODES[id].name, ''];
 }

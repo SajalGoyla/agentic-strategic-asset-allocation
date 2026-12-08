@@ -23,7 +23,7 @@ from saa.skills.grounding import evidence_values, quoted_spans
 log = logging.getLogger(__name__)
 
 # Bump when the bundle's shape or content changes, so cached bundles are rebuilt.
-BUNDLE_VERSION = 5
+BUNDLE_VERSION = 6
 RUNS = PROJECT_ROOT / "results" / "runs"
 BACKTESTS = PROJECT_ROOT / "results" / "backtests"
 RUN_NAMES = PROJECT_ROOT / "config" / "run_names.yaml"
@@ -394,6 +394,24 @@ def _recompute(run_dir: Path, config, store) -> dict:
     }
 
 
+def _recorded_spans(text: str, unsupported: list[str]) -> list[dict]:
+    """The figures in ``text``, marked as the run's own check recorded them.
+
+    Rechecking against a rebuilt prompt would flag figures that differ only because the lake has
+    been refreshed since the run.
+    """
+    spans = [{**s, "supported": True} for s in quoted_spans(text, [])]
+    for quote in unsupported:
+        at = text.find(quote)
+        inside = [s for s in spans if at >= 0 and at <= s["start"] < at + len(quote)]
+        if inside:  # the quote is the figure with the words around it
+            middle = at + len(quote) / 2
+            min(inside, key=lambda s: abs((s["start"] + s["end"]) / 2 - middle))["supported"] = (
+                False
+            )
+    return spans
+
+
 def _cio(run_dir: Path, recomputed: dict | None) -> dict | None:
     d = _load(run_dir / "cio" / "cio_decision.json")
     if d is None:
@@ -403,20 +421,32 @@ def _cio(run_dir: Path, recomputed: dict | None) -> dict | None:
     evidence = None
     if recomputed and "prompt" in recomputed:
         evidence = evidence_values(recomputed["prompt"], recomputed["system"])
-    sections = []
-    for key, title in MEMO_SECTIONS:
-        value = memo.get(key)
-        texts = value if isinstance(value, list) else [value or ""]
-        sections.append(
-            {
-                "title": title,
-                "items": [
-                    {"text": t, "spans": quoted_spans(t, evidence) if evidence else []}
-                    for t in texts
-                ],
-            }
-        )
     g = b.get("grounding")
+
+    def section(title: str, value) -> dict:
+        texts = value if isinstance(value, list) else [value or ""]
+        return {
+            "title": title,
+            "items": [
+                {
+                    "text": t,
+                    "spans": _recorded_spans(t, g["unsupported"])
+                    if g
+                    else quoted_spans(t, evidence)
+                    if evidence
+                    else [],
+                }
+                for t in texts
+            ],
+        }
+
+    sections = [section(title, memo.get(key)) for key, title in MEMO_SECTIONS]
+    # The recorded check covers these too, so a reader can find every figure it counted.
+    beyond_memo = [
+        section("What would change this decision", b.get("invalidation_conditions", [])),
+        section("Rationale", b["rationale"]),
+        section("Dissenting views", b.get("dissenting_views", [])),
+    ]
     return {
         "method": b["ensemble_method"],
         "rule_choice": b.get("rule_choice"),
@@ -434,6 +464,7 @@ def _cio(run_dir: Path, recomputed: dict | None) -> dict | None:
         "escalations": b.get("escalations", []),
         "repair": b.get("policy_repair"),
         "memo": sections,
+        "beyond_memo": beyond_memo if g else [],
         "grounding": (
             {"checked": g["checked"], "unsupported": g["unsupported"], "source": "recorded"}
             if g

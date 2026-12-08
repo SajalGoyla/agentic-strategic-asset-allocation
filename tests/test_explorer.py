@@ -152,3 +152,17 @@ def test_no_cost_or_rules_only_result_reaches_the_pages(runs, tmp_path):
             "API key",
         ):
             assert word not in text, (p.name, word)
+
+
+def test_a_recorded_figure_check_is_shown_as_recorded():
+    """Every figure the run counted is on the page, and only the recorded miss is flagged."""
+    run = RUNS / "claude5"
+    if not run.exists():
+        pytest.skip("tracked runs not present")
+    cio = run_bundle(run)["cio"]
+    items = [i for s in cio["memo"] + cio["beyond_memo"] for i in s["items"]]
+    assert sum(len(i["spans"]) for i in items) == cio["grounding"]["checked"]
+    missed = [
+        i["text"][s["start"] : s["end"]] for i in items for s in i["spans"] if not s["supported"]
+    ]
+    assert [m.split()[0] for m in missed] == ["1.5"]
