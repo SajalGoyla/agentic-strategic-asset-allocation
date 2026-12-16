@@ -392,33 +392,48 @@ function scatter(ev, {height = 320, labels = true} = {}) {
 // pushed out to one of two label columns, left or right of the ring, and given its own row there
 // — rows are assigned in the order the dots appear down each side and spaced at least one line
 // apart, so a collision is impossible by construction. A thin leader runs back to the dot.
+// The fifteen agents on a ring, one arc per review. `size` sets the RING's diameter, not the
+// drawing's: the two label columns are measured in the font the browser will actually draw and the
+// viewBox is widened to hold them, so a name cannot be clipped however narrow the caller's box is.
+// The old version capped the gutter at 0.34 x size, which starved the labels, collapsed the radius
+// onto its floor and still overran a square viewBox by up to 50px.
 function reviewRing(ev, size = 300) {
   const ids = ev.ids;
   if (!ids.length) return '';
-  const fs = size < 320 ? 9.5 : 11, lh = fs + 5.5;
+  const fs = size < 170 ? 10 : 11.5, lh = fs + 6, LEAD = 15, PAD = 7;
   const font = `400 ${fs}px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif`;
   const names = Object.fromEntries(ids.map(id => [id, mname(id)]));
-  const gut = Math.min(0.34 * size, 8 + Math.max(...ids.map(id => textW(names[id], font))));
-  const R = Math.max(42, size / 2 - gut - 16), cx = size / 2, cy = size / 2;
+  const R = Math.max(58, size / 2);
+  const ang = i => -Math.PI / 2 + 2 * Math.PI * i / ids.length;
+  const onRight = i => Math.cos(ang(i)) >= -1e-9;
+  const right = ids.filter((_, i) => onRight(i)), left = ids.filter((_, i) => !onRight(i));
+  const widest = g => g.length ? Math.max(...g.map(id => textW(names[id], font))) : 0;
+  // Width is the ring plus whatever each column needs; height is the ring or the rows, whichever
+  // is taller. Both are derived, so the drawing is wide and short rather than square and starved.
+  const gutR = right.length ? LEAD + 4 + widest(right) + PAD : PAD;
+  const gutL = left.length ? LEAD + 4 + widest(left) + PAD : PAD;
+  const W = Math.round(gutL + 2 * R + gutR);
+  const H = Math.round(Math.max(2 * R + 2 * lh, (Math.max(right.length, left.length) + 1) * lh));
+  const cx = gutL + R, cy = H / 2;
   const P = {};
-  ids.forEach((id, i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / ids.length; P[id] = {x: cx + R * Math.cos(a), y: cy + R * Math.sin(a), a, right: Math.cos(a) >= -1e-9}; });
+  ids.forEach((id, i) => { const a = ang(i); P[id] = {x: cx + R * Math.cos(a), y: cy + R * Math.sin(a), right: onRight(i)}; });
 
   // One column per side; rows are spread over the full height and never closer than one line.
   const slot = {};
-  for (const right of [true, false]) {
-    const side = ids.filter(id => P[id].right === right).sort((u, v) => P[u].y - P[v].y);
-    if (!side.length) continue;
-    const need = (side.length - 1) * lh, span = Math.min(size - 2 * lh, Math.max(need, 0));
+  for (const g of [right, left]) {
+    if (!g.length) continue;
+    const side = [...g].sort((u, v) => P[u].y - P[v].y);
+    const span = Math.min(H - 2 * lh, (side.length - 1) * lh);
     side.forEach((id, i) => { slot[id] = cy - span / 2 + (side.length === 1 ? 0 : span * i / (side.length - 1)); });
   }
   const rv = on('peer_review') ? (S.b.committee?.reviews || []).filter(r => P[r.reviewer] && P[r.reviewed]) : [];
   const arcs = rv.map(r => { const a = P[r.reviewer], z = P[r.reviewed];
     return `<path d="M${a.x},${a.y} Q${cx + ((a.x + z.x) / 2 - cx) * 0.2},${cy + ((a.y + z.y) / 2 - cy) * 0.2} ${z.x},${z.y}" stroke="${scoreCol(r.score)}" stroke-width="${1 + 2.2 * r.score}" fill="none" opacity=".55"><title>${esc(mname(r.reviewer))} reviews ${esc(mname(r.reviewed))}: ${f(r.score, 2)}</title></path>`; }).join('');
-  const marks = ids.map(id => { const q = P[id], ly = slot[id], lx = q.right ? cx + R + 13 : cx - R - 13;
-    const lead = `<path d="M${q.x + (q.right ? 7 : -7)},${q.y} C${lx + (q.right ? -7 : 7)},${q.y} ${lx + (q.right ? -7 : 7)},${ly} ${lx},${ly}" stroke="var(--line)" stroke-width="1" fill="none"/>`;
+  const marks = ids.map(id => { const q = P[id], ly = slot[id], lx = q.right ? cx + R + LEAD : cx - R - LEAD;
+    const lead = `<path d="M${q.x + (q.right ? 7 : -7)},${q.y} C${lx + (q.right ? -8 : 8)},${q.y} ${lx + (q.right ? -8 : 8)},${ly} ${lx},${ly}" stroke="var(--line)" stroke-width="1" fill="none"/>`;
     return `${lead}<circle cx="${q.x}" cy="${q.y}" r="6" fill="${FAM[famOf(id)] || 'var(--grey)'}" stroke="var(--card)" stroke-width="2"><title>${esc(names[id])}</title></circle>` +
-      `<text x="${lx + (q.right ? 3 : -3)}" y="${ly + fs / 3}" text-anchor="${q.right ? 'start' : 'end'}" font-size="${fs}" fill="var(--soft)">${esc(names[id])}</text>`; }).join('');
-  return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Peer reviews">${arcs}${marks}` +
+      `<text x="${lx + (q.right ? 4 : -4)}" y="${ly + fs / 3}" text-anchor="${q.right ? 'start' : 'end'}" font-size="${fs}" fill="var(--soft)">${esc(names[id])}</text>`; }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Peer reviews">${arcs}${marks}` +
     `${rv.length ? '' : `<text x="${cx}" y="${cy}" text-anchor="middle" font-size="13" fill="var(--soft)">Peer review is off</text>`}</svg>`;
 }
 // One strip per asset class. `judged` is off for stage 2's first half: the forecast methods run
@@ -913,7 +928,7 @@ function renderPolicy(ev) {
     <div class="card polcard">
       <div class="pol-top">
         <div><p class="k">Investment Policy Statement</p><h3>Version ${esc(pol.version)}, ${esc(pol.status)}.</h3>
-          <p class="note">${pol.ratified_by ? `Ratified by ${esc(pol.ratified_by)} on ${esc(pol.ratified_on)}. ` : ''}Four measured limits, five structural rules and three escalation triggers. Every agent reads it; the risk officer checks every candidate against it by one shared function, and the CIO may only recommend a portfolio that passes.</p></div>
+          <p class="note">${pol.ratified_on ? `Dated ${esc(pol.ratified_on)}. ` : ''}Four measured limits, five structural rules and three escalation triggers. Every agent reads it; the risk officer checks every candidate against it by one shared function, and the CIO may only recommend a portfolio that passes.</p></div>
         <div class="pol-score"><div class="big ${r?.compliant === false ? 'no' : 'ok'}">${r ? (r.compliant ? 'Passes' : 'Breaches') : '–'}</div><p class="k">${ev.ids.filter(i => ev.version(i).compliant).length} of ${ev.ids.length} candidates pass on their own</p></div>
       </div>
       <div class="limits">${pol.limits.map(l => limitTrack(l, limitReading(l, ev))).join('')}</div>
@@ -925,8 +940,8 @@ function renderPolicy(ev) {
       <div class="card polbox"><p class="k">The benchmark</p><p class="note" style="margin-top:0">What tracking error is measured against.</p><h4>${esc(pol.benchmark.name)}</h4>
         <div class="benchbar">${bw.map(([a, w]) => `<i style="width:${100 * w}%;background:${GC[S.groupOf[a]] || 'var(--grey)'}" title="${esc(short(a))} ${pct(100 * w, 0)}"></i>`).join('')}</div>
         <div class="chips" style="justify-content:flex-start">${bw.map(([a, w]) => `<span style="--c:${GC[S.groupOf[a]] || 'var(--grey)'}">${esc(short(a))} ${pct(100 * w, 0)}</span>`).join('')}</div>
-        <p class="note" style="margin-top:10px">Rebalanced ${esc(pol.benchmark.rebalance)}. The paper gives the 60/40 split; the bond side — 75% intermediate Treasuries, 25% investment-grade corporates — was settled by faculty, and all three legs come from the same 18-asset universe, so tracking error uses the same covariance matrix the agents do.</p>
-        <p class="k" style="margin-top:14px">Rebalancing the portfolio</p><p class="note">${esc(cap(pol.rebalancing.cadence))}${pol.rebalancing.drift_trigger_pct === null ? ', with no off-cycle drift trigger — faculty dropped it rather than leave undefined what a breach would do.' : `, or on a drift of ${pct(pol.rebalancing.drift_trigger_pct, 1)}.`}</p></div>
+        <p class="note" style="margin-top:10px">Rebalanced ${esc(pol.benchmark.rebalance)}. The paper gives the 60/40 split; the bond side — 75% intermediate Treasuries, 25% investment-grade corporates — and all three legs come from the same 18-asset universe, so tracking error uses the same covariance matrix the agents do.</p>
+        <p class="k" style="margin-top:14px">Rebalancing the portfolio</p><p class="note">${esc(cap(pol.rebalancing.cadence))}${pol.rebalancing.drift_trigger_pct === null ? ', with no off-cycle drift trigger: drift is corrected at the next scheduled rebalancing.' : `, or on a drift of ${pct(pol.rebalancing.drift_trigger_pct, 1)}.`}</p></div>
       <div class="card polbox"><p class="k">Escalation triggers</p><p class="note">What makes the system stop and ask a human.</p>
         <div class="escs">${pol.escalation.map(e => { const f2 = fired(e.condition);
           return `<div class="esc ${f2 ? 'fired' : ''}"><div><b>${esc(cap(e.condition))}</b>${num(e.threshold) ? `<span class="thr">${f(e.threshold, 2)}</span>` : ''}</div><p>${esc(e.note)}</p><p class="fx">${esc(nice(e.action))} · ${f2 ? 'fired in this run' : 'did not fire'}</p></div>`; }).join('')}</div>
@@ -942,7 +957,7 @@ function renderBento(ev) {
   const risk = ev.ids.map(i => [mname(i), ev.byId[i].risk.score || 0, ev.version(i).compliant ? 'var(--green)' : 'var(--red)']).sort((x, z) => z[1] - x[1]);
   $('#bento').innerHTML = `
     <div class="bx w3" data-open="vote"><p class="k">Borda vote</p><h3>${on('vote') ? `${esc(mname(ev.tally.ranked[0]))} leads with ${ev.tally.points[ev.tally.ranked[0]]} points.` : 'The vote is off.'}</h3><div id="race">${race(ev, S.race)}</div><button class="play-btn" id="recount">Count the ballots one by one</button></div>
-    <div class="bx w3" data-open="peer_review"><p class="k">Peer review</p><div class="big">${rv.length ? f(rv.reduce((s, x) => s + x.score, 0) / rv.length, 2) : '–'}</div><p class="k">mean score across ${rv.length} reviews</p><div class="fig" style="max-width:440px;margin:0 auto;width:100%">${reviewRing(ev, 400)}</div><p class="fx"><span style="color:var(--blue)">—</span> ≥ 0.7 · <span style="color:var(--grey)">—</span> 0.4–0.7 · <span style="color:var(--orange)">—</span> below 0.4</p></div>
+    <div class="bx w3" data-open="peer_review"><p class="k">Peer review</p><div class="big">${rv.length ? f(rv.reduce((s, x) => s + x.score, 0) / rv.length, 2) : '–'}</div><p class="k">mean score across ${rv.length} reviews</p><div class="ringwrap tile">${reviewRing(ev, 190)}</div><p class="fx"><span style="color:var(--blue)">—</span> ≥ 0.7 · <span style="color:var(--grey)">—</span> 0.4–0.7 · <span style="color:var(--orange)">—</span> below 0.4</p></div>
     <div class="bx w6" data-open="vote" data-tab="judging"><p class="k">Every ballot</p><h3>Who voted for whom.</h3>${ballotMatrix(ev)}</div>
     <div class="bx w3" data-open="vote" data-tab="judging"><p class="k">From points to the shortlist</p><h3>Vote plus metric.</h3>${composite(ev)}</div>
     <div class="bx w3" data-open="cma_judge"><p class="k">18 forecast judges</p><div class="big">${sgn(shift, 2)}<span style="font-size:20px"> pp</span></div><p class="k">from the rule-based blend, on average</p>${judgeStrips(10)}</div>
@@ -1048,7 +1063,10 @@ function ioBody(id, ev, compact = false) {
       const R = fileCard(`pc_proposal.json × ${ev.ids.length}`, `<div class="kv"><div><b>${ev.ids.length}</b><span>portfolios</span></div><div><b>${comp}</b><span>inside every limit</span></div><div><b>${ev.ids.length - comp}</b><span>break one</span></div></div>${compact ? '' : `<div class="avs" style="margin-top:10px">${ev.ids.map(i => av(i)).join('')}</div>`}`);
       return pair(L, R) + (compact ? '' : `<div class="file" style="margin-top:12px"><span class="fn">Where each portfolio lands</span>${scatter(ev)}</div>`); }
     case 'cro': return pair(fileCard(`pc_proposal.json × ${ev.ids.length}`, `<div class="avs">${ev.ids.map(i => av(i)).join('')}</div>`, 'each portfolio’s weights and its backtest'), fileCard('cro_report × 15: risk scores', rows(ev.ids.map(i => [mname(i), ev.byId[i].risk.score || 0, ev.version(i).compliant ? 'var(--green)' : 'var(--red)']).sort((x, z) => z[1] - x[1]).slice(0, n), {max: 1, d: 2, unit: ''}), 'green: inside every limit · red: breaks one')) + (compact ? '' : `<div class="file" style="margin-top:12px"><span class="fn">Where each portfolio lands</span>${scatter(ev)}</div>`);
-    case 'peer_review': return pair(fileCard('Proposals and risk reports', `<div class="avs">${ev.ids.map(i => av(i)).join('')}</div>`, 'two reviews per agent'), fileCard('peer_review × 30', reviewRing(ev, 260)));
+    case 'peer_review': return pair(
+      fileCard('Proposals and risk reports', `<div class="avs">${ev.ids.map(i => av(i)).join('')}</div>`, 'every candidate and its risk report, in'),
+      fileCard('peer_review × 30', `<div class="avs">${ev.ids.map(i => av(i)).join('')}</div>`, 'two reviews per agent, out — never its own'),
+    ) + `<div class="ringwrap">${reviewRing(ev, 215)}</div>`;
     case 'vote': return pair(fileCard('Ballots', `<div class="big">${ev.tally.ballots}</div><p class="note">top five each, 5 to 1 points; one flag, −2</p>`), fileCard('vote_tally.json', race(ev)));
     case 'revision': return pair(fileCard('The shortlist and its reviews', `<div class="avs">${ev.tally.shortlist.map(i => av(i, 'sl')).join('')}</div>`), fileCard('pc_proposal-revised.json', dumbbells(ev)));
     case 'cio': return pair(fileCard('Candidates, tally, risk reports, reviews', compact ? `<p class="note">${ev.ids.length} candidates · 8 ways to combine them</p>` : techGrid(ev)), fileCard(ev.result?.exact ? 'cio_decision.json' : 'your what-if', ev.result ? `<div style="width:170px;margin:auto">${donut(ev.result.weights, {size: 170, thick: 24})}</div><div class="kv"><div><b>${pct(ev.result.return_pct, 2)}</b><span>return</span></div><div><b>${pct(ev.result.vol_pct, 2)}</b><span>volatility</span></div><div><b>${pct(ev.result.te_pct, 2)}</b><span>tracking error</span></div></div>${compact ? '' : weightRows(ev.result.weights)}` : `<p class="note">${esc(ev.error || '')}</p>`));
@@ -1076,7 +1094,7 @@ function judgingBody(id, ev) {
       return `${judgeStrips(18)}${pick ? `<p class="k" style="margin-top:14px;font-size:14px;color:var(--soft)">The biggest call: ${esc(pick.name)}, ${pct(pick.blend_pct, 2)} → ${pct(pick.final_pct, 2)}</p>${more(pick.rationale, 520)}` : ''}`; }
     case 'covariance': return covEvidence() + (b.covariance?.what_would_change_it ? `<p class="fx-h" style="margin-top:16px">What would change this choice</p>${more(b.covariance.what_would_change_it, 420)}` : '');
     case 'cro': return `${rows(ev.ids.map(i => [mname(i), ev.byId[i].risk.score || 0, ev.version(i).compliant ? 'var(--green)' : 'var(--red)']).sort((x, z) => z[1] - x[1]), {max: 1, d: 2, unit: ''})}${ev.ids.slice(0, 15).map(i => `<details class="more"><summary>${esc(mname(i))}: what binds</summary>${more(ev.byId[i].risk.commentary, 420, 'note')}</details>`).join('')}`;
-    case 'peer_review': return `<div style="max-width:380px;margin:0 auto 14px">${reviewRing(ev, 340)}</div>${reviewMatrix(ev)}`;
+    case 'peer_review': return `<div class="ringwrap">${reviewRing(ev, 215)}</div>${reviewMatrix(ev)}`;
     case 'vote': return `<p class="k" style="font-size:15px;font-weight:600;margin-bottom:8px">Every ballot</p>${ballotMatrix(ev)}<p class="k" style="font-size:15px;font-weight:600;margin:18px 0 8px">From points to the shortlist</p>${composite(ev)}`;
     case 'revision': return dumbbells(ev);
     case 'cio': return `${techGrid(ev)}${b.cio ? `<div style="margin-top:14px">${more(b.cio.rationale, 620)}</div>` : ''}`;
@@ -1141,7 +1159,8 @@ function renderSheet() {
 $('#scrim').onclick = closeSheet;
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && S.sheet) { S.stack.length ? backSheet() : closeSheet(); return; }
-  if (S.sheet || e.target.closest('input, select, textarea')) return;
+  // e.target is not always an Element: a keydown can reach document itself, and `closest` would throw.
+  if (S.sheet || e.target.closest?.('input, select, textarea')) return;
   if (e.key === 'ArrowRight') go(S.step + 1);
   if (e.key === 'ArrowLeft') go(S.step - 1);
 });

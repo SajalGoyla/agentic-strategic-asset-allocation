@@ -402,17 +402,35 @@ details.terms{margin-top:8px}
 .spark{width:100%;height:auto;display:block;background:var(--card);border-radius:12px;padding:6px 2px}
 
 /* the strip legend now carries the colours the strip draws */
+/* The ring sizes itself from its labels, so the wrapper only caps how wide it may grow and lets
+   height follow the viewBox. Never give it a fixed height: that letterboxes the drawing. */
+.ringwrap{max-width:640px;margin:16px auto 18px}
+.ringwrap.tile{max-width:none;margin:2px 0 0;flex:1;display:grid;place-items:center}
+.ringwrap svg{width:100%;height:auto;display:block;overflow:visible}
 .strip-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:7px}
 .strip-key span{display:inline-flex;align-items:center;gap:5px}
 .strip-key i{font-style:normal;font-size:13px;line-height:1}
 
 /* credits and the citation */
-.credits{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px;padding-bottom:22px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.credits{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,.75fr) minmax(0,1.5fr);gap:28px;padding-bottom:22px;margin-bottom:18px;border-bottom:1px solid var(--line)}
 .cred-k{font-size:11.5px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
 .cred-v{font-size:16px;font-weight:600;color:var(--ink);margin-top:4px;letter-spacing:-.01em}
 .cred-s{font-size:13px;line-height:1.5;color:var(--soft);margin-top:5px;max-width:64ch}
 .cred-s cite{font-style:italic}
+@media (max-width:980px){.credits{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}}
 @media (max-width:760px){.credits{grid-template-columns:minmax(0,1fr);gap:18px}}
+/* Each author on one row: name, then the two links. The links carry a title, so the page's own
+   tooltip shows the address on hover without the browser's delay. */
+.people{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:5px}
+.people li{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.people .pn{font-size:15.5px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.soc{display:inline-flex;gap:5px}
+.ico{display:grid;place-items:center;width:25px;height:25px;border-radius:7px;color:var(--faint);
+  border:1px solid var(--line);transition:color .12s,border-color .12s,background .12s}
+.ico svg{width:14px;height:14px;display:block}
+.ico:hover,.ico:focus-visible{color:var(--accent);border-color:var(--accent);background:var(--card2);outline:none}
+.pl{color:inherit;text-decoration:none;border-bottom:1px solid var(--line);transition:color .12s,border-color .12s}
+.pl:hover,.pl:focus-visible{color:var(--accent);border-color:var(--accent);outline:none}
 
 /* overflow fixes found while checking the rest of the page */
 .mx .vh{height:150px}

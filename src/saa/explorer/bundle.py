@@ -23,7 +23,7 @@ from saa.skills.grounding import evidence_values, quoted_spans
 log = logging.getLogger(__name__)
 
 # Bump when the bundle's shape or content changes, so cached bundles are rebuilt.
-BUNDLE_VERSION = 9
+BUNDLE_VERSION = 10
 RUNS = PROJECT_ROOT / "results" / "runs"
 BACKTESTS = PROJECT_ROOT / "results" / "backtests"
 RUN_NAMES = PROJECT_ROOT / "config" / "run_names.yaml"
@@ -798,9 +798,10 @@ def _policy(config) -> dict:
     return {
         "version": str(ips.version),
         "status": ips.status,
-        "approved_by": getattr(ips, "approved_by", None),
+        # The dates are the policy's own record. The names of whoever approved or ratified it are
+        # deliberately not carried into the bundle: an export ships this JSON, and the page has no
+        # reason to attribute a policy decision to a person.
         "approved_on": str(getattr(ips, "approved_on", "") or "") or None,
-        "ratified_by": getattr(ips, "ratified_by", None),
         "ratified_on": str(getattr(ips, "ratified_on", "") or "") or None,
         "limits": [
             {
@@ -821,7 +822,7 @@ def _policy(config) -> dict:
                 "min": o.return_.min_pct,
                 "severity": o.return_.severity,
                 "unit": "%",
-                "source": "paper, floor-only by owner ruling",
+                "source": "paper, floor only",
                 "says": f"The expected return, less expected inflation over {o.cma_horizon_years} years, must clear CPI + {o.return_.min_pct:.0f}%. There is no ceiling: the paper's 1pp band is narrower than the estimation error in a 3-year forecast.",
             },
             {
@@ -841,7 +842,7 @@ def _policy(config) -> dict:
                 "max": ar.tracking_error.max_ex_ante_pct,
                 "severity": ar.tracking_error.severity,
                 "unit": "%",
-                "source": "paper; the benchmark's bond split by faculty",
+                "source": "paper, with the bond split ours",
                 "says": f"Ex-ante tracking error against the {bench.name} must not exceed the cap — how far the portfolio may stray from what trustees would otherwise hold.",
             },
         ],
@@ -869,7 +870,7 @@ def _policy(config) -> dict:
             {
                 "name": "No weight limits",
                 "value": ips.universe.bounds is None,
-                "says": "Deliberately absent: with asset classes rather than securities, faculty saw no reason to rule out going all in on one. The volatility band, the drawdown limit and the tracking-error budget are what bind — bounds tight enough to feel safe would collapse the fifteen agents onto one portfolio and leave nothing to deliberate.",
+                "says": "Deliberately absent: with asset classes rather than securities, there is no reason to rule out going all in on one. The volatility band, the drawdown limit and the tracking-error budget are what bind — bounds tight enough to feel safe would collapse the fifteen agents onto one portfolio and leave nothing to deliberate.",
             },
         ],
         "benchmark": {"name": bench.name, "weights": bench.weights, "rebalance": bench.rebalance},
