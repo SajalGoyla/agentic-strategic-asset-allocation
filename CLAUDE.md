@@ -92,7 +92,9 @@ src/saa/
 schemas/      generated JSON Schemas — never edit by hand
 results/runs/ tracked: one folder per pipeline run (agent outputs, reports, board memo)
 results/backtests/ tracked: backtest, regime and sensitivity summaries (aggregates only)
-data/         git-ignored: raw payloads, curated parquet, ingestion logs
+data/         mostly git-ignored: raw payloads, caches, ingestion logs. The public curated
+              datasets ARE tracked (~21 MB) so a clone runs without a FRED key; WRDS extracts
+              and the CRSP-spliced history never are. `saa-data build-history` rebuilds those.
 ```
 
 ## Rules

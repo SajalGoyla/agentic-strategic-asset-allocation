@@ -72,7 +72,14 @@ class DataLake:
         raise KeyError(f"dataset {name!r} has no version for run {run_id!r}")
 
     def has_dataset(self, name: str) -> bool:
-        return self.version(name) is not None
+        """Catalogued *and* on disk.
+
+        The catalog is committed but only the redistributable datasets are: a clone has entries
+        for the WRDS extracts without their files. Treating those as absent is what lets the
+        history splice fall through to its public fallbacks instead of crashing.
+        """
+        version = self.version(name)
+        return version is not None and (self.root / version["path"]).exists()
 
     # ------------------------------------------------------------------ writes
     def write_raw(self, source: str, run_id: str, filename: str, payload: bytes) -> Path:
@@ -123,4 +130,11 @@ class DataLake:
             raise FileNotFoundError(
                 f"dataset {name!r} has not been ingested yet; run `uv run saa-data ingest`"
             )
-        return pd.read_parquet(self.root / version["path"])
+        path = self.root / version["path"]
+        if not path.exists():
+            raise FileNotFoundError(
+                f"dataset {name!r} is catalogued but its file is not here ({version['path']}). "
+                "Licensed datasets are not committed; run `uv run saa-data build-history` for the "
+                "derived tables, or `uv run saa-data ingest` to fetch sources."
+            )
+        return pd.read_parquet(path)

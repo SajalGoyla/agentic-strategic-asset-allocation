@@ -18,8 +18,34 @@ dist/
 htmlcov/
 .ipynb_checkpoints/
 
-# Local data lake (rebuild with `uv run saa-data ingest`)
-/data/
+# Local data lake. Ignore all of it, then allow back only the datasets that may be
+# redistributed, so a fresh clone can run the dashboard and the pipeline without a FRED key and a
+# long ingest. Git cannot re-include a file inside an excluded directory, so each level is opened
+# explicitly. Rebuild anything missing with `uv run saa-data ingest`.
+/data/*
+!/data/catalog.json
+!/data/curated/
+/data/curated/*
+!/data/curated/commodities/
+!/data/curated/factors/
+!/data/curated/macro/
+!/data/curated/rates/
+!/data/curated/surveys/
+!/data/curated/valuation/
+!/data/curated/market/
+/data/curated/market/*
+!/data/curated/market/prices_daily/
+!/data/curated/market/fund_snapshot/
+
+# Never opened, and this repo is public:
+#   curated/wrds/              CRSP extracts. config/wrds.yaml: "WRDS data may not be
+#                              redistributed ... must not be committed, published, or embedded in
+#                              shared artifacts."
+#   market/asset_returns_*     the spliced 18-asset history is built FROM crsp for several assets
+#   market/asset_history_links (crsp:mcti, crsp:CEF, crsp_fund:*), so it carries a licensed return
+#                              series. A clone rebuilds both from the public fallbacks.
+#   raw/, explorer_cache/      re-fetchable payloads and a regenerable cache (160 MB)
+#   reports/, runs/            local ingestion logs, including the WRDS access report
 
 # Pipeline run outputs and logs
 *.log

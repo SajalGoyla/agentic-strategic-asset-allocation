@@ -23,7 +23,7 @@ from saa.skills.grounding import evidence_values, quoted_spans
 log = logging.getLogger(__name__)
 
 # Bump when the bundle's shape or content changes, so cached bundles are rebuilt.
-BUNDLE_VERSION = 10
+BUNDLE_VERSION = 11
 RUNS = PROJECT_ROOT / "results" / "runs"
 BACKTESTS = PROJECT_ROOT / "results" / "backtests"
 RUN_NAMES = PROJECT_ROOT / "config" / "run_names.yaml"
@@ -87,6 +87,13 @@ def run_summary(run_dir: Path) -> dict:
     }
 
 
+def _entry(value) -> dict:
+    """A run_names.yaml entry: a bare string is the name, a mapping may also carry `publish`."""
+    if isinstance(value, dict):
+        return {"name": value.get("name"), "publish": value.get("publish", False)}
+    return {"name": value, "publish": False}
+
+
 def list_runs(root: Path = RUNS, *, rule_runs: bool = False) -> list[dict]:
     """The runs the pages show, newest first by when each run's last file was written.
 
@@ -99,9 +106,14 @@ def list_runs(root: Path = RUNS, *, rule_runs: bool = False) -> list[dict]:
     runs = [r for r in runs if r["agents"] or rule_runs]
     runs.sort(key=lambda r: r["finished"] or "")
     given = yaml.safe_load(RUN_NAMES.read_text(encoding="utf-8")) if RUN_NAMES.exists() else {}
-    used = {given[r["id"]] for r in runs if r["id"] in given}
+    given = {k: _entry(v) for k, v in (given or {}).items()}
+    used = {given[r["id"]]["name"] for r in runs if r["id"] in given and given[r["id"]]["name"]}
     for r in runs:
-        name = given.get(r["id"])
+        entry = given.get(r["id"], {})
+        # A run is local until it is published: the server shows every run, an export ships only
+        # the ones marked `publish: true`, so experimenting locally cannot change the public page.
+        r["publish"] = bool(entry.get("publish", False))
+        name = entry.get("name")
         if name is None:
             base = datetime.fromisoformat(r["as_of"]).strftime("%B %Y") if r["as_of"] else r["id"]
             name, n = base, 2
@@ -552,6 +564,7 @@ def _evaluation(run_dir: Path) -> dict:
 def run_bundle(run_dir: Path, *, store=None, config=None) -> dict:
     config = config or load_config()
     headers = _headers(run_dir)
+    policy = run_policy(run_dir, config)
     recomputed = None
     # Only a finished CIO stage is rebuilt: an escalated run's ensemble search is slow (minutes)
     # and its candidates' own IPS violations already say why nothing could be offered.
@@ -591,6 +604,7 @@ def run_bundle(run_dir: Path, *, store=None, config=None) -> dict:
         "evaluation": _evaluation(run_dir),
         "research": _research(run_dir),
         "deflator": _deflator(run_dir, config, store),
+        "policy": policy,
     }
 
 
@@ -702,7 +716,7 @@ def methods_catalogue() -> dict:
     return {"pc": pc, "ensembles": ensembles}
 
 
-REFERENCE_START = "1995-01-01"
+REFERENCE_START = "1980-01-01"  # the earliest the public lake supports for every asset
 
 
 def _compact(values) -> list:
@@ -883,6 +897,81 @@ def _policy(config) -> dict:
             for e in ips.escalation
         ],
     }
+
+
+# A run is judged by the policy it was built under, not by whatever config/ips.yaml says today.
+# `saa-run` snapshots the resolved IPS into the run folder; runs made before that fall back to the
+# live file, and the page is told so it can warn rather than quietly restate an old result against
+# new limits. check_compliance() is shared by the CRO and the CIO, so an IPS edit really does change
+# which candidates pass: the honest answer to an edited policy is a new run, not a redrawn chart.
+POLICY_SNAPSHOT = "policy.json"
+
+
+def run_policy(run_dir: Path, config) -> dict:
+    """The policy this run was judged by, with enough provenance for the page to flag drift."""
+    live_version = float(config.ips.version)
+    snap = run_dir / POLICY_SNAPSHOT
+    if snap.exists():
+        try:
+            pol = json.loads(snap.read_text(encoding="utf-8"))
+            pol["provenance"] = {
+                "source": "run",
+                "version": pol.get("version"),
+                "status": pol.get("status"),
+                "config_version": live_version,
+                "matches_config": _same_version(pol.get("version"), live_version),
+            }
+            return pol
+        except (OSError, ValueError):
+            log.warning("explorer: %s has an unreadable policy snapshot", run_dir.name)
+    pol = _policy(config)
+    ran_under = _recorded_ips(run_dir)
+    pol["provenance"] = {
+        "source": "config",
+        "version": ran_under.get("version"),
+        "status": ran_under.get("status"),
+        "config_version": live_version,
+        "matches_config": _same_version(ran_under.get("version"), live_version),
+    }
+    return pol
+
+
+def _same_version(a, b) -> bool:
+    try:
+        return abs(float(a) - float(b)) < 1e-9
+    except (TypeError, ValueError):
+        return False
+
+
+def _recorded_ips(run_dir: Path) -> dict:
+    """Which IPS the run says it ran under. Every output header carries it (contracts/base.py)."""
+    for name in ("cio/cio_decision.json", "macro/macro_regime.json"):
+        f = run_dir / name
+        if not f.exists():
+            continue
+        try:
+            h = json.loads(f.read_text(encoding="utf-8")).get("header", {})
+        except (OSError, ValueError):
+            continue
+        if h.get("ips_version") is not None:
+            return {"version": h.get("ips_version"), "status": h.get("ips_status")}
+    for f in sorted(run_dir.rglob("*.json"))[:40]:
+        try:
+            h = json.loads(f.read_text(encoding="utf-8")).get("header", {})
+        except (OSError, ValueError):
+            continue
+        if h.get("ips_version") is not None:
+            return {"version": h.get("ips_version"), "status": h.get("ips_status")}
+    return {}
+
+
+def write_policy_snapshot(run_dir: Path, config=None) -> Path:
+    """Freeze the resolved IPS into the run folder, so the run stays readable years later."""
+    config = config or load_config()
+    run_dir.mkdir(parents=True, exist_ok=True)
+    path = run_dir / POLICY_SNAPSHOT
+    path.write_text(json.dumps(_policy(config), indent=1), encoding="utf-8")
+    return path
 
 
 def static_bundle(config=None, *, store=None) -> dict:

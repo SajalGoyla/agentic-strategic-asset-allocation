@@ -12,7 +12,9 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 
 import pytest
+import yaml
 
+from saa.config import PROJECT_ROOT
 from saa.explorer.bundle import RUNS, list_runs, run_bundle, signature, static_bundle
 from saa.explorer.server import Explorer, export, handler
 
@@ -107,7 +109,31 @@ def test_export_writes_a_static_copy(runs, tmp_path):
     assert (out / "index.html").exists() and (out / "showcase.js").exists()
     meta = json.loads((out / "data" / "meta.json").read_text(encoding="utf-8"))
     assert meta["live"] is False
-    assert (out / "data" / "run-claude4.json").exists()
+    assert (out / "data" / "run-claude-2022-01.json").exists()  # publish: true
+
+
+def test_an_export_ships_only_the_runs_marked_for_publication(runs, tmp_path):
+    """Running locally must not change the public page: a run is local until it is published.
+
+    The fixture holds claude4 (no `publish` key) and claude-2022-01 (`publish: true`).
+    """
+    names = yaml.safe_load((PROJECT_ROOT / "config" / "run_names.yaml").read_text("utf-8"))
+    assert names["claude-2022-01"]["publish"] is True
+    assert not isinstance(names["claude4"], dict)  # a bare name never publishes
+
+    out = export(offline(runs, tmp_path), tmp_path / "site")
+    shipped = {p.stem[len("run-") :] for p in (out / "data").glob("run-*.json")}
+    assert shipped == {"claude-2022-01"}, shipped
+    meta = json.loads((out / "data" / "meta.json").read_text(encoding="utf-8"))
+    assert [r["id"] for r in meta["runs"]] == ["claude-2022-01"]
+
+
+def test_all_runs_exports_everything_including_the_unpublished(runs, tmp_path):
+    e = offline(runs, tmp_path)
+    e.rule_runs = True
+    out = export(e, tmp_path / "site-all")
+    shipped = {p.stem[len("run-") :] for p in (out / "data").glob("run-*.json")}
+    assert "claude4" in shipped and "claude-2022-01" in shipped
 
 
 def _drop_model_calls(run_dir):

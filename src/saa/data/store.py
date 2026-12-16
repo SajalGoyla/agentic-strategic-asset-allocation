@@ -86,7 +86,16 @@ class DataStore:
                 raise FileNotFoundError(
                     f"dataset {name!r} has not been ingested yet; run `uv run saa-data ingest`"
                 )
-            self._frames[name] = pd.read_parquet(self.lake.root / version["path"])
+            path = self.lake.root / version["path"]
+            if not path.exists():
+                # Catalogued but absent: the licensed datasets are not committed, and the derived
+                # history is rebuilt rather than shipped.
+                raise FileNotFoundError(
+                    f"dataset {name!r} is catalogued but not on this machine. "
+                    "Run `uv run saa-data build-history` for the derived tables, or "
+                    "`uv run saa-data ingest` to fetch sources."
+                )
+            self._frames[name] = pd.read_parquet(path)
             self._versions[name] = version
         return self._frames[name]
 

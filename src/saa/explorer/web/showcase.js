@@ -915,8 +915,25 @@ function limitTrack(lim, read) {
     <p class="fx">Source: ${esc(lim.source)}. Small dots are the ${read.all.filter(([, v]) => num(v)).length} candidate portfolios; the line is the recommendation.</p>
   </div>`;
 }
+// Which IPS this run was judged by, and whether the policy file has moved on since. Editing the
+// IPS changes which candidates pass, so a run can only be re-judged by re-running it.
+function ipsProvenance(pol) {
+  const pv = pol.provenance;
+  if (!pv) return '';
+  const frozen = pv.source === 'run';
+  const where = frozen
+    ? 'Frozen into the run folder when it was built, so this is the policy it was actually judged by.'
+    : 'Read from config/ips.yaml — this run predates policy snapshots.';
+  if (pv.matches_config) return `<p class="fx ipsprov">${esc(where)} Your policy file still matches.</p>`;
+  const a = pv.version == null ? 'an unrecorded version' : `v${f(pv.version, 1)}`;
+  return `<p class="fx ipsprov drift"><b>The policy file has changed.</b> This run was built under
+    ${esc(a)}; config/ips.yaml is now v${f(pv.config_version, 1)}. ${esc(frozen ? 'The limits below are the run\'s own.' : 'The limits below are the current file, so they may not be what this run was judged by.')}
+    Re-run the pipeline to judge it against the new policy.</p>`;
+}
+
 function renderPolicy(ev) {
-  const pol = S.meta.policy, el = $('#policy-body');
+  // The run's own policy, not today's config: a run is judged by the IPS it was built under.
+  const pol = S.b.policy || S.meta.policy, el = $('#policy-body');
   if (!el) return;
   if (!pol) { el.innerHTML = '<p class="note">The policy is not in this bundle.</p>'; return; }
   const b = S.b, r = ev.result, d = b.deflator;
@@ -928,6 +945,7 @@ function renderPolicy(ev) {
     <div class="card polcard">
       <div class="pol-top">
         <div><p class="k">Investment Policy Statement</p><h3>Version ${esc(pol.version)}, ${esc(pol.status)}.</h3>
+          ${ipsProvenance(pol)}
           <p class="note">${pol.ratified_on ? `Dated ${esc(pol.ratified_on)}. ` : ''}Four measured limits, five structural rules and three escalation triggers. Every agent reads it; the risk officer checks every candidate against it by one shared function, and the CIO may only recommend a portfolio that passes.</p></div>
         <div class="pol-score"><div class="big ${r?.compliant === false ? 'no' : 'ok'}">${r ? (r.compliant ? 'Passes' : 'Breaches') : '–'}</div><p class="k">${ev.ids.filter(i => ev.version(i).compliant).length} of ${ev.ids.length} candidates pass on their own</p></div>
       </div>

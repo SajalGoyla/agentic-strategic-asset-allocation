@@ -1556,3 +1556,35 @@ underneath.
 second — long enough that nobody discovered them. Tooltips are now the page's own, shown at once and
 following the pointer, read from the same `title` and SVG `<title>` the markup already carries, and
 mirrored into `aria-label` so screen readers keep them.
+
+## 81. The dashboard is judged by the policy the run was built under, the public lake is tracked, and a run is local until it is published
+
+**2026-12-16.** Three changes that together let someone else run and host this.
+
+**The policy is per-run.** The Policy section read `config/ips.yaml` at render time and shared one
+copy across every run. Edit the IPS without re-running and the page would redraw an old result
+against new limits — restating its headroom, and recounting how many candidates pass. Since
+`check_compliance()` is shared by the CRO and the CIO, an IPS edit genuinely changes which
+portfolios pass, so the honest answer to an edited policy is a new run, not a redrawn chart.
+`saa-run` now freezes the resolved IPS into `<run>/policy.json`, the bundle prefers it, and the
+page states which version the run was judged by. Runs made before this fall back to the live file
+and are flagged, using the `ips_version` every output header has always carried. Rejected: showing
+today's policy with a footnote — the numbers on the tracks would still be wrong.
+
+**The public half of the data lake is tracked.** ~21 MB of curated parquet — FRED, Ken French,
+World Bank, US Treasury, SPF, Shiller, public fund prices — so a clone can run the dashboard and
+the pipeline without a FRED key or a long ingest, and plot every series over its full history.
+`REFERENCE_START` moves from 1995 to 1980 now that the history reaches that far; `meta.json` grows
+260 KB → 350 KB. Not tracked, and this repo is public: `curated/wrds/` (CRSP extracts, which
+`config/wrds.yaml` forbids redistributing), and `market/asset_returns_monthly` /
+`asset_history_links`, because the splice draws on `crsp:mcti`, `crsp:CEF` and `crsp_fund:*` for
+seven legs and so carries a licensed return series. A clone rebuilds both with
+`saa-data build-history`: the CRSP links are recorded as unavailable with `months_used = 0`, and
+the public fallbacks still give all 18 assets back to 1980. `DataLake.has_dataset` now also checks
+the file is on disk, which is what makes that fallback work instead of crashing.
+Rejected: committing the whole 177 MB lake (licence violation, and 160 MB of it is re-fetchable).
+
+**A run is local until it is published.** `config/run_names.yaml` entries may now be a mapping
+carrying `publish: true`; a bare string is still just a name and never publishes. The local server
+shows every run, an export ships only the published ones, and `--all-runs` overrides. So runs can
+be made freely on one machine without changing the public page.

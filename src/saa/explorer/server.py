@@ -134,6 +134,11 @@ def export(explorer: Explorer, out: Path) -> Path:
     data = out / "data"
     data.mkdir(exist_ok=True)
     meta = explorer.meta(live=False)
+    # Only published runs leave the machine. `--all-runs` overrides it for a private export.
+    if not explorer.rule_runs:
+        meta["runs"] = [r for r in meta["runs"] if r.get("publish")]
+    if not meta["runs"]:
+        print("  no run is marked `publish: true` in config/run_names.yaml", flush=True)
     (data / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
     for r in meta["runs"]:
         print(f"  {r['id']} ...", flush=True)
@@ -151,7 +156,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--runs-dir", default=str(RUNS), help="folder of run folders")
     parser.add_argument(
-        "--all-runs", action="store_true", help="also show runs made without the LLM agents"
+        "--all-runs",
+        action="store_true",
+        help="serve: also show runs made without the LLM agents. "
+        "export: ship every run, not only those marked `publish: true`",
     )
     parser.add_argument("--out", default="data/showcase-export", help="export: output folder")
     args = parser.parse_args(argv)
