@@ -23,7 +23,7 @@ from saa.skills.grounding import evidence_values, quoted_spans
 log = logging.getLogger(__name__)
 
 # Bump when the bundle's shape or content changes, so cached bundles are rebuilt.
-BUNDLE_VERSION = 6
+BUNDLE_VERSION = 9
 RUNS = PROJECT_ROOT / "results" / "runs"
 BACKTESTS = PROJECT_ROOT / "results" / "backtests"
 RUN_NAMES = PROJECT_ROOT / "config" / "run_names.yaml"
@@ -161,7 +161,17 @@ def _macro(run_dir: Path) -> dict | None:
                 "dimension": d["dimension"],
                 "score": d["score"],
                 "indicators": [
-                    {"name": i.get("name"), "score": i.get("score"), "value": i.get("value")}
+                    {
+                        # The series id joins these to the reference list the page expands.
+                        "series_id": i.get("series_id"),
+                        "name": i.get("name"),
+                        "score": i.get("score"),
+                        "value": i.get("value"),
+                        "transform": i.get("transform"),
+                        "weight": i.get("weight"),
+                        "observation_date": i.get("observation_date"),
+                        "point_in_time": i.get("point_in_time"),
+                    }
                     for i in d.get("indicators", [])
                 ],
             }
@@ -233,6 +243,46 @@ def _cma(run_dir: Path, config) -> list[dict]:
     return out
 
 
+def _estimator_table(run_dir: Path) -> list[dict]:
+    """Months, average correlation and condition number per estimator.
+
+    The agent is given these alongside the out-of-sample errors and the skill records them in
+    ``reports/covariance.md``, but the contract keeps only the chosen matrix, so the page reads
+    them back from that table. Stability is the tie-breaker the agent actually applies when the
+    errors sit within a few hundredths of each other, so the page cannot show the errors alone.
+    """
+    report = run_dir / "reports" / "covariance.md"
+    if not report.exists():
+        return []
+    header = "| Estimator | Months | Avg correlation | Condition number | Positive definite |"
+    out, inside = [], False
+    try:
+        for line in report.read_text(encoding="utf-8").splitlines():
+            if line.strip() == header:
+                inside = True
+                continue
+            if not inside or line.startswith("|---"):
+                continue
+            if not line.startswith("|"):
+                break  # the table ends at the first line that is not a row
+            method, months, corr, cond, pd_ = (
+                c.strip() for c in line.strip().strip("|").split("|")
+            )
+            out.append(
+                {
+                    "method": method,
+                    "months": int(months.replace(",", "")),
+                    "average_correlation": float(corr),
+                    "condition_number": float(cond.replace(",", "")),
+                    "positive_definite": pd_ == "yes",
+                }
+            )
+    except (ValueError, OSError) as exc:
+        log.warning("showcase: could not read the estimator table (%s)", exc)
+        return []
+    return out
+
+
 def _covariance(run_dir: Path) -> dict | None:
     b = _body(run_dir / "pc" / "covariance.json")
     if b is None:
@@ -250,6 +300,7 @@ def _covariance(run_dir: Path) -> dict | None:
         "vols_pct": b.get("volatilities_pct"),
         "corr": np.round(corr, 3).tolist(),
         "validation": b.get("validation", []),
+        "estimators": _estimator_table(run_dir),
         "rationale": j.get("rationale"),
         "what_would_change_it": j.get("what_would_change_it"),
     }
@@ -539,6 +590,36 @@ def run_bundle(run_dir: Path, *, store=None, config=None) -> dict:
         "recompute_error": (recomputed or {}).get("error"),
         "evaluation": _evaluation(run_dir),
         "research": _research(run_dir),
+        "deflator": _deflator(run_dir, config, store),
+    }
+
+
+def _deflator(run_dir: Path, config, store) -> dict | None:
+    """Expected inflation over the CMA horizon, as the compliance check deflates by it.
+
+    The returns the pipeline quotes are nominal; the policy's floor is real. No run file records
+    the deflator, so the policy panel cannot show the real-return margin without recomputing it.
+    """
+    if store is None:
+        return None
+    try:
+        import pandas as pd
+
+        from saa.skills.portfolio_construction.analysis import expected_inflation_pct
+
+        as_of = pd.Timestamp(run_summary(run_dir)["as_of"])
+        value = expected_inflation_pct(store, config, as_of)
+    except Exception as exc:  # noqa: BLE001 - the panel falls back to the nominal figure
+        log.warning("showcase: no deflator for %s (%s)", run_dir.name, exc)
+        return None
+    if value is None:
+        return None
+    r = config.ips.objectives.return_
+    return {
+        "pct": float(value),
+        "series": r.expected_inflation_series,
+        "fallback_series": r.inflation_series,
+        "horizon_years": config.ips.objectives.cma_horizon_years,
     }
 
 
@@ -621,13 +702,197 @@ def methods_catalogue() -> dict:
     return {"pc": pc, "ensembles": ensembles}
 
 
-def static_bundle(config=None) -> dict:
+REFERENCE_START = "1995-01-01"
+
+
+def _compact(values) -> list:
+    """A float series as a short JSON list: four decimals, missing months as null."""
+    out = []
+    for v in values:
+        out.append(
+            None if v is None or (isinstance(v, float) and np.isnan(v)) else round(float(v), 4)
+        )
+    return out
+
+
+def _series_reference(config, store) -> list[dict]:
+    """Every macro series the pipeline reads, with enough history to plot it.
+
+    The page lists all of them whether or not the lake is present; without it each entry simply
+    carries no history and the page says so instead of drawing an empty chart.
+    """
+    rows = [
+        {
+            "id": s.id,
+            "name": s.name,
+            "dimension": s.dimension,
+            "frequency": s.frequency,
+            "release_lag_days": s.release_lag_days,
+            "vintages": bool(getattr(s, "vintages", False)),
+            "evaluation_only": bool(getattr(s, "evaluation_only", False)),
+            "notes": getattr(s, "notes", None),
+            "units": None,
+            "start": None,
+            "values": [],
+        }
+        for s in config.macro.series
+    ]
+    if store is None:
+        return rows
+    try:
+        wide = store.macro(freq="M", start=REFERENCE_START, allow_lookahead=True)
+        meta = store.series_meta()
+    except Exception as exc:  # noqa: BLE001 - the page works without the lake
+        log.warning("showcase: no macro history (%s); the series list has no charts", exc)
+        return rows
+    start = wide.index.min().strftime("%Y-%m") if len(wide.index) else None
+    for r in rows:
+        if r["id"] in wide.columns:
+            r["start"] = start
+            r["values"] = _compact(wide[r["id"]].tolist())
+        if r["id"] in meta.index:
+            r["units"] = meta.loc[r["id"], "units"]
+    return rows
+
+
+def _asset_reference(config, store) -> list[dict]:
+    """The 18 asset classes with their monthly return history, for the same expandable list."""
+    rows = [
+        {
+            "id": a.id,
+            "name": a.name,
+            "group": a.group,
+            "ticker": getattr(a, "ticker", None),
+            "inception": str(getattr(a, "inception", "") or "") or None,
+            "cash_like": bool(a.cash_like),
+            "start": None,
+            "returns": [],
+        }
+        for a in config.universe.assets
+    ]
+    if store is None:
+        return rows
+    try:
+        wide = store.asset_returns(start=REFERENCE_START)
+    except Exception as exc:  # noqa: BLE001 - the page works without the lake
+        log.warning("showcase: no asset history (%s); the universe list has no charts", exc)
+        return rows
+    start = wide.index.min().strftime("%Y-%m") if len(wide.index) else None
+    for r in rows:
+        if r["id"] in wide.columns:
+            r["start"] = start
+            r["returns"] = _compact(wide[r["id"]].tolist())
+    return rows
+
+
+def _policy(config) -> dict:
+    """Every rule in `config/ips.yaml`, in the shape the policy panel draws.
+
+    The page used to carry five numbers out of this file. A visitor could see that a portfolio
+    was compliant without ever seeing what it was compliant with, which is the question a board
+    asks first.
+    """
+    ips = config.ips
+    o, ar = ips.objectives, ips.active_risk
+    bench = ar.benchmark
+    return {
+        "version": str(ips.version),
+        "status": ips.status,
+        "approved_by": getattr(ips, "approved_by", None),
+        "approved_on": str(getattr(ips, "approved_on", "") or "") or None,
+        "ratified_by": getattr(ips, "ratified_by", None),
+        "ratified_on": str(getattr(ips, "ratified_on", "") or "") or None,
+        "limits": [
+            {
+                "id": "volatility",
+                "name": "Expected volatility",
+                "kind": "band",
+                "min": o.volatility.min_pct,
+                "max": o.volatility.max_pct,
+                "severity": o.volatility.severity,
+                "unit": "%",
+                "source": "paper",
+                "says": "Annualised standard deviation must land inside the band — too little risk breaches the policy as surely as too much.",
+            },
+            {
+                "id": "real_return",
+                "name": "Real return",
+                "kind": "floor",
+                "min": o.return_.min_pct,
+                "severity": o.return_.severity,
+                "unit": "%",
+                "source": "paper, floor-only by owner ruling",
+                "says": f"The expected return, less expected inflation over {o.cma_horizon_years} years, must clear CPI + {o.return_.min_pct:.0f}%. There is no ceiling: the paper's 1pp band is narrower than the estimation error in a 3-year forecast.",
+            },
+            {
+                "id": "drawdown",
+                "name": "Maximum drawdown",
+                "kind": "floor",
+                "min": o.max_drawdown.limit_pct,
+                "severity": o.max_drawdown.severity,
+                "unit": "%",
+                "source": "paper",
+                "says": "The worst peak-to-trough loss in the backtest must stay above the limit. Measured on history, not forecast.",
+            },
+            {
+                "id": "tracking_error",
+                "name": "Tracking error",
+                "kind": "cap",
+                "max": ar.tracking_error.max_ex_ante_pct,
+                "severity": ar.tracking_error.severity,
+                "unit": "%",
+                "source": "paper; the benchmark's bond split by faculty",
+                "says": f"Ex-ante tracking error against the {bench.name} must not exceed the cap — how far the portfolio may stray from what trustees would otherwise hold.",
+            },
+        ],
+        "structural": [
+            {
+                "name": "Long only",
+                "value": ips.universe.permitted.long_only,
+                "says": "No short positions in any asset class.",
+            },
+            {
+                "name": "No leverage",
+                "value": not ips.universe.permitted.leverage,
+                "says": "Weights sum to exactly 1; a volatility-targeting agent that wants more exposure holds cash instead.",
+            },
+            {
+                "name": "No derivatives",
+                "value": not ips.universe.permitted.derivatives,
+                "says": "Physical holdings only.",
+            },
+            {
+                "name": "Fully invested",
+                "value": True,
+                "says": "Every portfolio's weights must sum to 1 within a tolerance, and hold nothing outside the 18-asset universe.",
+            },
+            {
+                "name": "No weight limits",
+                "value": ips.universe.bounds is None,
+                "says": "Deliberately absent: with asset classes rather than securities, faculty saw no reason to rule out going all in on one. The volatility band, the drawdown limit and the tracking-error budget are what bind — bounds tight enough to feel safe would collapse the fifteen agents onto one portfolio and leave nothing to deliberate.",
+            },
+        ],
+        "benchmark": {"name": bench.name, "weights": bench.weights, "rebalance": bench.rebalance},
+        "rebalancing": {
+            "cadence": ips.rebalancing.cadence,
+            "drift_trigger_pct": ips.rebalancing.drift_trigger_pct,
+        },
+        "escalation": [
+            {"condition": e.condition, "threshold": e.threshold, "action": e.action, "note": e.note}
+            for e in ips.escalation
+        ],
+    }
+
+
+def static_bundle(config=None, *, store=None) -> dict:
     """What every run shares: the architecture, the universe, the IPS limits, the methods."""
     config = config or load_config()
     vol = config.ips.objectives.volatility
     return {
         "architecture": architecture(),
         "methods": methods_catalogue(),
+        "series_reference": _series_reference(config, store),
+        "asset_reference": _asset_reference(config, store),
         "assets": [
             {"id": a.id, "name": a.name, "group": a.group, "cash_like": a.cash_like}
             for a in config.universe.assets
@@ -640,6 +905,7 @@ def static_bundle(config=None) -> dict:
             "drawdown_limit_pct": config.ips.objectives.max_drawdown.limit_pct,
             "te_max_pct": config.ips.active_risk.tracking_error.max_ex_ante_pct,
         },
+        "policy": _policy(config),
     }
 
 

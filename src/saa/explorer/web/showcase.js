@@ -1,7 +1,8 @@
 {
 // ============================================================ state and helpers
 const S = {meta: null, api: false, runId: null, follow: true, cache: {}, sig: null, b: null,
-  pc: new Set(), off: new Set(), tech: null, step: -1, playing: false, timer: null, sheet: null, tab: 'method', race: null, review: null, drag: null};
+  pc: new Set(), off: new Set(), tech: null, step: -1, playing: false, timer: null, sheet: null, tab: 'method', race: null, review: null, drag: null,
+  stack: [], tipEl: null, open: {}, plot: {}, q: {}};
 const $ = (s, r = document) => r.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const num = v => v !== null && v !== undefined && !Number.isNaN(Number(v));
@@ -9,11 +10,109 @@ const f = (v, d = 1) => num(v) ? Number(v).toFixed(d) : '–';
 const pct = (v, d = 1) => num(v) ? `${Number(v).toFixed(d)}%` : '–';
 const sgn = (v, d = 1) => num(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}` : '–';
 const nice = s => String(s ?? '').replace(/_/g, ' ');
-const cap = s => { s = nice(s); return s.charAt(0).toUpperCase() + s.slice(1); };
+// Proper nouns and acronyms that `cap` would otherwise lower-case into "Backtest sharpe
+// weighted" or "Cio selects below composite".
+const PROPER = {sharpe: 'Sharpe', cio: 'CIO', cro: 'CRO', ips: 'IPS', cma: 'CMA', cmas: 'CMAs', cvar: 'CVaR', var: 'VaR', hrp: 'HRP', reits: 'REITs', us: 'US', em: 'EM', ig: 'IG', hy: 'HY', ust: 'UST', litterman: 'Litterman', black: 'Black', ledoit: 'Ledoit', wolf: 'Wolf', meucci: 'Meucci'};
+const cap = s => {
+  s = nice(s);
+  const words = s.split(' ').map((w, i) => PROPER[w.toLowerCase()] || (i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w));
+  return words.join(' ');
+};
 const firstSentence = s => { const m = String(s || '').match(/^.*?[.!?](\s|$)/); return (m ? m[0] : String(s || '')).trim(); };
-const clip = (s, n = 600) => { s = String(s || ''); return s.length > n ? s.slice(0, n).replace(/\s\S*$/, '') + '…' : s; };
 let toastT;
 const toast = m => { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3400); };
+
+// ============================================================ tooltips, ours rather than the browser's
+// A native `title` waits about a second before it appears, so a visitor never learns that most
+// marks on this page have something to say. These appear at once and follow the pointer. Each
+// element's text is read from its `title` (or, on an SVG shape, its `<title>` child) the first
+// time it is hovered, then moved to `data-tip` and mirrored into `aria-label` so the native
+// tooltip stops competing with ours and screen readers still get the text.
+function tipFor(el) {
+  if (!el || el.nodeType !== 1) return null;
+  if (el.dataset?.tip) return el.dataset.tip;
+  const attr = el.getAttribute('title');
+  if (attr) { el.removeAttribute('title'); if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', attr); if (el.dataset) el.dataset.tip = attr; return attr; }
+  const kid = el.firstElementChild;
+  if (kid && kid.tagName.toLowerCase() === 'title') { const s = kid.textContent; kid.remove(); if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', s); if (el.dataset) el.dataset.tip = s; return s; }
+  return null;
+}
+function placeTip(x, y) {
+  const t = $('#tip'), r = t.getBoundingClientRect();
+  let L = x + 14, T = y + 18;
+  if (L + r.width > innerWidth - 10) L = x - r.width - 14;
+  if (T + r.height > innerHeight - 10) T = y - r.height - 14;
+  t.style.transform = `translate(${Math.round(Math.max(8, L))}px,${Math.round(Math.max(8, T))}px)`;
+}
+function hideTip() { S.tipEl = null; const t = $('#tip'); if (t) { t.hidden = true; t.classList.remove('in'); } }
+function showTip(el, text, x, y) {
+  S.tipEl = el;
+  const t = $('#tip');
+  t.textContent = text; t.hidden = false;
+  placeTip(x, y);
+  requestAnimationFrame(() => { if (S.tipEl === el) { t.classList.add('in'); placeTip(x, y); } });
+}
+document.addEventListener('pointerover', e => {
+  if (e.pointerType === 'touch') return;
+  let el = e.target, text = null;
+  for (let i = 0; el && el !== document.body && i < 6; el = el.parentElement, i++) { text = tipFor(el); if (text) break; }
+  if (!text) { if (S.tipEl && !S.tipEl.contains(e.target)) hideTip(); return; }
+  if (S.tipEl !== el) showTip(el, text, e.clientX, e.clientY);
+}, true);
+document.addEventListener('pointermove', e => { if (S.tipEl) placeTip(e.clientX, e.clientY); }, true);
+document.addEventListener('pointerout', e => { if (S.tipEl && !S.tipEl.contains(e.relatedTarget)) hideTip(); }, true);
+window.addEventListener('scroll', hideTip, true);
+window.addEventListener('blur', hideTip);
+
+// ============================================================ measuring and fitting text
+// The pipeline map is SVG, so nothing wraps on its own and a label that is too long simply
+// runs out of its box. These measure it the way the browser will draw it and break it to fit.
+const _measure = document.createElement('canvas').getContext('2d');
+const textW = (s, font) => { _measure.font = font; return _measure.measureText(String(s)).width; };
+function fitLines(s, maxW, font, maxLines = 2) {
+  s = String(s);
+  if (textW(s, font) <= maxW) return [s];
+  const lines = [];
+  let cur = '';
+  for (const w of s.split(' ')) {
+    const next = cur ? `${cur} ${w}` : w;
+    if (!cur || textW(next, font) <= maxW) cur = next;
+    else { lines.push(cur); cur = w; }
+  }
+  if (cur) lines.push(cur);
+  if (lines.length <= maxLines) return lines;
+  const kept = lines.slice(0, maxLines);
+  let tail = `${kept[maxLines - 1]}…`;
+  while (tail.length > 2 && textW(tail, font) > maxW) tail = `${tail.slice(0, -2)}…`;
+  kept[maxLines - 1] = tail;
+  return kept;
+}
+
+// ============================================================ long narratives: show a little, offer the rest
+// Every LLM narrative on this page used to be cut at a fixed length with no way to read on.
+// `more()` keeps the same opening and adds a control; the full text is held in the element so
+// nothing has to be fetched or re-rendered to expand it.
+let moreN = 0;
+function more(text, n = 420, cls = 'excerpt') {
+  const s = String(text ?? '').trim();
+  if (!s) return '';
+  if (s.length <= n) return `<p class="${cls}">${esc(s)}</p>`;
+  const cut = s.slice(0, n).replace(/\s\S*$/, '');
+  const id = `more-${++moreN}`;
+  return `<div class="morewrap"><p class="${cls}" id="${id}" data-short="${esc(cut)}…" data-full="${esc(s)}">${esc(cut)}…</p>` +
+    `<button class="morebtn" type="button" data-more="${id}">Read more<span class="chev">${IC.chev}</span></button></div>`;
+}
+function bindMore(root = document) {
+  root.querySelectorAll('[data-more]').forEach(btn => btn.onclick = () => {
+    const el = root.querySelector(`#${btn.dataset.more}`) || document.getElementById(btn.dataset.more);
+    if (!el) return;
+    const open = el.dataset.open === '1';
+    el.dataset.open = open ? '0' : '1';
+    el.textContent = open ? el.dataset.short : el.dataset.full;
+    btn.firstChild.textContent = open ? 'Read more' : 'Show less';
+    btn.classList.toggle('up', !open);
+  });
+}
 
 const SVG = (body, vb = '0 0 24 24') => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 const IC = {
@@ -32,6 +131,10 @@ const IC = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>',
   arrow: SVG('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  chev: SVG('<path d="M6 9l6 6 6-6"/>'),
+  back: SVG('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
+  search: SVG('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
+  chart: SVG('<path d="M4 19V5M4 19h16"/><path d="M7 15l4-5 3 3 5-7"/>'),
 };
 const STAGES = [
   {id: 'macro', n: 1, name: 'Macro regime', c: 'var(--indigo)', icon: 'macro', agents: ['macro']},
@@ -46,40 +149,89 @@ const AG = {
   data: {name: 'Market & macro data', kind: 'data', fixed: true},
   macro: {name: 'Macro agent', kind: 'llm', arch: 'macro', toggle: true,
     how: ['Scripts turn 62 indicators into four dimension scores: the average z-score of each dimension’s indicators, and a rule-based regime.', 'The LLM reads the scores and decides the regime, its confidence and the recession odds, explaining any departure from the rule.', 'The regime must be one of four labels and confidence a number from 0 to 1.'],
-    formula: 'score_d = mean_i z(indicator_i),  d ∈ {growth, inflation, policy, financial}'},
+    formula: {expr: 'score_d = mean_i z(indicator_i),  d ∈ {growth, inflation, policy, financial}',
+      says: 'Each of the four dimensions scores as the plain average of its own indicators, after every indicator is put on the same scale.',
+      terms: [['score_d', 'the score for one dimension d: growth, inflation, monetary policy or financial conditions'], ['z(·)', 'the z-score — how many standard deviations today sits from the indicator’s own 20-year average, so a payroll count and a credit spread can be averaged together'], ['indicator_i', 'one of the 62 FRED series, after its stated transform (year-on-year, level, or annualised month-on-month)'], ['mean_i', 'the weighted average over that dimension’s indicators; the weights are in config/macro_scoring.yaml']]}},
   cma_methods: {name: 'Forecast methods', kind: 'script', arch: 'cma_methods',
     how: ['For each of 18 asset classes, seven forecasting methods produce a candidate return with a confidence.', 'No model is involved: this stage is entirely computed.', 'Each method states when it is unavailable rather than guessing.'],
-    formula: 'blend = Σ c_m · r_m / Σ c_m   over available methods m'},
+    formula: {expr: 'blend = Σ c_m · r_m / Σ c_m   over available methods m',
+      says: 'The rule-based blend is a confidence-weighted average of whichever forecasting methods could run for that asset. A method that cannot run is left out rather than guessed at, so the weights are re-based over the rest.',
+      terms: [['blend', 'the single rule-based expected return for one asset class, before any judge sees it'], ['r_m', 'the expected return method m produced — building-block, historical, CAPE-reversion, yield-based, risk-premium, survey or shrunk'], ['c_m', 'that method’s own stated confidence, 0 to 1'], ['Σ … / Σ c_m', 'dividing by the confidence that actually ran re-bases the weights, so unavailable methods do not silently count as zero']]}},
   cma_judge: {name: '18 judges', kind: 'llm', arch: 'cma_judge',
     how: ['Scripts give each judge its asset’s seven candidates, signals and the macro view.', 'One LLM judge per asset keeps the blend, picks a method or weights its own blend, and explains why.', 'The final number must lie inside the candidates’ range; a contract rejects anything outside it.'],
-    formula: 'final ∈ [min_m r_m, max_m r_m]'},
+    formula: {expr: 'final ∈ [min_m r_m, max_m r_m]',
+      says: 'The judge may keep the blend, pick one method, or weight its own — but its number must sit inside the range the seven candidate methods actually spanned. It cannot invent a forecast beyond the evidence.',
+      terms: [['final', 'the judged expected return written to cma.json for that asset class'], ['min_m r_m, max_m r_m', 'the lowest and highest of the seven candidate forecasts for that asset'], ['∈', 'is contained in — a contract rejects the judgment outright if it falls outside, and the agent is asked again']]}},
   covariance: {name: 'Covariance agent', kind: 'llm', arch: 'covariance',
     how: ['Five estimators are fitted and scored on 26 years of out-of-sample volatility forecasts.', 'The LLM picks one for the current regime and says what would change its mind.', 'It can only choose among the five validated matrices.'],
-    formula: 'error = mean | log(realised vol / forecast vol) |'},
+    formula: {expr: 'error = mean | log(realised vol / forecast vol) |',
+      says: 'Each estimator is refitted at every year-end on data up to that date only, then graded on the volatility it forecast for the next twelve months. Taking logs makes forecasting double the risk and half the risk equally wrong.',
+      terms: [['forecast vol', 'the volatility the estimator predicted for the benchmark and for equal weight, fitted without seeing the outcome'], ['realised vol', 'the volatility those portfolios actually delivered over the following 12 months'], ['log(ratio)', 'the log turns a ratio into a symmetric error: 2× and 0.5× both score 0.69'], ['mean | · |', 'averaged over 26 year-ends — lower is better, but see the choice table: the five estimators finish within a few hundredths, so stability breaks the tie']]}},
   pc: {name: 'Portfolio agents', kind: 'llm', arch: 'pc',
     how: ['A script builds each agent’s portfolio with its method, tuning one parameter toward the 8–12% volatility band where it has one.', 'Each LLM agent argues for its portfolio: what it assumes and where it is vulnerable.', 'The agent cannot change its weights; only a revision after peer review can.'],
-    formula: 'w_k = method_k(CMAs, Σ)'},
+    formula: {expr: 'w_k = method_k(CMAs, Σ)',
+      says: 'Every agent gets the same two inputs and differs only in what it does with them. The weights are computed by a script, so the agent argues for its portfolio rather than choosing it.',
+      terms: [['w_k', 'the vector of 18 portfolio weights agent k proposes, summing to 1'], ['method_k', 'that agent’s construction rule — equal weight, risk parity, CVaR minimisation and so on; open any agent for its own formula'], ['CMAs', 'the 18 judged expected returns from stage 2'], ['Σ', 'the 18×18 covariance matrix from stage 3: the variances on the diagonal, the covariances off it']]}},
   cro: {name: 'Risk officer', kind: 'llm', arch: 'cro', toggle: true,
     how: ['Scripts compute every risk metric: volatility, VaR, CVaR, backtest drawdown, tracking error, concentration.', 'The LLM reads them and says which risk binds, and whether a breach is the method working or failing.', 'IPS compliance is computed by one shared function, never judged.'],
-    formula: 'risk score = blend of volatility, concentration, drawdown, tail, tracking error'},
+    formula: {expr: 'risk score = blend of volatility, concentration, drawdown, tail, tracking error',
+      says: 'One comparable 0-to-1 number per portfolio, so fifteen very different constructions can be ranked side by side. Compliance is not part of it: that is a separate pass/fail from one shared function.',
+      terms: [['volatility', 'annualised standard deviation, against the 8–12% policy band'], ['concentration', 'how much weight sits in the largest holdings, read through the effective number of assets'], ['drawdown', 'the worst peak-to-trough loss in the 1993-on backtest'], ['tail', 'VaR and CVaR at 95% — the average loss in the worst one month in twenty'], ['tracking error', 'annualised standard deviation of the difference from the 60/30/10 benchmark']]}},
   peer_review: {name: 'Peer review', kind: 'llm', arch: 'peer_review', toggle: true,
     how: ['A seeded pairing gives each agent two others to review: one in its family, one outside.', 'Each review scores 0 to 1 and lists strengths, weaknesses and technical errors.', 'Scores must lie in 0–1; every reviewer reviews exactly two.'],
-    formula: 'score ∈ [0, 1]'},
+    formula: {expr: 'score ∈ [0, 1]',
+      says: 'Each reviewer grades two portfolios it did not build, one from its own family and one from outside it, and must name strengths, weaknesses and any technical error.',
+      terms: [['score', 'the reviewer’s overall grade, where 0.5 is adequate and anything under 0.4 is a real objection'], ['[0, 1]', 'the contract rejects a score outside this range, and rejects a reviewer who filed other than exactly two reviews'], ['the pairing', 'seeded from the run id, so the same run always draws the same pairs and nobody reviews themselves']]}},
   vote: {name: 'Vote', kind: 'llm', arch: 'vote', toggle: true,
     how: ['Each agent ranks its top five of the others and may flag one last.', 'Points are scaled 0–1 and blended with the six-dimension metric score; the top five, spanning at least three families, are shortlisted.', 'No agent may vote for itself.'],
-    formula: 'composite = w · minmax(points) + (1 − w) · metric;  Borda 5, 4, 3, 2, 1, flag −2'},
+    formula: {expr: 'composite = w · minmax(points) + (1 − w) · metric;  Borda 5, 4, 3, 2, 1, flag −2',
+      says: 'The shortlist is not the vote. Points are rescaled to 0–1 across this run’s field and then blended with an objective quality score — so an unglamorous portfolio with a high metric score can out-rank a popular one, and often does.',
+      terms: [['points', 'Borda points: 5 for a first place on a ballot down to 1 for fifth, and −2 for a bottom flag; no agent may rank itself'], ['minmax(·)', '(points − lowest) / (highest − lowest) over the candidates still in the field. Note the floor is the lowest score actually cast, not zero, so a candidate nobody ranked does not score 0'], ['metric', 'the six-dimension score: backtest Sharpe 25%, IPS compliance 15%, diversification 15%, regime fit 20%, estimation robustness 15%, CMA utilisation 10%'], ['w', 'the weight on the vote, set by regime — 0.6 in an expansion or recovery, 0.5 late cycle, 0.4 in a recession: lean on the agents when conditions are benign, on the metric when they are not']]}},
   revision: {name: 'Revision', kind: 'llm', arch: 'revision', toggle: true,
     how: ['Only the five shortlisted agents revise.', 'Each answers every review and may change its portfolio or keep it.', 'A revised portfolio is re-checked against the IPS before the CIO sees it.'],
-    formula: 'w_k → w_k′  (shortlist only)'},
+    formula: {expr: 'w_k → w_k′  (shortlist only)',
+      says: 'Only the five shortlisted agents answer their reviews, and only they may change their weights. A revised portfolio is re-checked against the policy before the CIO ever sees it.',
+      terms: [['w_k', 'the weights agent k first proposed'], ['w_k′', 'the weights after it has answered every review — often identical, which is itself an answer'], ['shortlist only', 'the other agents’ proposals stay on the record unrevised; the CIO blends the shortlist']]}},
   cio: {name: 'CIO', kind: 'llm', arch: 'cio',
     how: ['Scripts build eight ensembles of the candidates, check each against the IPS, repair or withhold failures, and score them.', 'The LLM chooses one, weighs the trade-off and writes the board memo.', 'It may only choose an ensemble that passed the IPS, and at most three figures in its memo may fail to trace to the evidence.'],
-    formula: 'w = Σ_k λ_k · w_k   (λ from the chosen technique)'},
+    formula: {expr: 'w = Σ_k λ_k · w_k   (λ from the chosen technique)',
+      says: 'The recommended portfolio is a weighted average of the shortlisted portfolios. The eight techniques differ only in how they set those weights; a script builds all eight and the CIO picks one.',
+      terms: [['w', 'the recommended allocation across the 18 asset classes'], ['w_k', 'the portfolio of shortlisted agent k, revised where it revised'], ['λ_k', 'how much of agent k goes into the blend, summing to 1 — open the technique grid to see each rule'], ['the chosen technique', 'the CIO may only choose a blend that passed the policy check; where a blend misses the volatility floor a repair shifts weight toward peer-approved portfolios, and a repair moving more than 20% is withheld']]}},
   memo: {name: 'Board memo', kind: 'out',
     how: ['The CIO writes the memo for non-technical trustees.', 'Every figure in it is checked against the computed evidence.', 'More than three untraced figures send it back to be rewritten.'],
-    formula: 'traced figures / figures quoted'},
+    formula: {expr: 'traced figures / figures quoted',
+      says: 'Every number in the CIO’s write-up is pulled out and matched against the evidence it was actually given. More than three that cannot be matched send the memo back to be rewritten.',
+      terms: [['figures quoted', 'each numeral in the memo and the rationale, found by the same parser the pipeline used'], ['traced', 'a figure some number in the evidence rounds to, or that is a correct difference of two such numbers'], ['the exception', 'a forward-looking threshold the CIO proposes — “if US large-cap falls by 1.5 points” — cannot match evidence by construction, which is why the limit is three rather than zero']]}},
 };
-const PC_FORMULA = {equal_weight: 'w_i = 1 / N', inverse_volatility: 'w_i ∝ 1 / σ_i', inverse_variance: 'w_i ∝ 1 / σ_i²', market_cap_weight: 'w_i ∝ market value_i', volatility_targeting: 'exposure = target σ / recent σ,  rest in cash', max_sharpe: 'max (wᵀμ − r_f) / √(wᵀΣw)', black_litterman: 'μ_BL = [(τΣ)⁻¹ + Ω⁻¹]⁻¹ [(τΣ)⁻¹π + Ω⁻¹q],  then max Sharpe', resampled_efficient_frontier: 'w = mean over draws of argmax Sharpe(μ̃, Σ̃)', risk_parity: 'w_i (Σw)_i equal for every i', hierarchical_risk_parity: 'cluster by correlation, split risk recursively', maximum_diversification: 'max wᵀσ / √(wᵀΣw)', cvar_minimization: 'min CVaR₉₅ of monthly returns', tail_risk_parity: 'equal contributions to downside risk', adversarial_diversifier: 'max (w − c)ᵀΣ(w − c)  s.t. Sharpe ≥ 0.75 · max', pc_researcher: 'the researcher’s own objective (see below)'};
-const ENS_FORMULA = {simple_average: 'λ_k = 1 / K', inverse_tracking_error: 'λ_k ∝ 1 / TE(w_k, centroid)', backtest_sharpe_weighted: 'λ_k ∝ max(0, Sharpe_k)', meta_optimization: 'max Sharpe of Σλ_k w_k  s.t. the IPS', regime_conditional: 'λ_k ∝ regime fit_k', composite_score: 'λ_k ∝ composite_k', trimmed_mean: 'drop the 10% furthest from the centroid, then 1 / K', single_method: 'λ = 1 on the top-ranked compliant candidate'};
+// Each construction rule: the expression, what it says in words, and the terms it uses. Written
+// out because a formula on its own tells a trustee nothing, and this page is read by trustees.
+const PC_FORMULA = {
+  equal_weight: {expr: 'w_i = 1 / N', says: 'Every asset class gets the same weight. Nothing is estimated, so nothing can be mis-estimated — which is why it scores a perfect 1.00 on estimation robustness and on diversification.', terms: [['w_i', 'the weight on asset i'], ['N', 'the number of asset classes available, 18 here']]},
+  inverse_volatility: {expr: 'w_i ∝ 1 / σ_i', says: 'Calmer assets get more weight, in inverse proportion to how much they move. It equalises each holding’s stand-alone risk while ignoring how they move together.', terms: [['σ_i', 'asset i’s annualised volatility — the square root of its variance on the diagonal of Σ'], ['∝', 'proportional to: the raw figures are divided by their sum so the weights add to 1'], ['what it ignores', 'correlations: two assets that always move together are still sized as if independent']]},
+  inverse_variance: {expr: 'w_i ∝ 1 / σ_i²', says: 'The same idea as inverse volatility but squared, so it leans harder toward the calmest assets — in practice, a much larger weight in short Treasuries and cash.', terms: [['σ_i²', 'asset i’s variance, the diagonal entry of Σ'], ['vs inverse volatility', 'squaring roughly doubles the tilt: an asset a third as volatile gets nine times the weight, not three']]},
+  market_cap_weight: {expr: 'w_i ∝ market value_i', says: 'Hold each asset class in proportion to its size in the investable market — the one portfolio everyone could hold at once. It is the benchmark-like default any active choice has to beat.', terms: [['market value_i', 'the investable market capitalisation of asset class i, proxied by the assets of its longest-lived ETF'], ['why it matters', 'under standard theory this is the market portfolio; here it earns −22 Borda points because the committee reads it as taking no view at all']]},
+  volatility_targeting: {expr: 'exposure = target σ / recent σ,  rest in cash', says: 'Hold a fixed risky mix, but scale how much of it you hold so the portfolio’s volatility lands on target. In calm markets it levers toward the mix; in turbulent ones it steps back into cash.', terms: [['target σ', 'the volatility aimed at, set to the middle of the 8–12% policy band'], ['recent σ', 'volatility estimated over the recent window — the figure that moves'], ['rest in cash', 'no leverage is allowed by the policy, so exposure is capped at 100% and the remainder sits in cash']]},
+  max_sharpe: {expr: 'max_w (wᵀμ − r_f) / √(wᵀΣw)', says: 'Choose the weights with the best possible return per unit of risk, given the forecasts. The most theoretically direct answer and the most fragile: it leans hardest on the expected returns, which are the least reliable input.', terms: [['wᵀμ', 'the portfolio’s expected return — each weight times that asset’s judged forecast, summed'], ['r_f', 'the risk-free rate, taken as the cash forecast'], ['√(wᵀΣw)', 'the portfolio’s volatility: the covariance matrix squeezed down to one number by the weights'], ['the catch', 'Michaud (1989) called mean-variance optimisation an “estimation-error maximiser”, which is why it scores 0.20 on estimation robustness here']]},
+  black_litterman: {expr: 'μ_BL = [(τΣ)⁻¹ + Ω⁻¹]⁻¹ [(τΣ)⁻¹π + Ω⁻¹q],  then max Sharpe', says: 'Start from the returns the market’s own weights imply, then pull them toward the committee’s forecasts only as far as the confidence in those forecasts justifies. A precision-weighted compromise between the market and a view.', terms: [['π', 'the equilibrium returns implied by market-cap weights — what you would have to believe to hold the market'], ['q', 'the views: here the judged CMAs from stage 2'], ['Ω', 'how uncertain those views are; a larger Ω means the answer stays closer to π'], ['τ', 'how much the prior itself is trusted, a small scalar on Σ'], ['[(τΣ)⁻¹ + Ω⁻¹]⁻¹', 'the inverse-variance weighting: each source counts in proportion to its precision'], ['then max Sharpe', 'the blended returns μ_BL are optimised exactly as above — the shrinkage happens before the optimiser, not inside it']]},
+  resampled_efficient_frontier: {expr: 'w = mean over draws of argmax Sharpe(μ̃, Σ̃)', says: 'Accept that the inputs are estimates. Draw many plausible versions of them, optimise each, and average the answers — so no single noisy estimate decides the portfolio.', terms: [['μ̃, Σ̃', 'one simulated draw of the expected returns and covariances, sampled around the point estimates'], ['argmax Sharpe', 'the best-Sharpe portfolio for that one draw'], ['mean over draws', 'averaged over 200 draws (Michaud 1998); the averaging is what tames the optimiser’s habit of concentrating on whichever asset was luckiest']]},
+  risk_parity: {expr: 'w_i (Σw)_i equal for every i', says: 'Size positions so every asset class contributes the same amount of risk to the whole, correlations included. Not equal money — equal risk, which usually means much more in bonds than a 60/40 holds.', terms: [['(Σw)_i', 'asset i’s marginal contribution to portfolio variance: how much variance rises if you add a little more of it'], ['w_i (Σw)_i', 'its total risk contribution — the weight times that marginal effect. These are set equal across all i'], ['vs inverse volatility', 'this one uses the whole covariance matrix, so two correlated assets are jointly cut back rather than each sized alone']]},
+  hierarchical_risk_parity: {expr: 'cluster by correlation, then split risk recursively', says: 'Group the asset classes into a tree by how they co-move, then halve risk down the tree. It never inverts the covariance matrix, which is exactly where the classical optimisers go wrong on noisy data.', terms: [['cluster', 'assets are grouped by correlation distance, so equities sit with equities and Treasuries with Treasuries'], ['split recursively', 'risk is divided between the two halves at each branch, by their inverse variance, all the way down'], ['no inversion', 'López de Prado (2016): inverting an ill-conditioned matrix amplifies its errors — skipping that step is the whole point']]},
+  maximum_diversification: {expr: 'max_w wᵀσ / √(wᵀΣw)', says: 'Maximise the gap between the risk of the parts and the risk of the whole — the diversification ratio. Read the name carefully: it rewards finding assets that do not move together, which often means holding few of them.', terms: [['wᵀσ', 'the weighted average of the individual volatilities: the risk you would carry with no diversification at all'], ['√(wᵀΣw)', 'the portfolio’s actual volatility, after correlations cancel some of it out'], ['the ratio', 'how much risk the correlations cancel. Maximising it concentrates in low-correlation assets, which is why this method scores only 0.36 on the diversification metric despite its name']]},
+  cvar_minimization: {expr: 'min_w CVaR₉₅(wᵀr)', says: 'Minimise the average loss in the worst months rather than the spread of all months. It targets the fat left tail directly, so it reads the shape of history rather than assuming a bell curve.', terms: [['CVaR₉₅', 'conditional value at risk: the mean return across the worst 5% of months — the average of the bad cases, not the threshold of them'], ['wᵀr', 'the portfolio’s realised monthly return series, rebuilt over the historical months'], ['vs VaR', 'VaR only asks how bad the 5% cutoff is; CVaR averages everything beyond it, so a very long tail cannot hide behind the cutoff']]},
+  tail_risk_parity: {expr: 'equal contributions to downside risk', says: 'Risk parity, but with the tail as the measure of risk instead of variance. Each asset class contributes the same share of the portfolio’s expected shortfall.', terms: [['downside risk', 'contribution to CVaR rather than to variance, so a loss counts and an upside surprise does not'], ['equal contributions', 'the same balancing condition as risk parity, applied to the tail measure'], ['when it differs', 'wherever returns are skewed: credit and emerging-market debt look calm by variance and much less so by tail']]},
+  adversarial_diversifier: {expr: 'max_w (w − c)ᵀΣ(w − c)  s.t. Sharpe(w) ≥ 0.75 · max', says: 'Deliberately build the portfolio that looks least like what everyone else proposed, while staying within reach of the best achievable Sharpe. It exists to stress the committee, not to win the vote.', terms: [['c', 'the centroid: the average of the other agents’ proposed portfolios'], ['(w − c)ᵀΣ(w − c)', 'the tracking error against that consensus, squared — maximised rather than minimised'], ['s.t. Sharpe ≥ 0.75 · max', 'the constraint that keeps it honest: it must still reach three quarters of the best Sharpe available, so it is a real alternative and not a straw man']]},
+  pc_researcher: {expr: 'the researcher’s own objective (see below)', says: 'The one agent with no fixed method. It reads a small library of published approaches, picks one it judges fits the current regime, and runs it — so the roster is not closed at fifteen ideas.', terms: [['the library', 'maximum entropy (Bera and Park 2008), global minimum variance (Clarke, de Silva and Thorley 2006), and mean-downside-risk (Sortino and Price 1994)'], ['why it is scored by its method', 'its agent id says nothing about robustness or CMA dependence, so the six-dimension score grades whichever method it actually ran'], ['its own objective', 'shown underneath whenever the researcher ran, with the reference it came from']]},
+};
+const ENS_FORMULA = {
+  simple_average: {expr: 'λ_k = 1 / K', says: 'Give every shortlisted portfolio the same say. The hardest baseline to beat, for the same reason equal weight is.', terms: [['λ_k', 'the share of the blend going to shortlisted portfolio k'], ['K', 'how many portfolios were shortlisted, five here']]},
+  inverse_tracking_error: {expr: 'λ_k ∝ 1 / TE(w_k, centroid)', says: 'Trust the portfolios that sit closest to where the committee as a whole landed, and discount the outliers.', terms: [['TE(w_k, centroid)', 'tracking error of portfolio k against the average of the shortlist — how far it strays from the consensus'], ['∝ 1 / TE', 'the closer to the centre, the larger the share']]},
+  backtest_sharpe_weighted: {expr: 'λ_k ∝ max(0, Sharpe_k)', says: 'Weight by how each portfolio actually performed in the backtest, with anything that lost money on a risk-adjusted basis dropped rather than shorted.', terms: [['Sharpe_k', 'portfolio k’s Sharpe ratio over the 1993-on backtest'], ['max(0, ·)', 'a negative Sharpe becomes zero, so a bad candidate is excluded rather than held in reverse']]},
+  meta_optimization: {expr: 'max_λ Sharpe(Σ_k λ_k w_k)  s.t. the IPS', says: 'Instead of weighting by a rule, optimise the blend itself: search for the mix of shortlisted portfolios with the best Sharpe that still meets every policy limit.', terms: [['λ', 'the blend weights, now the thing being solved for rather than set'], ['s.t. the IPS', 'subject to the policy: the 8–12% volatility band, the drawdown limit, the tracking-error cap, no leverage and no shorting'], ['note', 'this is the one technique the page cannot recompute in your browser — it needs the optimiser, so editing the committee marks it unavailable rather than guessing']]},
+  regime_conditional: {expr: 'λ_k ∝ regime fit_k', says: 'Lean on the portfolios that did best in past months the macro agent labelled with today’s regime. The technique the CIO chose in this run.', terms: [['regime fit_k', 'portfolio k’s backtest Sharpe restricted to past months in the current regime, then ranked against the rest of the field'], ['the caveat', 'this is in-sample — it reads the same history the backtest reads, and a regime with under 24 such months falls back to a per-family prior']]},
+  composite_score: {expr: 'λ_k ∝ composite_k', says: 'Weight by the same blended vote-and-metric score that produced the shortlist, so the committee’s ranking carries through to the final sizing.', terms: [['composite_k', 'the vote-plus-metric composite from the tally, the figure the shortlist was cut on'], ['the effect', 'the top-ranked candidate gets the largest share, but every shortlisted portfolio still appears']]},
+  trimmed_mean: {expr: 'drop the 10% furthest from the centroid, then λ_k = 1 / K′', says: 'A simple average with the outliers removed first — robustness against one eccentric portfolio dragging the blend.', terms: [['the centroid', 'the average shortlisted portfolio'], ['drop 10%', 'the candidates furthest from it by tracking error are set aside'], ['K′', 'how many survive the trim; those share the blend equally']]},
+  single_method: {expr: 'λ = 1 on the top-ranked compliant candidate', says: 'No blending at all: back the winner outright, provided it meets the policy on its own. The honest control case for whether combining portfolios is worth anything.', terms: [['top-ranked', 'first by the composite score from the tally'], ['compliant', 'if the winner breaches a limit the next candidate down is taken, so the result is always investable']]},
+};
 const ORDER = ['macro', 'cma_methods', 'cma_judge', 'covariance', 'pc', 'cro', 'peer_review', 'vote', 'revision', 'cio', 'memo'];
 const stageOf = id => STAGES.find(s => s.agents.includes(id));
 const FAM = {return_optimized: 'var(--blue)', risk_structured: 'var(--teal)', heuristic: 'var(--grey)', non_traditional: 'var(--orange)', pc_researcher: 'var(--pink)'};
@@ -94,6 +246,19 @@ const SHORT = {us_large_cap: 'US large', us_small_cap: 'US small', us_value: 'US
 const short = id => SHORT[id] || nice(id);
 const on = id => !S.off.has(id);
 const runName = id => S.meta?.runs.find(r => r.id === id)?.name || id;
+// A formula, then what it says in words, then every term in it. `f` may still be a bare string.
+function formulaBlock(f, {title = 'The rule it applies'} = {}) {
+  if (!f) return '';
+  if (typeof f === 'string') return `<div class="formula">${esc(f)}</div>`;
+  return `<div class="fx-block">
+    <p class="fx-h">${esc(title)}</p>
+    <div class="formula">${esc(f.expr)}</div>
+    ${f.says ? `<p class="fx-says">${esc(f.says)}</p>` : ''}
+    ${(f.terms || []).length ? `<details class="more terms"><summary>What each term means (${f.terms.length})</summary><dl class="terms-dl">${f.terms.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></details>` : ''}
+  </div>`;
+}
+const formulaTip = f => !f ? '' : typeof f === 'string' ? f : `${f.expr}${f.says ? ` — ${f.says}` : ''}`;
+
 const KIND_BADGE = k => k === 'llm' ? `<span class="badge" style="--c:var(--orange)">${IC.spark}decided by an LLM</span>` : k === 'script' ? `<span class="badge" style="--c:var(--blue)">${IC.gear}computed by a script</span>` : k === 'data' ? `<span class="badge" style="--c:var(--teal)">${IC.data}data</span>` : `<span class="badge" style="--c:var(--grey)">${IC.doc}output</span>`;
 
 // ============================================================ data and live updates
@@ -222,26 +387,236 @@ function scatter(ev, {height = 320, labels = true} = {}) {
     ${lab.filter(l => l.b).map(({p, b}) => `<text x="${b.x + 2}" y="${b.y + b.h - 4}" font-size="11.5" fill="var(--ink)" font-weight="${ev.tally.shortlist.includes(p.id) ? 600 : 400}">${esc(p.label)}</text>`).join('')}
   </svg><div class="sclegend">${Object.entries(FAMN).filter(([k]) => pts.some(p => famOf(p.id) === k)).map(([k, n]) => `<span><i style="background:${FAM[k]}"></i>${esc(n)}</span>`).join('')}<span><i style="background:transparent;border:2px solid var(--red)"></i>breaks a limit</span><span><b>bold</b> = shortlisted</span>${hidden ? `<span>${hidden} more: hover a dot</span>` : ''}</div>`;
 }
+// Fifteen names will not fit evenly around a circle: placed radially they collide near the top
+// and bottom, which is how "Max Sharpe" came to sit on top of "Market cap". Instead each name is
+// pushed out to one of two label columns, left or right of the ring, and given its own row there
+// — rows are assigned in the order the dots appear down each side and spaced at least one line
+// apart, so a collision is impossible by construction. A thin leader runs back to the dot.
 function reviewRing(ev, size = 300) {
-  // Names sit outside the circle on the side they face; arcs run reviewer to reviewed.
-  const ids = ev.ids, pad = size < 320 ? 64 : 104, R = size / 2 - pad, cx = size / 2, P = {};
-  ids.forEach((id, i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / ids.length; P[id] = {x: cx + R * Math.cos(a), y: cx + R * Math.sin(a), a}; });
+  const ids = ev.ids;
+  if (!ids.length) return '';
+  const fs = size < 320 ? 9.5 : 11, lh = fs + 5.5;
+  const font = `400 ${fs}px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif`;
+  const names = Object.fromEntries(ids.map(id => [id, mname(id)]));
+  const gut = Math.min(0.34 * size, 8 + Math.max(...ids.map(id => textW(names[id], font))));
+  const R = Math.max(42, size / 2 - gut - 16), cx = size / 2, cy = size / 2;
+  const P = {};
+  ids.forEach((id, i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / ids.length; P[id] = {x: cx + R * Math.cos(a), y: cy + R * Math.sin(a), a, right: Math.cos(a) >= -1e-9}; });
+
+  // One column per side; rows are spread over the full height and never closer than one line.
+  const slot = {};
+  for (const right of [true, false]) {
+    const side = ids.filter(id => P[id].right === right).sort((u, v) => P[u].y - P[v].y);
+    if (!side.length) continue;
+    const need = (side.length - 1) * lh, span = Math.min(size - 2 * lh, Math.max(need, 0));
+    side.forEach((id, i) => { slot[id] = cy - span / 2 + (side.length === 1 ? 0 : span * i / (side.length - 1)); });
+  }
   const rv = on('peer_review') ? (S.b.committee?.reviews || []).filter(r => P[r.reviewer] && P[r.reviewed]) : [];
-  const fs = size < 320 ? 9.5 : 11;
-  return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Peer reviews">${rv.map(r => { const a = P[r.reviewer], z = P[r.reviewed]; return `<path d="M${a.x},${a.y} Q${cx + ((a.x + z.x) / 2 - cx) * 0.2},${cx + ((a.y + z.y) / 2 - cx) * 0.2} ${z.x},${z.y}" stroke="${scoreCol(r.score)}" stroke-width="${1 + 2.2 * r.score}" fill="none" opacity=".55"><title>${esc(mname(r.reviewer))} reviews ${esc(mname(r.reviewed))}: ${f(r.score, 2)}</title></path>`; }).join('')}
-    ${ids.map(id => { const p = P[id], c = Math.cos(p.a), lx = p.x + 10 * c, ly = p.y + 10 * Math.sin(p.a) + fs / 3, anchor = Math.abs(c) < 0.25 ? 'middle' : c > 0 ? 'start' : 'end';
-      return `<circle cx="${p.x}" cy="${p.y}" r="6" fill="${FAM[famOf(id)]}" stroke="var(--card)" stroke-width="2"><title>${esc(mname(id))}</title></circle><text x="${lx}" y="${ly + (Math.abs(c) < 0.25 ? Math.sign(Math.sin(p.a)) * 6 : 0)}" text-anchor="${anchor}" font-size="${fs}" fill="var(--soft)">${esc(mname(id))}</text>`; }).join('')}
-    ${rv.length ? '' : `<text x="${cx}" y="${cx}" text-anchor="middle" font-size="13" fill="var(--soft)">Peer review is off</text>`}</svg>`;
+  const arcs = rv.map(r => { const a = P[r.reviewer], z = P[r.reviewed];
+    return `<path d="M${a.x},${a.y} Q${cx + ((a.x + z.x) / 2 - cx) * 0.2},${cy + ((a.y + z.y) / 2 - cy) * 0.2} ${z.x},${z.y}" stroke="${scoreCol(r.score)}" stroke-width="${1 + 2.2 * r.score}" fill="none" opacity=".55"><title>${esc(mname(r.reviewer))} reviews ${esc(mname(r.reviewed))}: ${f(r.score, 2)}</title></path>`; }).join('');
+  const marks = ids.map(id => { const q = P[id], ly = slot[id], lx = q.right ? cx + R + 13 : cx - R - 13;
+    const lead = `<path d="M${q.x + (q.right ? 7 : -7)},${q.y} C${lx + (q.right ? -7 : 7)},${q.y} ${lx + (q.right ? -7 : 7)},${ly} ${lx},${ly}" stroke="var(--line)" stroke-width="1" fill="none"/>`;
+    return `${lead}<circle cx="${q.x}" cy="${q.y}" r="6" fill="${FAM[famOf(id)] || 'var(--grey)'}" stroke="var(--card)" stroke-width="2"><title>${esc(names[id])}</title></circle>` +
+      `<text x="${lx + (q.right ? 3 : -3)}" y="${ly + fs / 3}" text-anchor="${q.right ? 'start' : 'end'}" font-size="${fs}" fill="var(--soft)">${esc(names[id])}</text>`; }).join('');
+  return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Peer reviews">${arcs}${marks}` +
+    `${rv.length ? '' : `<text x="${cx}" y="${cy}" text-anchor="middle" font-size="13" fill="var(--soft)">Peer review is off</text>`}</svg>`;
 }
-function judgeStrips(n = 18) {
-  const a = S.b.cma.slice(0, n), all = a.flatMap(x => x.methods.filter(m => m.available && num(m.pct)).map(m => m.pct)), lo = Math.min(...all), hi = Math.max(...all), X = v => 100 * (v - lo) / (hi - lo || 1);
+// One strip per asset class. `judged` is off for stage 2's first half: the forecast methods run
+// before any judge exists, so showing the judged mark there would put the next stage's decision
+// inside this one. The legend's marks carry the same colours the strip draws.
+function judgeStrips(n = 18, {judged = true} = {}) {
+  const a = S.b.cma.slice(0, n);
+  const all = a.flatMap(x => x.methods.filter(m => m.available && num(m.pct)).map(m => m.pct));
+  if (!all.length) return '<p class="note">No forecasts in this run.</p>';
+  const lo = Math.min(...all), hi = Math.max(...all), X = v => 100 * (v - lo) / (hi - lo || 1);
+  const key = [
+    ...(judged ? [['var(--accent)', '●', 'judged']] : []),
+    ['var(--soft)', '▍', 'rule-based blend'],
+    ['var(--faint)', '○', `the ${judged ? 'seven ' : ''}candidate methods`],
+  ];
   return `<div class="rows">${a.map(x => `<div class="row" style="grid-template-columns:82px minmax(0,1fr) 46px"><span>${esc(short(x.asset))}</span><div style="position:relative;height:12px">
     <i style="position:absolute;left:0;right:0;top:5.5px;height:1px;background:var(--line)"></i>
-    ${x.methods.filter(m => m.available && num(m.pct) && m.method !== 'auto_blend').map(m => `<i title="${esc(nice(m.method))} ${pct(m.pct, 2)}" style="position:absolute;top:3px;left:calc(${X(m.pct)}% - 3px);width:6px;height:6px;border-radius:50%;background:var(--faint);opacity:.55"></i>`).join('')}
-    ${num(x.blend_pct) ? `<i title="blend ${pct(x.blend_pct, 2)}" style="position:absolute;top:0;left:calc(${X(x.blend_pct)}% - 1px);width:2px;height:12px;background:var(--soft)"></i>` : ''}
-    ${num(x.final_pct) ? `<i title="judged ${pct(x.final_pct, 2)}" style="position:absolute;top:1px;left:calc(${X(x.final_pct)}% - 5px);width:10px;height:10px;border-radius:50%;background:var(--accent)"></i>` : ''}</div><span class="v">${pct(x.final_pct, 1)}</span></div>`).join('')}</div>
-    <p class="fx" style="margin-top:6px">● judged · | rule-based blend · ∘ the seven candidates · axis ${f(lo, 0)}–${f(hi, 0)}% a year</p>`;
+    ${x.methods.filter(m => m.available && num(m.pct) && m.method !== 'auto_blend').map(m => `<i title="${esc(short(x.asset))} · ${esc(nice(m.method))}: ${pct(m.pct, 2)} a year" style="position:absolute;top:3px;left:calc(${X(m.pct)}% - 3px);width:6px;height:6px;border-radius:50%;background:var(--faint);opacity:.55"></i>`).join('')}
+    ${num(x.blend_pct) ? `<i title="${esc(short(x.asset))} · rule-based blend: ${pct(x.blend_pct, 2)} a year" style="position:absolute;top:0;left:calc(${X(x.blend_pct)}% - 1px);width:2px;height:12px;background:var(--soft)"></i>` : ''}
+    ${judged && num(x.final_pct) ? `<i title="${esc(short(x.asset))} · judged: ${pct(x.final_pct, 2)} a year (${sgn(x.final_pct - x.blend_pct, 2)} pp against the blend)" style="position:absolute;top:1px;left:calc(${X(x.final_pct)}% - 5px);width:10px;height:10px;border-radius:50%;background:var(--accent)"></i>` : ''}</div><span class="v">${pct(judged ? x.final_pct : x.blend_pct, 1)}</span></div>`).join('')}</div>
+    <p class="fx strip-key">${key.map(([c, g, l]) => `<span><i style="color:${c}">${g}</i>${esc(l)}</span>`).join('')}<span>axis ${f(lo, 0)}–${f(hi, 0)}% a year</span></p>`;
 }
+// ============================================================ the reference lists: 62 series, 18 asset classes
+// Both live behind the "Market & macro data" node rather than on the page, so the page stays as
+// short as it was. Each row expands in place to a chart drawn from the lake's own history; the
+// data is downsampled to month ends in the bundle, so nothing is fetched on expanding a row.
+const DIMN = {growth: 'Growth', inflation: 'Inflation', monetary_policy: 'Monetary policy', financial_conditions: 'Financial conditions', rates_and_yields: 'Rates and yields', commodities: 'Commodities', reference: 'Reference only'};
+const FREQN = {d: 'daily', w: 'weekly', m: 'monthly', q: 'quarterly', a: 'annual'};
+const monthsFrom = (start, k) => { const [y, m] = String(start).split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + k, 1)); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`; };
+
+// A small line chart: one series, month ends, with its own min and max called out.
+function spark(values, start, {h = 132, c = 'var(--accent)', zero = false, fmt = v => f(v, 2)} = {}) {
+  const pts = values.map((v, i) => [i, v]).filter(([, v]) => v !== null && v !== undefined);
+  if (pts.length < 2) return '<p class="note">No history for this series in the data lake.</p>';
+  const W = 620, m = {l: 46, r: 12, t: 12, b: 20};
+  const vs = pts.map(q => q[1]);
+  let lo = Math.min(...vs), hi = Math.max(...vs);
+  if (zero) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
+  const ys = niceTicks(lo, hi, 4);
+  const X = i => m.l + (W - m.l - m.r) * i / (values.length - 1);
+  const Y = v => h - m.b - (h - m.t - m.b) * (v - ys.lo) / ((ys.hi - ys.lo) || 1);
+  const d = pts.map(([i, v], k) => `${k ? 'L' : 'M'}${f(X(i), 1)},${f(Y(v), 1)}`).join(' ');
+  const iLo = pts[vs.indexOf(lo)], iHi = pts[vs.indexOf(hi)], last = pts[pts.length - 1];
+  const dot = (q, label) => `<circle cx="${f(X(q[0]), 1)}" cy="${f(Y(q[1]), 1)}" r="3" fill="${c}"><title>${esc(label)} ${esc(fmt(q[1]))} · ${esc(monthsFrom(start, q[0]))}</title></circle>`;
+  return `<svg viewBox="0 0 ${W} ${h}" class="spark" role="img" aria-label="History">
+    ${ys.ticks.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${f(Y(v), 1)}" y2="${f(Y(v), 1)}" stroke="var(--line)" stroke-width="1" opacity=".6"/><text x="${m.l - 6}" y="${f(Y(v) + 3.5, 1)}" text-anchor="end" font-size="10.5" fill="var(--faint)">${esc(fmt(v))}</text>`).join('')}
+    ${zero && ys.lo < 0 ? `<line x1="${m.l}" x2="${W - m.r}" y1="${f(Y(0), 1)}" y2="${f(Y(0), 1)}" stroke="var(--soft)" stroke-width="1"/>` : ''}
+    <path d="${d}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/>
+    ${dot(iHi, 'high')}${dot(iLo, 'low')}${dot(last, 'latest')}
+    <text x="${m.l}" y="${h - 5}" font-size="10.5" fill="var(--faint)">${esc(monthsFrom(start, 0))}</text>
+    <text x="${W - m.r}" y="${h - 5}" text-anchor="end" font-size="10.5" fill="var(--faint)">${esc(monthsFrom(start, values.length - 1))}</text>
+  </svg>`;
+}
+
+// A searchable list whose rows open a chart. `key` keeps each list's search box and open row
+// apart in S, so switching tabs does not lose either.
+function refList(key, groups, {placeholder, count}) {
+  const q = (S.q[key] || '').trim().toLowerCase();
+  const match = r => !q || r.search.includes(q);
+  const shown = groups.map(([g, items]) => [g, items.filter(match)]).filter(([, items]) => items.length);
+  const total = shown.reduce((s, [, items]) => s + items.length, 0);
+  return `<div class="reflist" data-list="${esc(key)}">
+    <label class="searchbox">${IC.search}<input type="search" placeholder="${esc(placeholder)}" value="${esc(S.q[key] || '')}" data-search="${esc(key)}" aria-label="${esc(placeholder)}"><span class="count">${q ? `${total} of ${count}` : count}</span></label>
+    ${total ? shown.map(([g, items]) => `<p class="grp">${esc(g)}<span>${items.length}</span></p>
+      <div class="refrows">${items.map(r => `<div class="refrow ${S.open[key] === r.id ? 'open' : ''}">
+        <button class="refhead" type="button" data-row="${esc(key)}|${esc(r.id)}" aria-expanded="${S.open[key] === r.id}">
+          <span class="rdot" style="--c:${r.colour}"></span>
+          <span class="rname">${esc(r.name)}<i>${esc(r.id)}</i></span>
+          <span class="rmeta">${esc(r.meta)}</span>
+          <span class="rval">${r.value}</span>
+          <span class="chev">${IC.chev}</span>
+        </button>
+        ${S.open[key] === r.id ? `<div class="refbody">${r.body()}</div>` : ''}
+      </div>`).join('')}</div>`).join('') : '<p class="note">Nothing matches that search.</p>'}
+  </div>`;
+}
+function seriesList() {
+  const ref = S.meta.series_reference || [];
+  if (!ref.length) return '<p class="note">The series list is not in this bundle.</p>';
+  const scored = {};
+  for (const d of S.b.macro?.dimensions || []) for (const i of d.indicators || []) scored[i.series_id] = i;
+  const order = ['growth', 'inflation', 'monetary_policy', 'financial_conditions', 'rates_and_yields', 'commodities', 'reference'];
+  const colour = {growth: 'var(--green)', inflation: 'var(--orange)', monetary_policy: 'var(--indigo)', financial_conditions: 'var(--pink)', rates_and_yields: 'var(--teal)', commodities: 'var(--blue)', reference: 'var(--grey)'};
+  const groups = order.map(dim => [DIMN[dim] || cap(dim), ref.filter(s => s.dimension === dim).map(s => { const sc = scored[s.id];
+    return {
+      id: s.id, name: s.name, colour: colour[s.dimension] || 'var(--grey)',
+      search: `${s.id} ${s.name} ${s.dimension}`.toLowerCase(),
+      meta: `${FREQN[s.frequency] || s.frequency}${s.vintages ? ' · revised' : ''}${s.evaluation_only ? ' · not an input' : ''}`,
+      value: sc ? `<b class="${sc.score >= 0 ? 'pos' : 'neg'}" title="z-score against 20 years of its own history, after the ${esc(nice(sc.transform))} transform">${sgn(sc.score, 2)}σ</b>` : `<i class="fx" title="Not one of the series the macro agent scores: it feeds the return forecasts in stage 2 instead">not scored</i>`,
+      body: () => `<div class="refgrid">
+        <div><p class="fx-h">What it is</p><p class="note">${esc(s.name)}${s.units ? `, measured in ${esc(String(s.units).toLowerCase())}` : ''}. Published ${esc(FREQN[s.frequency] || s.frequency)}, public about ${s.release_lag_days} day${s.release_lag_days === 1 ? '' : 's'} after the period ends.${s.vintages ? ' Revised after first release, so the pipeline keeps every vintage and a historical run reads only the numbers that existed then.' : ''}${s.evaluation_only ? ' Dated after the fact, so it is used only to score the regime calls and never as an input.' : ''}${s.notes ? ` ${esc(s.notes)}` : ''}</p></div>
+        ${sc
+          ? `<div><p class="fx-h">In this run</p><div class="kv tight"><div><b>${sgn(sc.score, 2)}σ</b><span>z-score</span></div><div><b>${esc(nice(sc.transform))}</b><span>transform</span></div>${num(sc.weight) ? `<div><b>${pct(100 * sc.weight, 0)}</b><span>of the ${esc((DIMN[s.dimension] || cap(s.dimension)).toLowerCase())} score</span></div>` : ''}<div><b>${esc(sc.observation_date || '–')}</b><span>observation</span></div></div></div>`
+          : `<div><p class="fx-h">How it is used</p><p class="note">${esc(s.dimension === 'reference'
+            ? 'Scored only after the fact, to grade the regime calls the macro agent made. Never an input to one.'
+            : 'Not one of the 34 series the macro agent scores. It feeds the return forecasts in stage 2 instead — a yield level, a spread or a commodity price that a forecasting method reads directly for the asset classes it covers.')}</p></div>`}
+      </div>${spark(s.values, s.start, {c: colour[s.dimension] || 'var(--accent)', fmt: v => Math.abs(v) >= 1000 ? Math.round(v).toLocaleString() : f(v, Math.abs(v) >= 100 ? 0 : 2)})}
+      <p class="fx">Month-end values from ${esc(s.start || '–')}. Latest vintage, for reading — the agents themselves read it as of the run's own date.</p>`,
+    }; })]).filter(([, v]) => v.length);
+  return `<p class="tabhint">Every series the pipeline reads, grouped as the macro agent scores them. The σ figure is this run's z-score. Tap a row for what it measures and its history.</p>
+    ${refList('series', groups, {placeholder: 'Search 62 series by name or FRED code', count: `${ref.filter(s => !s.evaluation_only).length} inputs + ${ref.filter(s => s.evaluation_only).length} reference`})}`;
+}
+function assetList() {
+  const ref = S.meta.asset_reference || [];
+  if (!ref.length) return '<p class="note">The universe list is not in this bundle.</p>';
+  const cma = Object.fromEntries((S.b.cma || []).map(a => [a.asset, a]));
+  const vols = S.b.covariance?.vols_pct || {};
+  const groups = GROUPS.map(g => [GN[g], ref.filter(a => a.group === g).map(a => {
+    const cum = []; let x = 1;
+    for (const r of a.returns) { x *= 1 + (r ?? 0); cum.push(x); }
+    const yrs = a.returns.filter(r => r !== null).length / 12;
+    const cagr = yrs > 1 ? 100 * (x ** (1 / yrs) - 1) : null;
+    return {
+      id: a.id, name: a.name, colour: GC[a.group] || 'var(--grey)',
+      search: `${a.id} ${a.name} ${a.group} ${a.ticker || ''}`.toLowerCase(),
+      meta: `${a.ticker || '–'}${a.cash_like ? ' · cash-like' : ''}`,
+      value: num(cma[a.id]?.final_pct) ? `<b title="the judged expected return for this asset class in this run">${pct(cma[a.id].final_pct, 1)}</b>` : '<i class="fx">—</i>',
+      body: () => `<div class="refgrid">
+        <div><p class="fx-h">In the universe</p><p class="note">${esc(a.name)}, held through ${a.ticker ? `<b>${esc(a.ticker)}</b>` : 'its index'}${a.inception ? ` (listed ${esc(a.inception)})` : ''}. Months before the ETF existed are spliced from public proxies — index, mutual-fund or synthetic bond returns — ordered by measured tracking error against it.${a.cash_like ? ' Treated as cash-like, so the methods that weight by risk alone build without it.' : ''}</p></div>
+        <div><p class="fx-h">In this run</p><div class="kv tight">${num(cma[a.id]?.final_pct) ? `<div><b>${pct(cma[a.id].final_pct, 2)}</b><span>judged return</span></div>` : ''}${num(vols[a.id]) ? `<div><b>${pct(vols[a.id], 1)}</b><span>volatility</span></div>` : ''}${num(cagr) ? `<div><b>${pct(cagr, 1)}</b><span>realised, ${f(yrs, 0)}y</span></div>` : ''}<div><b>${num(S.b.cio?.weights?.[a.id]) ? pct(100 * S.b.cio.weights[a.id], 1) : '0.0%'}</b><span>in the recommendation</span></div></div></div>
+      </div>${spark(cum, a.start, {c: GC[a.group], fmt: v => `${f(v, v >= 10 ? 0 : 1)}×`})}
+      <p class="fx">Growth of $1 from ${esc(a.start || '–')}, month-end, total return.</p>`,
+    };
+  })]).filter(([, v]) => v.length);
+  return `<p class="tabhint">The complete investment universe — every agent builds from these and only these. The figure on the right is this run's judged expected return.</p>
+    ${refList('assets', groups, {placeholder: 'Search the 18 asset classes', count: `${ref.length} asset classes`})}`;
+}
+function bindRefLists(root) {
+  root.querySelectorAll('[data-search]').forEach(inp => {
+    inp.oninput = () => { S.q[inp.dataset.search] = inp.value; renderSheet();
+      const again = $(`[data-search="${inp.dataset.search}"]`); if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); } };
+  });
+  root.querySelectorAll('[data-row]').forEach(btn => btn.onclick = () => {
+    const [key, id] = btn.dataset.row.split('|');
+    S.open[key] = S.open[key] === id ? null : id;
+    renderSheet();
+  });
+}
+
+// ============================================================ the covariance evidence
+// The old panel showed one column -- the out-of-sample error, captioned "lower is better" -- and
+// highlighted Ledoit-Wolf, which is fourth of five on it. That reads as a contradiction, and it
+// was: the agent's tie-break is stability, and stability was not on screen. All of its evidence
+// is here now, with the tie spelled out.
+const COV_NAME = {ledoit_wolf: 'Ledoit-Wolf', exponential: 'Exponential', recent_volatility: 'Recent volatility', regime_conditional: 'Regime-conditional', regime_blend: 'Regime blend', sample: 'Sample'};
+const covName = m => COV_NAME[m] || cap(m);
+function covEvidence(compact = false) {
+  const cv = S.b.covariance;
+  if (!cv) return '<p class="note">No risk model in this run.</p>';
+  const val = cv.validation || [], est = cv.estimators || [];
+  const byM = Object.fromEntries(est.map(e => [e.method, e]));
+  const errs = val.map(v => v.abs_log_error).filter(num);
+  const lo = Math.min(...errs), hi = Math.max(...errs), spread = hi - lo;
+  const ranked = [...val].sort((a, z) => a.abs_log_error - z.abs_log_error);
+  const rank = Object.fromEntries(ranked.map((v, i) => [v.method, i + 1]));
+  const conds = est.map(e => e.condition_number).filter(num);
+  const condMax = Math.max(...conds, 1);
+  const row = v => { const e = byM[v.method] || {}, pick = v.method === cv.method;
+    return `<tr class="${pick ? 'pick' : ''}">
+      <th scope="row">${esc(covName(v.method))}${pick ? '<span class="tag">chosen</span>' : ''}</th>
+      <td title="rank ${rank[v.method]} of ${val.length} on forecast error">${f(v.abs_log_error, 3)}<i class="rk">#${rank[v.method]}</i></td>
+      <td title="1.00 would be unbiased; below 1 the estimator forecast more risk than arrived">${f(v.realised_to_forecast, 2)}</td>
+      <td>${f(v.stock_bond_correlation_error, 2)}</td>
+      <td>${num(e.months) ? e.months : '–'}</td>
+      <td title="${num(e.condition_number) ? `${Math.round(e.condition_number).toLocaleString()} — the ratio of the largest to the smallest eigenvalue` : ''}">${num(e.condition_number) ? `${Math.round(e.condition_number).toLocaleString()}<div class="cbar"><i style="width:${100 * Math.sqrt(e.condition_number / condMax)}%;background:${e.condition_number > 4 * Math.min(...conds) ? 'var(--orange)' : 'var(--teal)'}"></i></div>` : '–'}</td>
+    </tr>`; };
+  const best = ranked[0];
+  return `<div class="tblwrap"><table class="tbl cov">
+      <thead><tr><th>Estimator</th><th title="mean |log(realised / forecast)| over 26 year-ends — lower is better">Error ↓</th><th title="median realised / forecast volatility over the next 12 months">Real / fcast</th><th title="mean absolute error of the US large-cap vs intermediate-Treasury correlation">Stock-bond ↓</th><th title="months of history the matrix is fitted on — more is steadier">Months ↑</th><th title="largest eigenvalue over smallest — lower is a steadier matrix to invert">Conditioning ↓</th></tr></thead>
+      <tbody>${val.map(row).join('')}</tbody></table></div>
+    <div class="callout"><b>Why the chosen estimator is not the lowest error.</b>
+      <p>The five finish within ${f(spread, 3)} of each other${num(spread) ? ` (${f(lo, 3)} to ${f(hi, 3)})` : ''} — a few hundredths over 26 year-ends, which is not a real difference, and every one of them forecast more risk than arrived. Error alone therefore does not pick a winner, and the agent's instruction is to fall back on <b>stability</b> when it does not.</p>
+      <p>${best ? `${esc(covName(best.method))} has the lowest error${num(byM[best.method]?.condition_number) ? ` but a condition number of ${Math.round(byM[best.method].condition_number).toLocaleString()}` : ''}${num(byM[cv.method]?.condition_number) ? `, against ${Math.round(byM[cv.method].condition_number).toLocaleString()} for ${esc(covName(cv.method))}` : ''}. ` : ''}A badly conditioned matrix is one the optimisers cannot invert without amplifying its own errors, so the steadier matrix wins a tie on forecast accuracy.</p>
+    </div>
+    ${compact ? '' : more(S.b.covariance.rationale, 700)}`;
+}
+
+// The 18x18 grid is unreadable without names on it. This one labels both axes, groups the assets,
+// and lists the pairs at either extreme underneath -- which is what anyone actually wants from it.
+function corrMatrix() {
+  const cv = S.b.covariance;
+  if (!cv?.corr?.length) return '<p class="note">No risk model in this run.</p>';
+  const a = cv.assets, C = cv.corr, n = a.length;
+  const col = x => x >= 0 ? `color-mix(in srgb, var(--teal) ${Math.round(96 * x)}%, var(--card))` : `color-mix(in srgb, var(--orange) ${Math.round(96 * -x)}%, var(--card))`;
+  const head = a.map((id, j) => `<span class="vh" style="--g:${GC[S.groupOf[id]]}" title="${esc(short(id))}">${esc(short(id))}</span>`).join('');
+  const body = a.map((id, i) => `<span class="lab" style="--g:${GC[S.groupOf[id]]}" title="${esc(short(id))}">${esc(short(id))}</span>` +
+    a.map((jd, j) => i === j
+      ? '<span class="diag" title="an asset with itself: 1.00">·</span>'
+      : `<span style="background:${col(C[i][j])}" title="${esc(short(id))} and ${esc(short(jd))}: ${f(C[i][j], 2)}">${f(C[i][j], 1).replace(/^(-?)0/, '$1')}</span>`).join('')).join('');
+  const pairs = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) pairs.push([a[i], a[j], C[i][j]]);
+  pairs.sort((x, z) => z[2] - x[2]);
+  const list = (items, note) => `<div class="file"><span class="fn">${esc(note)}</span>${rows(items.map(([u, v, x]) => [`${short(u)} · ${short(v)}`, x, x >= 0 ? 'var(--teal)' : 'var(--orange)']), {max: 1, d: 2, unit: ''})}</div>`;
+  return `<div class="tblwrap"><div class="mx corr" style="grid-template-columns:120px repeat(${n},minmax(26px,1fr));min-width:${120 + 30 * n}px"><span></span>${head}${body}</div></div>
+    <p class="fx" style="margin:8px 0 14px"><span style="color:var(--teal)">■</span> move together · <span style="color:var(--orange)">■</span> move opposite · stronger colour is a stronger relationship. Hover any cell for the pair and its figure. Under the ${esc(covName(cv.method))} estimator${num(cv.shrinkage) ? `, shrinkage ${f(cv.shrinkage, 3)}` : ''}.</p>
+    <div class="files two">${list(pairs.slice(0, 6), 'Most alike — these diversify each other least')}${list(pairs.slice(-6).reverse(), 'Least alike — these do the diversifying')}</div>`;
+}
+
 function ballotPoints(v) { const top = v.top.filter(t => S.pc.has(t)).slice(0, 5); return Object.fromEntries([...top.map((t, k) => [t, Engine.BORDA[k]]), ...(v.bottom && S.pc.has(v.bottom) ? [[v.bottom, Engine.BOTTOM]] : [])]); }
 function race(ev, reveal = null) {
   if (!on('vote')) return '<p class="note">The vote is switched off: no ballots, no shortlist.</p>';
@@ -279,7 +654,7 @@ function techGrid(ev) {
   const list = S.b.ensembles;
   const items = list ? list.map(e => [e.method, e.score, e.offered, e.compliant, e.repair_moved_pct]) : S.meta.methods.ensembles.map(e => [e.id, null]);
   const max = Math.max(...items.map(x => x[1] || 0), 1e-9);
-  return `<div class="tech-grid">${items.map(([m, sc, off, comp, moved]) => `<div class="tg ${m === S.tech ? 'on' : ''}" data-tech="${esc(m)}" style="cursor:pointer" title="${esc(ENS_FORMULA[m] || '')}"><b>${esc(cap(m))}${m === S.b.cio?.method ? ' ★' : ''}${m === S.b.cio?.rule_choice ? ' · rule' : ''}</b>${sc !== null ? `<div class="sc"><i style="width:${100 * sc / max}%"></i></div><span class="fx">${f(sc, 3)} · ${off ? 'offered' : comp ? 'withheld' : 'breaches'}${moved > 0.05 ? ` · ${pct(moved, 1)} moved` : ''}</span>` : ''}${ev.unavailable[m] ? `<span class="fx" style="color:var(--red)">unavailable in your workflow</span>` : ''}</div>`).join('')}</div>
+  return `<div class="tech-grid">${items.map(([m, sc, off, comp, moved]) => `<div class="tg ${m === S.tech ? 'on' : ''}" data-tech="${esc(m)}" style="cursor:pointer" title="${esc(formulaTip(ENS_FORMULA[m]))}"><b>${esc(cap(m))}${m === S.b.cio?.method ? ' ★' : ''}${m === S.b.cio?.rule_choice ? ' · rule' : ''}</b>${sc !== null ? `<div class="sc"><i style="width:${100 * sc / max}%"></i></div><span class="fx">${f(sc, 3)} · ${off ? 'offered' : comp ? 'withheld' : 'breaches'}${moved > 0.05 ? ` · ${pct(moved, 1)} moved` : ''}</span>` : ''}${ev.unavailable[m] ? `<span class="fx" style="color:var(--red)">unavailable in your workflow</span>` : ''}</div>`).join('')}</div>
     <p class="fx" style="margin-top:8px">★ the CIO's choice in this run · "rule" the deterministic rule's · tap one to use it.</p>`;
 }
 function dumbbells(ev) {
@@ -331,6 +706,16 @@ function activeEdges() {
   for (const v of ['data', ...ORDER]) if (present(v)) for (const [u, l, byp] of preds(v)) { const k = `${u}>${v}`; if (!key.has(k)) { key.add(k); out.push([u, v, l, byp]); } }
   return out;
 }
+// A node's name, wrapped to fit between its icon and its right edge. Measured rather than
+// guessed: "Market & macro data" is wider than the box at one line, so it takes two.
+const NODE_FONT = '600 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif';
+function nodeLabel(name, x, y, off) {
+  const {w, h} = MAP, left = x + 36, room = w - 36 - (off ? 22 : 11);
+  const lines = fitLines(name, room, NODE_FONT, 2);
+  const plus = off ? `<text x="${x + w - 11}" y="${y + h / 2 + 5}" text-anchor="end" font-size="16" fill="var(--accent)">+</text>` : '';
+  if (lines.length === 1) return `<text x="${left}" y="${y + h / 2 + 4.5}" font-size="13" font-weight="600" fill="var(--ink)">${esc(lines[0])}</text>${plus}`;
+  return lines.map((s, i) => `<text x="${left}" y="${y + h / 2 - 3 + 13 * i}" font-size="12.5" font-weight="600" fill="var(--ink)">${esc(s)}</text>`).join('') + plus;
+}
 function renderMap() {
   const cur = steps()[S.step], {w, h} = MAP;
   const path = (u, v) => { const [x1, y1] = POS[u], [x2, y2] = POS[v];
@@ -342,10 +727,11 @@ function renderMap() {
   const cols = '';
   const nodes = ['data', ...ORDER].map(id => { const [x, y] = POS[id], a = AG[id], st = stageOf(id), c = st ? st.c : 'var(--teal)', off = id !== 'data' && !on(id);
     const glyph = a.kind === 'llm' ? IC.spark : a.kind === 'script' ? IC.gear : a.kind === 'data' ? IC.data : IC.doc;
-    return `<g class="mnode ${cur === id ? 'lit' : ''} ${off ? 'off' : ''}" data-node="${id}" tabindex="0" role="button" aria-label="${esc(a.name)}${off ? ', switched off' : ''}">
+    const tip = `${a.name} — ${a.kind === 'llm' ? 'an LLM decides here' : a.kind === 'script' ? 'computed by a script' : a.kind === 'data' ? 'the data every agent reads' : 'what the run produced'}. ${off ? 'Switched off: tap to add it back.' : 'Tap to open it.'}`;
+    return `<g class="mnode ${cur === id ? 'lit' : ''} ${off ? 'off' : ''}" data-node="${id}" tabindex="0" role="button" aria-label="${esc(a.name)}${off ? ', switched off' : ''}" title="${esc(tip)}">
       <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="13"/><rect x="${x}" y="${y}" width="5" height="${h}" rx="2" style="fill:${c};stroke:none"/>
       <svg x="${x + 13}" y="${y + 15}" width="16" height="16" style="color:${a.kind === 'llm' ? 'var(--orange)' : a.kind === 'script' ? 'var(--blue)' : 'var(--soft)'}">${glyph.replace('<svg ', '<svg width="16" height="16" ')}</svg>
-      <text x="${x + 36}" y="${y + 28}" font-size="13" font-weight="600" fill="var(--ink)">${esc(a.name)}</text>${off ? `<text x="${x + w - 12}" y="${y + 29}" text-anchor="end" font-size="16" fill="var(--accent)">+</text>` : ''}</g>`; }).join('');
+      ${nodeLabel(a.name, x, y, off)}</g>`; }).join('');
   $('#map').innerHTML = `<svg viewBox="0 0 ${MAP.W} ${MAP.H}" role="img" aria-label="The pipeline">${wires}${nodes}${cols}</svg>`;
   $('#maplegend').innerHTML = STAGES.map(st => `<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${st.c}"></i>${st.n} ${esc(st.name)}</span>`).join('')
     + `<span style="color:var(--orange)">${IC.spark}<b style="color:var(--soft);font-weight:400">LLM decides</b></span><span style="color:var(--blue)">${IC.gear}<b style="color:var(--soft);font-weight:400">script computes</b></span><span>hover a wire for its file · dashed: switched off, tap to add back</span>`;
@@ -406,7 +792,7 @@ function story(id, ev) {
     macro: ['Read the economy', m ? `Scripts score growth, inflation, policy and financial conditions from 62 indicators. The macro agent reads them and calls ${nice(m.regime)} at ${f(m.confidence_score, 2)} confidence, with a ${f(m.recession?.low_pct, 0)}–${f(m.recession?.high_pct, 0)}% chance of recession in the next year.` : 'No macro view.'],
     cma_methods: ['Forecast every asset', `For each of the 18 asset classes, ${new Set(b.cma.flatMap(a => a.methods.map(x => x.method))).size - 1} forecasting methods produce a candidate return, and a confidence-weighted blend combines them. No model is involved yet.`],
     cma_judge: ['Judge the forecasts', `One LLM judge per asset weighs the candidates against the regime, valuations and signals, and must stay inside their range. On average they landed ${sgn(shift, 2)} points from the blend; ${cma.filter(a => a.final_pct < a.blend_pct - 0.005).length} of 18 were set lower.`],
-    covariance: ['Choose a risk model', b.covariance ? `Five covariance estimators are scored on how well they forecast volatility out of sample. The agent picks ${nice(b.covariance.method)}${val ? `, error ${f(val.abs_log_error, 3)}` : ''}.` : ''],
+    covariance: ['Choose a risk model', b.covariance ? `Five covariance estimators are refitted at every year-end and scored on the volatility they forecast for the next twelve months. They finish within a few hundredths of each other, so the agent falls back on stability and picks ${covName(b.covariance.method)}${val ? `: error ${f(val.abs_log_error, 3)}, but the best-conditioned matrix of the five` : ''}.` : ''],
     pc: ['Build the portfolios', `${ev.ids.length} agents each build a portfolio with their own method and write the case for it. ${comp} meet every policy limit on their own; the rest rely on the CIO to blend them in.`],
     cro: ['Report the risks', `A chief risk officer reads each portfolio's volatility, drawdown, tail loss and tracking error, and says which risk binds. ${comp} of ${ev.ids.length} pass every hard limit.`],
     peer_review: ['Review each other', `${rv.length} reviews: each agent critiques two others, one in its family and one outside, scoring them 0 to 1. Mean score ${f(rv.reduce((s, x) => s + x.score, 0) / (rv.length || 1), 2)}.`],
@@ -438,6 +824,7 @@ function renderNow(ev) {
   el.innerHTML = `<div><span class="stepno">Step ${S.step + 1} of ${ids.length} · stage ${st.n}, ${esc(st.name)}</span><h3>${esc(t)}</h3><p class="story">${esc(s)}</p>
     <p style="margin-top:12px">${KIND_BADGE(AG[cur].kind)}</p><button class="play-btn open" data-open="${cur}">Open ${esc(AG[cur].name)}</button></div><div>${ioBody(cur, ev, true)}</div>`;
   el.querySelector('[data-open]').onclick = () => openSheet({kind: 'agent', id: cur, tab: 'io'});
+  bindMore(el);
 }
 function go(i) {
   const ids = steps(); S.step = Math.max(0, Math.min(ids.length - 1, i));
@@ -467,6 +854,85 @@ function addPc(id) { if (!S.b.committee?.candidates.some(c => c.id === id)) retu
 function togglePc(id) { if (S.pc.has(id)) { S.pc.delete(id); S.step = -1; toast(`${mname(id)} left: the vote recounts without it`); render(); } else addPc(id); }
 function setTech(id) { S.tech = id; toast(`The CIO now combines with ${nice(id)}`); render(); }
 function toggleAgent(id, want) { if (!AG[id]?.toggle) return; if (want) S.off.delete(id); else S.off.add(id); S.step = -1; toast(`${AG[id].name} ${want ? 'joined the pipeline' : 'switched off: its inputs flow straight on'}`); render(); }
+
+// ============================================================ the policy
+// Every rule in config/ips.yaml, drawn as the margin it actually is. Before this the page could
+// say a portfolio was "compliant" without ever showing what it was compliant with, which is the
+// first thing a board asks. Each track shades the permitted region, marks the recommendation,
+// and scatters the fifteen candidates behind it so the spread is visible too.
+const SEV = s => s === 'hard' ? '<span class="sev hard" title="A hard rule: a portfolio that breaks it cannot be recommended">hard</span>' : `<span class="sev" title="A soft rule: recorded and reported, but never disqualifying">${esc(s || 'soft')}</span>`;
+
+// Where each rule stands for one portfolio: its value, whether it passes, and by how much.
+function limitReading(lim, ev) {
+  const r = ev.result, b = S.b;
+  switch (lim.id) {
+    case 'volatility': return {value: r?.vol_pct, label: 'this run', all: ev.ids.map(i => [i, ev.version(i).vol_pct])};
+    case 'tracking_error': return {value: r?.te_pct, label: 'this run', all: ev.ids.map(i => [i, ev.version(i).te_pct])};
+    case 'drawdown': return {value: null, label: 'not re-tested for the blend', all: ev.ids.map(i => [i, ev.byId[i]?.risk?.drawdown_pct])};
+    case 'real_return': {
+      const d = b.deflator;
+      return {value: num(r?.return_pct) && d ? r.return_pct - d.pct : null, label: 'this run', all: !d ? [] : ev.ids.map(i => [i, num(ev.version(i).return_pct) ? ev.version(i).return_pct - d.pct : null])};
+    }
+  }
+  return {value: null, all: []};
+}
+// One horizontal track. `kind` says which side is permitted: a band, a floor or a cap.
+function limitTrack(lim, read) {
+  const vals = read.all.map(([, v]) => v).filter(num).concat(num(read.value) ? [read.value] : []);
+  const bounds = [lim.min, lim.max].filter(num);
+  const lo0 = Math.min(...vals, ...bounds), hi0 = Math.max(...vals, ...bounds);
+  const padv = Math.max(0.6, 0.18 * (hi0 - lo0 || 1));
+  const lo = lo0 - padv, hi = hi0 + padv, X = v => 100 * (v - lo) / ((hi - lo) || 1);
+  const okFrom = lim.kind === 'cap' ? lo : lim.min, okTo = lim.kind === 'floor' ? hi : lim.kind === 'cap' ? lim.max : lim.max;
+  const pass = v => !num(v) ? null : lim.kind === 'band' ? v >= lim.min - 1e-9 && v <= lim.max + 1e-9 : lim.kind === 'floor' ? v >= lim.min - 1e-9 : v <= lim.max + 1e-9;
+  const ok = pass(read.value);
+  const marks = bounds.map(v => `<i class="bound" style="left:${X(v)}%" title="${esc(lim.name)} limit: ${pct(v, 0)}"></i><b class="boundv" style="left:${X(v)}%">${pct(v, 0)}</b>`).join('');
+  const dots = read.all.filter(([, v]) => num(v)).map(([id, v]) => `<i class="cand ${pass(v) ? '' : 'bad'}" style="left:${X(v)}%;--c:${FAM[famOf(id)] || 'var(--grey)'}" title="${esc(mname(id))}: ${pct(v, 2)}${pass(v) ? '' : ' — outside the limit'}"></i>`).join('');
+  const now = num(read.value) ? `<i class="nowm ${ok ? '' : 'bad'}" style="left:${X(read.value)}%" title="The recommended portfolio: ${pct(read.value, 2)}"></i>` : '';
+  const headroom = !num(read.value) ? null
+    : lim.kind === 'band' ? Math.min(read.value - lim.min, lim.max - read.value)
+    : lim.kind === 'floor' ? read.value - lim.min : lim.max - read.value;
+  return `<div class="lim ${ok === false ? 'breach' : ''}">
+    <div class="lim-h"><b>${esc(lim.name)}</b>${SEV(lim.severity)}<span class="lim-rule">${esc(lim.kind === 'band' ? `${pct(lim.min, 0)} to ${pct(lim.max, 0)}` : lim.kind === 'floor' ? `at least ${pct(lim.min, 0)}` : `at most ${pct(lim.max, 0)}`)}</span>
+      <span class="lim-now">${num(read.value) ? `<b class="${ok ? 'ok' : 'no'}">${pct(read.value, 2)}</b>${num(headroom) ? `<span>${headroom >= 0 ? `${pct(headroom, 2)} of room` : `${pct(-headroom, 2)} over`}</span>` : ''}` : `<span class="fx">${esc(read.label || '–')}</span>`}</span></div>
+    <div class="track"><span class="okzone" style="left:${Math.max(0, X(okFrom))}%;right:${Math.max(0, 100 - X(okTo))}%"></span>${marks}${dots}${now}</div>
+    <p class="lim-says">${esc(lim.says)}</p>
+    <p class="fx">Source: ${esc(lim.source)}. Small dots are the ${read.all.filter(([, v]) => num(v)).length} candidate portfolios; the line is the recommendation.</p>
+  </div>`;
+}
+function renderPolicy(ev) {
+  const pol = S.meta.policy, el = $('#policy-body');
+  if (!el) return;
+  if (!pol) { el.innerHTML = '<p class="note">The policy is not in this bundle.</p>'; return; }
+  const b = S.b, r = ev.result, d = b.deflator;
+  const fired = c => c === 'hard_violation_unresolved' ? !b.cio
+    : c === 'regime_confidence_below' ? num(b.macro?.confidence_score) && b.macro.confidence_score < 0.40
+    : c === 'cio_selects_below_composite' ? num(b.cio?.composite) && b.cio.composite < 0.30 : false;
+  const bw = Object.entries(pol.benchmark.weights).sort((a, z) => z[1] - a[1]);
+  el.innerHTML = `
+    <div class="card polcard">
+      <div class="pol-top">
+        <div><p class="k">Investment Policy Statement</p><h3>Version ${esc(pol.version)}, ${esc(pol.status)}.</h3>
+          <p class="note">${pol.ratified_by ? `Ratified by ${esc(pol.ratified_by)} on ${esc(pol.ratified_on)}. ` : ''}Four measured limits, five structural rules and three escalation triggers. Every agent reads it; the risk officer checks every candidate against it by one shared function, and the CIO may only recommend a portfolio that passes.</p></div>
+        <div class="pol-score"><div class="big ${r?.compliant === false ? 'no' : 'ok'}">${r ? (r.compliant ? 'Passes' : 'Breaches') : '–'}</div><p class="k">${ev.ids.filter(i => ev.version(i).compliant).length} of ${ev.ids.length} candidates pass on their own</p></div>
+      </div>
+      <div class="limits">${pol.limits.map(l => limitTrack(l, limitReading(l, ev))).join('')}</div>
+      ${d ? `<p class="fx polnote">Real return is the nominal forecast less expected inflation over ${d.horizon_years} years — ${pct(d.pct, 2)} here, from ${esc(d.series)}, the Cleveland Fed's ${d.horizon_years}-year expectation. Deflating by a trailing CPI instead would change who complies, which is why the series is named in the policy.</p>` : ''}
+    </div>
+    <div class="polgrid">
+      <div class="card polbox"><p class="k">Structural rules</p><p class="note">Always hard, and checked before anything is measured.</p>
+        <div class="structs">${pol.structural.map(s => `<div class="struct"><i class="${s.value ? 'on' : 'off'}">${s.value ? '✓' : '—'}</i><div><b>${esc(s.name)}</b><p>${esc(s.says)}</p></div></div>`).join('')}</div></div>
+      <div class="card polbox"><p class="k">The benchmark</p><p class="note" style="margin-top:0">What tracking error is measured against.</p><h4>${esc(pol.benchmark.name)}</h4>
+        <div class="benchbar">${bw.map(([a, w]) => `<i style="width:${100 * w}%;background:${GC[S.groupOf[a]] || 'var(--grey)'}" title="${esc(short(a))} ${pct(100 * w, 0)}"></i>`).join('')}</div>
+        <div class="chips" style="justify-content:flex-start">${bw.map(([a, w]) => `<span style="--c:${GC[S.groupOf[a]] || 'var(--grey)'}">${esc(short(a))} ${pct(100 * w, 0)}</span>`).join('')}</div>
+        <p class="note" style="margin-top:10px">Rebalanced ${esc(pol.benchmark.rebalance)}. The paper gives the 60/40 split; the bond side — 75% intermediate Treasuries, 25% investment-grade corporates — was settled by faculty, and all three legs come from the same 18-asset universe, so tracking error uses the same covariance matrix the agents do.</p>
+        <p class="k" style="margin-top:14px">Rebalancing the portfolio</p><p class="note">${esc(cap(pol.rebalancing.cadence))}${pol.rebalancing.drift_trigger_pct === null ? ', with no off-cycle drift trigger — faculty dropped it rather than leave undefined what a breach would do.' : `, or on a drift of ${pct(pol.rebalancing.drift_trigger_pct, 1)}.`}</p></div>
+      <div class="card polbox"><p class="k">Escalation triggers</p><p class="note">What makes the system stop and ask a human.</p>
+        <div class="escs">${pol.escalation.map(e => { const f2 = fired(e.condition);
+          return `<div class="esc ${f2 ? 'fired' : ''}"><div><b>${esc(cap(e.condition))}</b>${num(e.threshold) ? `<span class="thr">${f(e.threshold, 2)}</span>` : ''}</div><p>${esc(e.note)}</p><p class="fx">${esc(nice(e.action))} · ${f2 ? 'fired in this run' : 'did not fire'}</p></div>`; }).join('')}</div>
+        ${(b.cio?.escalations || []).length ? `<p class="note" style="margin-top:10px;color:var(--orange)">${(b.cio.escalations || []).map(esc).join('<br>')}</p>` : '<p class="fx" style="margin-top:10px">No escalation was recorded in this run.</p>'}</div>
+    </div>`;
+}
 
 // ============================================================ bento: how they decide
 function renderBento(ev) {
@@ -545,8 +1011,24 @@ function bindPresets() {
 }
 
 // ============================================================ sheets: method, inputs and outputs, judging
-function openSheet(s) { S.sheet = s; S.tab = s.tab || 'method'; renderSheet(); $('#scrim').hidden = false; $('#sheet').hidden = false; $('#sheet .close')?.focus(); }
-function closeSheet() { S.sheet = null; $('#scrim').hidden = true; $('#sheet').hidden = true; }
+// Sheets open other sheets — a portfolio agent from inside the Portfolio agents card, a method
+// from inside the CIO's grid — so they keep a trail. `push` records where we came from and the
+// sheet shows a back control; closing clears the trail.
+const sheetTitle = s => s.kind === 'cand' ? mname(s.id) : (AG[s.id]?.name || cap(s.id));
+function openSheet(s, {push = true} = {}) {
+  if (push && S.sheet && !(S.sheet.kind === s.kind && S.sheet.id === s.id)) S.stack.push({...S.sheet, tab: S.tab});
+  S.sheet = s; S.tab = s.tab || 'method';
+  renderSheet();
+  $('#scrim').hidden = false; $('#sheet').hidden = false;
+  $('#sheet').scrollTop = 0;
+  $('#sheet .close')?.focus();
+}
+function backSheet() {
+  const prev = S.stack.pop();
+  if (!prev) return closeSheet();
+  openSheet(prev, {push: false});
+}
+function closeSheet() { S.sheet = null; S.stack = []; hideTip(); $('#scrim').hidden = true; $('#sheet').hidden = true; }
 const fileCard = (name, body, note = '') => `<div class="file"><span class="fn">${esc(name)}</span>${body}${note ? `<span class="fx">${esc(note)}</span>` : ''}</div>`;
 const pair = (L, R) => `<div class="io"><div class="files">${L}</div><div class="arrow">${IC.arrow}</div><div class="files">${R}</div></div>`;
 function ioBody(id, ev, compact = false) {
@@ -555,11 +1037,12 @@ function ioBody(id, ev, compact = false) {
     case 'macro': return m ? pair(fileCard('62 indicators → 4 scores', rows(m.dimensions.map(d => [cap(d.dimension), d.score, d.score >= 0 ? 'var(--green)' : 'var(--orange)']), {max: 1, d: 2, unit: ''}), 'z-scores against 20 years of history')
       + (compact ? '' : m.dimensions.map(d => fileCard(`${cap(d.dimension)}: strongest indicators`, rows([...d.indicators].sort((a, z) => Math.abs(z.score || 0) - Math.abs(a.score || 0)).slice(0, 5).map(i => [i.name, i.score || 0, (i.score || 0) >= 0 ? 'var(--green)' : 'var(--orange)']), {max: 3, d: 2, unit: ''}))).join('')),
       fileCard('macro-view.json', `<div style="display:flex;gap:16px;align-items:center"><div style="width:110px;flex:none">${gauge(m.confidence_score, 1, {size: 110, label: 'confidence', c: 'var(--indigo)'})}</div><div><div class="big">${esc(cap(m.regime))}</div><p class="note">${esc(m.qualifier || '')}</p><p class="note">recession ${f(m.recession?.low_pct, 0)}–${f(m.recession?.high_pct, 0)}% in a year</p></div></div>`)
-      + (compact ? '' : fileCard('The narrative', `<p class="excerpt">${esc(clip(m.narrative, 900))}</p>`))) : '';
-    case 'cma_methods': return pair(fileCard('History, yields, valuations', '<p class="note">Monthly returns from 1993, Treasury yields, credit spreads, CAPE and payout yields, inflation expectations.</p>'), fileCard('cma_methods.json × 18', judgeStrips(n), 'each candidate is a grey dot; the blend is the line'));
-    case 'cma_judge': return pair(fileCard('Seven candidates per asset', judgeStrips(n)), fileCard('cma.json × 18: judged minus blend', rows(b.cma.slice(0, n).map(x => [short(x.asset), x.final_pct - x.blend_pct, x.final_pct < x.blend_pct ? 'var(--orange)' : 'var(--blue)']), {d: 2, unit: ''}), 'points a year'));
-    case 'covariance': return pair(fileCard('Five estimators, scored out of sample', rows((b.covariance?.validation || []).map(v => [cap(v.method), v.abs_log_error, v.method === b.covariance.method ? 'var(--accent)' : 'var(--grey)']), {d: 3, unit: ''}), 'mean |log(realised / forecast)|; lower is better'),
-      fileCard(`covariance.json: ${cap(b.covariance?.method)}`, `<div class="heat">${(b.covariance?.corr || []).flatMap(r => r.map(x => `<i style="background:color-mix(in srgb, ${x >= 0 ? 'var(--teal)' : 'var(--orange)'} ${Math.round(100 * Math.abs(x))}%, var(--card))"></i>`)).join('')}</div>`, 'correlations: teal together, orange opposite') + (compact ? '' : fileCard('Volatility by asset', rows(Object.entries(b.covariance?.vols_pct || {}).sort((a, z) => z[1] - a[1]).map(([a, v]) => [short(a), v, GC[S.groupOf[a]]]), {d: 1}))));
+      + (compact ? '' : fileCard('The narrative', more(m.narrative, 520)))) : '';
+    case 'cma_methods': return pair(fileCard('History, yields, valuations', '<p class="note">Monthly returns from 1993, Treasury yields, credit spreads, CAPE and payout yields, inflation expectations.</p>'),
+      fileCard('cma_methods.json × 18', judgeStrips(n, {judged: false}), 'each candidate method is a dot; the line is the confidence-weighted blend of them. The judges come next, in stage 2’s second half — nothing here has been judged yet.'));
+    case 'cma_judge': return pair(fileCard('Seven candidates per asset', judgeStrips(n, {judged: false}), 'what each judge was handed: the candidates and the rule-based blend of them'), fileCard('cma.json × 18: judged minus blend', rows(b.cma.slice(0, n).map(x => [short(x.asset), x.final_pct - x.blend_pct, x.final_pct < x.blend_pct ? 'var(--orange)' : 'var(--blue)']), {d: 2, unit: ''}), 'points a year'));
+    case 'covariance': return pair(fileCard('Five estimators, every figure the agent was given', covEvidence(true)),
+      fileCard(`covariance.json: ${covName(b.covariance?.method)}`, `<div class="heat">${(b.covariance?.corr || []).flatMap((r, i) => r.map((x, j) => `<i style="background:${i === j ? 'var(--line)' : `color-mix(in srgb, ${x >= 0 ? 'var(--teal)' : 'var(--orange)'} ${Math.round(100 * Math.abs(x))}%, var(--card))`}" title="${esc(short(b.covariance.assets[i]))} and ${esc(short(b.covariance.assets[j]))}: ${f(x, 2)}"></i>`)).join('')}</div><button class="linkbtn" type="button" data-gotab="corr">Open the labelled matrix${IC.arrow}</button>`, 'correlations: teal together, orange opposite') + (compact ? '' : fileCard('Volatility by asset', rows(Object.entries(b.covariance?.vols_pct || {}).sort((a, z) => z[1] - a[1]).map(([a, v]) => [short(a), v, GC[S.groupOf[a]]]), {d: 1}))));
     case 'pc': { const comp = ev.ids.filter(i => ev.version(i).compliant).length;
       const L = fileCard('cma.json × 18', rows(b.cma.slice(0, n).map(a => [short(a.asset), a.final_pct, GC[S.groupOf[a.asset]]]), {d: 1})) + fileCard('covariance.json', `<b>${esc(cap(b.covariance?.method))}</b>`);
       const R = fileCard(`pc_proposal.json × ${ev.ids.length}`, `<div class="kv"><div><b>${ev.ids.length}</b><span>portfolios</span></div><div><b>${comp}</b><span>inside every limit</span></div><div><b>${ev.ids.length - comp}</b><span>break one</span></div></div>${compact ? '' : `<div class="avs" style="margin-top:10px">${ev.ids.map(i => av(i)).join('')}</div>`}`);
@@ -569,7 +1052,7 @@ function ioBody(id, ev, compact = false) {
     case 'vote': return pair(fileCard('Ballots', `<div class="big">${ev.tally.ballots}</div><p class="note">top five each, 5 to 1 points; one flag, −2</p>`), fileCard('vote_tally.json', race(ev)));
     case 'revision': return pair(fileCard('The shortlist and its reviews', `<div class="avs">${ev.tally.shortlist.map(i => av(i, 'sl')).join('')}</div>`), fileCard('pc_proposal-revised.json', dumbbells(ev)));
     case 'cio': return pair(fileCard('Candidates, tally, risk reports, reviews', compact ? `<p class="note">${ev.ids.length} candidates · 8 ways to combine them</p>` : techGrid(ev)), fileCard(ev.result?.exact ? 'cio_decision.json' : 'your what-if', ev.result ? `<div style="width:170px;margin:auto">${donut(ev.result.weights, {size: 170, thick: 24})}</div><div class="kv"><div><b>${pct(ev.result.return_pct, 2)}</b><span>return</span></div><div><b>${pct(ev.result.vol_pct, 2)}</b><span>volatility</span></div><div><b>${pct(ev.result.te_pct, 2)}</b><span>tracking error</span></div></div>${compact ? '' : weightRows(ev.result.weights)}` : `<p class="note">${esc(ev.error || '')}</p>`));
-    case 'memo': { const g = c?.grounding; return pair(fileCard('cio_decision.json', c ? `<p class="excerpt">${esc(clip(c.memo?.[0]?.items?.[0]?.text, compact ? 260 : 700))}</p>` : '<p class="note">No decision.</p>'), fileCard('Figures traced', g ? `<div style="width:120px">${gauge(g.checked - g.unsupported.length, g.checked, {size: 120, label: 'traced', c: 'var(--green)', fmt: v => `${v}/${g.checked}`})}</div>` : '<p class="note">–</p>')); }
+    case 'memo': { const g = c?.grounding; return pair(fileCard('cio_decision.json', c ? more(c.memo?.[0]?.items?.[0]?.text, compact ? 260 : 520) : '<p class="note">No decision.</p>'), fileCard('Figures traced', g ? `<div style="width:120px">${gauge(g.checked - g.unsupported.length, g.checked, {size: 120, label: 'traced', c: 'var(--green)', fmt: v => `${v}/${g.checked}`})}</div>` : '<p class="note">–</p>')); }
   }
   return '';
 }
@@ -581,7 +1064,7 @@ function methodBody(id, ev) {
   const pcList = id === 'pc' ? `<p class="k" style="margin-top:16px;font-size:14px;color:var(--soft)">The ${ev.ids.length} agents in your workflow · tap one</p><div class="tech-grid" style="margin-top:8px">${ev.ids.map(i => { const mm = S.meta.methods.pc.find(x => x.id === i); return `<div class="tg" data-cand="${esc(i)}" style="cursor:pointer"><span style="display:flex;gap:8px;align-items:center">${av(i)}<b>${esc(mname(i))}</b></span><span class="fx">${esc(FAMN[mm?.category] || '')} · ${esc(mm?.reference || '')}</span></div>`; }).join('')}</div>` : '';
   return `<p class="role">${esc(arch?.role || a.how?.[1] || '')}</p>
     <div class="how"><div><b style="color:var(--blue)">${IC.gear}Computed</b><p>${esc(a.how?.[0] || '')}</p></div><div><b style="color:var(--orange)">${IC.spark}Judged</b><p>${esc(a.how?.[1] || '')}</p></div><div><b style="color:var(--green)">${IC.shield}Checked</b><p>${esc(a.how?.[2] || '')}</p></div></div>
-    ${a.formula ? `<div class="formula">${esc(a.formula)}</div>` : ''}
+    ${formulaBlock(a.formula)}
     <div class="kv">${tier ? `<div><b>${tier}</b><span>model</span></div>` : ''}${t ? `<div><b>${t.calls}</b><span>model calls in this stage</span></div>` : ''}${arch?.contract ? `<div><b style="font-size:14px">${esc(arch.contract)}</b><span>writes</span></div>` : ''}</div>
     ${(arch?.skills || []).length ? `<details class="more"><summary>Skills it is built on (${arch.skills.length})</summary>${arch.skills.map(k => `<p><b>${esc(cap(k.id))}.</b> ${esc(k.summary || '')}</p>`).join('')}</details>` : ''}${sw}${pcList}`;
 }
@@ -590,13 +1073,13 @@ function judgingBody(id, ev) {
   switch (id) {
     case 'macro': { const last = m?.history?.[m.history.length - 1]; return m ? `<div class="vs"><div class="side"><p>The rule</p><div class="big">${esc(cap(last?.regime))}</div><p>${f(last?.confidence, 2)}</p></div><span class="vsmid">${last?.regime === m.regime ? 'agrees' : 'overrides'}</span><div class="side"><p>The agent</p><div class="big">${esc(cap(m.regime))}</div><p>${f(m.confidence_score, 2)}</p></div></div>${Object.entries(m.rationales || {}).map(([d, r]) => `<details class="more"><summary>${esc(cap(d))}</summary><p>${esc(r)}</p></details>`).join('')}` : ''; }
     case 'cma_judge': { const pick = b.cma.slice().sort((x, z) => Math.abs(z.final_pct - z.blend_pct) - Math.abs(x.final_pct - x.blend_pct))[0];
-      return `${judgeStrips(18)}${pick ? `<p class="k" style="margin-top:14px;font-size:14px;color:var(--soft)">The biggest call: ${esc(pick.name)}, ${pct(pick.blend_pct, 2)} → ${pct(pick.final_pct, 2)}</p><p class="excerpt">${esc(clip(pick.rationale, 900))}</p>` : ''}`; }
-    case 'covariance': return rows((b.covariance?.validation || []).map(v => [cap(v.method), v.abs_log_error, v.method === b.covariance.method ? 'var(--accent)' : 'var(--grey)']), {d: 3, unit: ''}) + `<p class="excerpt">${esc(clip(b.covariance?.rationale, 900))}</p>`;
-    case 'cro': return `${rows(ev.ids.map(i => [mname(i), ev.byId[i].risk.score || 0, ev.version(i).compliant ? 'var(--green)' : 'var(--red)']).sort((x, z) => z[1] - x[1]), {max: 1, d: 2, unit: ''})}${ev.ids.slice(0, 15).map(i => `<details class="more"><summary>${esc(mname(i))}: what binds</summary><p>${esc(clip(ev.byId[i].risk.commentary, 700))}</p></details>`).join('')}`;
+      return `${judgeStrips(18)}${pick ? `<p class="k" style="margin-top:14px;font-size:14px;color:var(--soft)">The biggest call: ${esc(pick.name)}, ${pct(pick.blend_pct, 2)} → ${pct(pick.final_pct, 2)}</p>${more(pick.rationale, 520)}` : ''}`; }
+    case 'covariance': return covEvidence() + (b.covariance?.what_would_change_it ? `<p class="fx-h" style="margin-top:16px">What would change this choice</p>${more(b.covariance.what_would_change_it, 420)}` : '');
+    case 'cro': return `${rows(ev.ids.map(i => [mname(i), ev.byId[i].risk.score || 0, ev.version(i).compliant ? 'var(--green)' : 'var(--red)']).sort((x, z) => z[1] - x[1]), {max: 1, d: 2, unit: ''})}${ev.ids.slice(0, 15).map(i => `<details class="more"><summary>${esc(mname(i))}: what binds</summary>${more(ev.byId[i].risk.commentary, 420, 'note')}</details>`).join('')}`;
     case 'peer_review': return `<div style="max-width:380px;margin:0 auto 14px">${reviewRing(ev, 340)}</div>${reviewMatrix(ev)}`;
     case 'vote': return `<p class="k" style="font-size:15px;font-weight:600;margin-bottom:8px">Every ballot</p>${ballotMatrix(ev)}<p class="k" style="font-size:15px;font-weight:600;margin:18px 0 8px">From points to the shortlist</p>${composite(ev)}`;
     case 'revision': return dumbbells(ev);
-    case 'cio': return `${techGrid(ev)}${b.cio ? `<p class="excerpt" style="margin-top:14px">${esc(clip(b.cio.rationale, 1200))}</p>` : ''}`;
+    case 'cio': return `${techGrid(ev)}${b.cio ? `<div style="margin-top:14px">${more(b.cio.rationale, 620)}</div>` : ''}`;
     case 'memo': { const c = b.cio; if (!c) return '<p class="note">No memo.</p>'; const g = c.grounding;
       return `${g ? `<div style="display:flex;gap:16px;align-items:center"><div style="width:110px">${gauge(g.checked - g.unsupported.length, g.checked, {size: 110, label: 'traced', c: 'var(--green)', fmt: v => `${v}/${g.checked}`})}</div><p class="note"><mark class="ok">underlined</mark> figures trace to the evidence; <mark class="no">orange</mark> ones do not.</p></div>${g.unsupported.length ? `<p class="note" style="margin-top:10px">Not traced: ${g.unsupported.map(t => `<mark class="no">“${esc(t.trim().replace(/,$/, ''))}”</mark>`).join(' · ')}</p>` : ''}` : ''}
         <div class="memo">${c.memo.map(s => `<h4>${esc(s.title)}</h4>${s.items.map(i => `<p>${highlight(i.text, i.spans)}</p>`).join('')}`).join('')}${c.beyond_memo?.length ? `<p class="note" style="margin-top:26px">Also checked, outside the memo:</p>${c.beyond_memo.filter(s => s.items.length).map(s => `<h4>${esc(s.title)}</h4>${s.items.map(i => `<p>${highlight(i.text, i.spans)}</p>`).join('')}`).join('')}` : ''}</div>`; }
@@ -605,17 +1088,17 @@ function judgingBody(id, ev) {
 }
 function candBody(id, ev) {
   const b = S.b, mm = S.meta.methods.pc.find(x => x.id === id) || {}, c = ev.byId[id], p = ev.version(id);
-  if (S.tab === 'method') return `<p class="role">${esc(mm.doc || '')}</p><div class="formula">${esc(PC_FORMULA[id] || '')}</div>
+  if (S.tab === 'method') return `<p class="role">${esc(mm.doc || '')}</p>${formulaBlock(PC_FORMULA[id], {title: 'How it builds the portfolio'})}
     <div class="kv"><div><b>${esc(FAMN[mm.category] || '')}</b><span>family</span></div><div><b>${mm.uses_cmas ? 'Yes' : 'No'}</b><span>uses return forecasts</span></div><div><b style="font-size:14px">${esc(mm.reference || '')}</b><span>reference</span></div></div>
-    ${id === 'pc_researcher' && b.research ? `<p class="k" style="margin-top:14px;font-size:14px;color:var(--soft)">What the researcher proposed: <b style="color:var(--ink)">${esc(b.research.method_name)}</b> (${esc(b.research.reference)})</p><p class="excerpt">${esc(clip(b.research.objective, 500))}</p>` : ''}
+    ${id === 'pc_researcher' && b.research ? `<p class="k" style="margin-top:14px;font-size:14px;color:var(--soft)">What the researcher proposed: <b style="color:var(--ink)">${esc(b.research.method_name)}</b> (${esc(b.research.reference)})</p>${more(b.research.objective, 400)}` : ''}
     <div class="guard">${IC.shield}<span>A script computes these weights; the agent argues for them and can only change them by revising after peer review.</span></div>
-    <details class="more"><summary>The agent's case in ${esc(runName(S.runId))}</summary><p>${esc(clip(p.rationale, 1800))}</p></details>`;
+    <details class="more" open><summary>The agent's case in ${esc(runName(S.runId))}</summary>${more(p.rationale, 520, 'note')}</details>`;
   if (S.tab === 'io') return pair(fileCard('cma.json × 18', rows(b.cma.map(a => [short(a.asset), a.final_pct, GC[S.groupOf[a.asset]]]), {d: 1})) + fileCard('covariance.json', `<b>${esc(cap(b.covariance?.method))}</b>`),
     fileCard(`pc_proposal.json${p === c.revised ? ' (revised)' : ''}`, `<div style="width:170px;margin:auto">${donut(p.weights, {size: 170, thick: 24})}</div><div class="kv"><div><b>${pct(p.return_pct, 2)}</b><span>return</span></div><div><b>${pct(p.vol_pct, 2)}</b><span>volatility</span></div><div><b>${f(p.effective_n, 1)}</b><span>effective assets</span></div></div>${p.compliant ? '<div class="guard">' + IC.shield + '<span>Meets every policy limit on its own.</span></div>' : `<p class="note" style="color:var(--red);margin-top:8px">${(p.violations || []).map(esc).join('<br>')}</p>`}${weightRows(p.weights)}`));
   const got = b.committee.reviews.filter(r => r.reviewed === id && S.pc.has(r.reviewer));
   const votes = b.committee.ballots.filter(v => S.pc.has(v.voter)).map(v => [mname(v.voter), ballotPoints(v)[id] || 0]).filter(x => x[1]);
-  return pair(fileCard('Risk officer', `<div class="kv"><div><b>${f(c.risk.score, 2)}</b><span>risk score</span></div><div><b>${pct(c.risk.drawdown_pct, 1)}</b><span>backtest drawdown</span></div></div><ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--soft)">${(c.risk.key_risks || []).slice(0, 4).map(k => `<li>${esc(clip(k, 220))}</li>`).join('')}</ul>`)
-    + fileCard(`Reviews received · ${got.length}`, got.map(r => `<p style="font-size:13.5px;margin-top:6px"><b>${esc(mname(r.reviewer))}</b> <span class="chg ${r.score >= 0.5 ? 'up' : 'down'}">${f(r.score, 2)}</span><br><span class="note">${esc(clip((r.weaknesses || [])[0] || r.rationale, 240))}</span></p>`).join('') || '<p class="note">none</p>'),
+  return pair(fileCard('Risk officer', `<div class="kv"><div><b>${f(c.risk.score, 2)}</b><span>risk score</span></div><div><b>${pct(c.risk.drawdown_pct, 1)}</b><span>backtest drawdown</span></div></div><ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--soft)">${(c.risk.key_risks || []).map(k => `<li>${esc(k)}</li>`).join('')}</ul>`)
+    + fileCard(`Reviews received · ${got.length}`, got.map(r => `<p style="font-size:13.5px;margin-top:6px"><b>${esc(mname(r.reviewer))}</b> <span class="chg ${r.score >= 0.5 ? 'up' : 'down'}">${f(r.score, 2)}</span><br><span class="note">${esc((r.weaknesses || [])[0] || r.rationale || '')}</span></p>`).join('') || '<p class="note">none</p>'),
     fileCard(`Ballots · ${ev.tally.points[id] ?? 0} points · rank ${ev.tally.ranked.indexOf(id) + 1}`, votes.length ? rows(votes, {max: 5, d: 0, unit: '', c: 'var(--orange)'}) : '<p class="note">No voter ranked it.</p>') + (c.revised ? fileCard('Revision', dumbbells({...ev, tally: {...ev.tally, shortlist: [id]}})) : ''));
 }
 function renderSheet() {
@@ -624,27 +1107,40 @@ function renderSheet() {
   let title, c, icon, kind, tabs;
   if (s.kind === 'cand') { title = mname(s.id); c = FAM[famOf(s.id)] || 'var(--grey)'; icon = IC.pie; kind = 'llm'; tabs = [['method', 'Method'], ['io', 'In → Out'], ['judging', 'Judged by others']]; }
   else { const st = stageOf(s.id); title = AG[s.id].name; c = st ? st.c : 'var(--teal)'; icon = st ? IC[st.icon] : IC.data; kind = AG[s.id].kind;
-    tabs = [['method', 'Method'], ...(s.id === 'data' ? [] : [['io', 'In → Out']]), ...(['macro', 'cma_judge', 'covariance', 'cro', 'peer_review', 'vote', 'revision', 'cio', 'memo'].includes(s.id) ? [['judging', 'Judging']] : [])]; }
+    tabs = s.id === 'data'
+      ? [['method', 'Method'], ['series', '62 macro series'], ['assets', '18 asset classes']]
+      : [['method', 'Method'], ['io', 'In → Out'],
+        ...(['macro', 'cma_judge', 'covariance', 'cro', 'peer_review', 'vote', 'revision', 'cio', 'memo'].includes(s.id) ? [['judging', 'Judging']] : []),
+        ...(s.id === 'covariance' ? [['corr', 'Correlations']] : [])]; }
   if (!tabs.some(t => t[0] === S.tab)) S.tab = 'method';
   let body;
   if (s.kind === 'cand') body = candBody(s.id, ev);
-  else if (s.id === 'data') body = `<p class="role">Not an agent: the data every agent reads, through one store with an as-of date, so a historical run cannot see the future.</p><div class="kv"><div><b>62</b><span>FRED macro series, 8 with real-time vintages</span></div><div><b>18</b><span>asset classes, monthly from 1993</span></div><div><b>${esc(b.summary.as_of)}</b><span>as of</span></div></div><div class="guard">${IC.shield}<span>Licensed WRDS data is optional and never leaves the machine; every source has a public fallback.</span></div>`;
-  else body = S.tab === 'method' ? methodBody(s.id, ev) : S.tab === 'io' ? `<p class="tabhint">What it read, and what it wrote, in ${esc(runName(S.runId))}.</p>${ioBody(s.id, ev)}` : judgingBody(s.id, ev);
-  $('#sheet').innerHTML = `<div class="grab"></div><div class="sh-top"><span class="icon" style="--c:${c}">${icon}</span><div><h2 id="sheet-title">${esc(title)}</h2>${KIND_BADGE(kind)}${s.kind === 'agent' && s.id !== 'data' && !on(s.id) ? '<span class="badge" style="--c:var(--red)">switched off</span>' : ''}${s.kind === 'cand' && !S.pc.has(s.id) ? '<span class="badge" style="--c:var(--red)">not in your workflow</span>' : ''}</div><button class="close" aria-label="Close">✕</button></div>
+  else if (s.id === 'data') body = S.tab === 'series' ? seriesList() : S.tab === 'assets' ? assetList()
+    : `<p class="role">Not an agent: the data every agent reads, through one store with an as-of date, so a historical run cannot see the future.</p><div class="kv"><div><b>62</b><span>FRED macro series, 8 with real-time vintages</span></div><div><b>18</b><span>asset classes, monthly from 1993</span></div><div><b>${esc(b.summary.as_of)}</b><span>as of</span></div></div><div class="guard">${IC.shield}<span>Licensed WRDS data is optional and never leaves the machine; every source has a public fallback.</span></div><p class="note" style="margin-top:12px">The two tabs above list every series and every asset class by name. Tap any row to see what it measures and plot its history.</p>`;
+  else body = S.tab === 'method' ? methodBody(s.id, ev)
+    : S.tab === 'corr' ? corrMatrix()
+    : S.tab === 'io' ? `<p class="tabhint">What it read, and what it wrote, in ${esc(runName(S.runId))}.</p>${ioBody(s.id, ev)}`
+    : judgingBody(s.id, ev);
+  const back = S.stack.length ? `<button class="backbtn" type="button">${IC.back}<span>${esc(sheetTitle(S.stack[S.stack.length - 1]))}</span></button>` : '';
+  $('#sheet').innerHTML = `<div class="grab"></div>${back}<div class="sh-top"><span class="icon" style="--c:${c}">${icon}</span><div><h2 id="sheet-title">${esc(title)}</h2>${KIND_BADGE(kind)}${s.kind === 'agent' && s.id !== 'data' && !on(s.id) ? '<span class="badge" style="--c:var(--red)">switched off</span>' : ''}${s.kind === 'cand' && !S.pc.has(s.id) ? '<span class="badge" style="--c:var(--red)">not in your workflow</span>' : ''}</div><button class="close" aria-label="Close">✕</button></div>
     ${tabs.length > 1 ? `<div class="sh-seg" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${k === S.tab}" class="${k === S.tab ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>` : '<div style="height:14px"></div>'}
     <div>${body}</div>`;
   $('#sheet .close').onclick = closeSheet;
-  $('#sheet').querySelectorAll('[data-tab]').forEach(x => x.onclick = () => { S.tab = x.dataset.tab; renderSheet(); });
+  const bb = $('#sheet .backbtn'); if (bb) bb.onclick = backSheet;
+  bindMore($('#sheet'));
+  bindRefLists($('#sheet'));
+  $('#sheet').querySelectorAll('[data-tab]').forEach(x => x.onclick = () => { S.tab = x.dataset.tab; renderSheet(); $('#sheet').scrollTop = 0; });
+  $('#sheet').querySelectorAll('[data-gotab]').forEach(x => x.onclick = () => { S.tab = x.dataset.gotab; renderSheet(); $('#sheet').scrollTop = 0; });
   $('#sheet').querySelectorAll('[data-cand]').forEach(x => x.onclick = () => openSheet({kind: 'cand', id: x.dataset.cand}));
   $('#sheet').querySelectorAll('.tg[data-tech]').forEach(x => x.onclick = () => { setTech(x.dataset.tech); renderSheet(); });
   $('#sheet').querySelectorAll('.av').forEach(x => x.onclick = () => { const id = Object.keys(INIT).find(k => INIT[k] === x.textContent); if (id) openSheet({kind: 'cand', id}); });
   $('#sheet').querySelectorAll('[data-rv]').forEach(x => x.onclick = () => { const [r, c2] = x.dataset.rv.split('|'), q = b.committee.reviews.find(z => z.reviewer === r && z.reviewed === c2);
-    if (q) $('#rvtext').innerHTML = fileCard(`${mname(r)} reviews ${mname(c2)} · ${f(q.score, 2)}`, `<p class="note"><b>Strengths.</b> ${esc(clip((q.strengths || []).join(' '), 500))}</p><p class="note" style="margin-top:6px"><b>Weaknesses.</b> ${esc(clip((q.weaknesses || []).join(' '), 600))}</p>${(q.errors || []).length ? `<p class="note" style="margin-top:6px"><b>Technical errors.</b> ${esc(clip(q.errors.join(' '), 300))}</p>` : ''}`); });
+    if (q) $('#rvtext').innerHTML = fileCard(`${mname(r)} reviews ${mname(c2)} · ${f(q.score, 2)}`, `<p class="note"><b>Strengths.</b> ${esc((q.strengths || []).join(' '))}</p><p class="note" style="margin-top:6px"><b>Weaknesses.</b> ${esc((q.weaknesses || []).join(' '))}</p>${(q.errors || []).length ? `<p class="note" style="margin-top:6px"><b>Technical errors.</b> ${esc(q.errors.join(' '))}</p>` : ''}`); });
   const sw = $('#sw'); if (sw) sw.onchange = () => { toggleAgent(s.id, sw.checked); renderSheet(); };
 }
 $('#scrim').onclick = closeSheet;
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && S.sheet) closeSheet();
+  if (e.key === 'Escape' && S.sheet) { S.stack.length ? backSheet() : closeSheet(); return; }
   if (S.sheet || e.target.closest('input, select, textarea')) return;
   if (e.key === 'ArrowRight') go(S.step + 1);
   if (e.key === 'ArrowLeft') go(S.step - 1);
@@ -653,12 +1149,14 @@ document.addEventListener('keydown', e => {
 // ============================================================ render, routing, boot
 function render() {
   const ev = evaluate();
-  renderHero(); renderMap(); renderNow(ev); renderTransport(ev); renderRail(ev); renderDock(); renderBento(ev); renderWhatIf(ev);
+  hideTip();
+  renderHero(); renderMap(); renderNow(ev); renderTransport(ev); renderRail(ev); renderDock(); renderPolicy(ev); renderBento(ev); renderWhatIf(ev);
+  bindMore(document);
   if (S.sheet) renderSheet();
   $('#foot').textContent = `${runName(S.runId)} · as of ${S.b.summary.as_of} · every figure is read from the run’s own files${S.api ? ' and updates when a new run lands' : ''}.`;
 }
 const io = new IntersectionObserver(ents => { for (const e of ents) if (e.isIntersecting) document.querySelectorAll('.seg a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === `#${e.target.id}`)); }, {rootMargin: '-45% 0px -50% 0px'});
-['pipeline', 'stages', 'decide', 'whatif'].forEach(id => io.observe(document.getElementById(id)));
+['pipeline', 'stages', 'policy', 'decide', 'whatif'].forEach(id => io.observe(document.getElementById(id)));
 function route() {
   const h = location.hash.slice(1);
   let m = h.match(/^(sheet|judging|io)-([a-z_]+)$/);

@@ -1472,3 +1472,87 @@ with the run's blend before the repair (`Engine.baseline`, tested against the re
 
 The adviser deck (decision 75) follows the same ruling since 2026-12-07: 13 slides, without the
 out-of-sample slide, model cost, or any result made without the agents.
+
+### 80. One demonstration surface: the Showcase. The other three are removed — settled, 2026-12-16
+The owner's ruling, with the professor demo in view: present the Showcase and nothing else. Four
+surfaces was three too many to keep correct, and the other three carried the same figures through
+different code, so a fix in one (Sajal's memo-figure correction, decision 78's grounding panel) had
+to be made again in the others or they would disagree in front of an audience.
+
+Removed: `src/saa/viz/` and `saa-dashboard` (the Streamlit dashboard, with the `viz` extra and its
+streamlit and plotly dependencies), `saa-explorer` with `web/index.html`, `app.js` and `app.css`,
+and `saa-studio` with `web/studio.html`, `studio.js` and `studio.css`. Kept and now the only entry
+point: `saa-showcase`, served by the same `explorer/server.py` over the same `explorer/bundle.py`.
+`studio-engine.js` is renamed `engine.js` — it was never the Studio's, only first used there, and
+it is what reproduces a run's vote and statistics in the page. `tests/test_studio.py` and
+`tests/test_viz.py` became `tests/test_showcase.py`, which keeps the engine tests and adds one
+pinning the surface count, so a fourth page cannot reappear unnoticed. The Python package is still
+called `explorer`: renaming it moves every import for no gain.
+
+The same pass answered thirteen points of owner feedback on the page itself.
+
+**What it is called.** "Agent Studio" was the title of a surface that no longer exists. The page is
+now *Agentic Strategic Asset Allocation*, and the footer carries the authors — Sajal Kumar Goyla and
+Shambhawi Bhure — and the citation to Ang, Azimbayev & Kim (2026), with a sentence on what is
+replicated from the paper and what is ours.
+
+**The covariance score contradicted itself.** The panel showed one column, the out-of-sample
+forecast error, captioned "lower is better", and highlighted Ledoit-Wolf — which is fourth of five
+on it (0.380 against 0.346 for recent volatility). The display was wrong, not the choice. The five
+estimators finish within 0.039 of each other over 26 year-ends, which is not a real difference, so
+the agent's instruction is to fall back on stability, and Ledoit-Wolf has the best-conditioned
+matrix of the five (7,949 against recent volatility's 90,692, where a badly conditioned matrix is
+one the optimisers cannot invert without amplifying its own errors). None of that was on screen.
+The panel now shows every figure the agent was given — error with its rank, realised over forecast,
+stock-bond error, months, conditioning — and states the tie and the tie-break in words. Conditioning
+is not in the covariance contract (only the chosen matrix is saved), so `_estimator_table` reads it
+back from the run's own `reports/covariance.md`; without that file the page shows the rest.
+
+**The margins the runs are judged against.** A new *Policy* section draws every rule in
+`config/ips.yaml` as the margin it is: a track per measured limit with the permitted region shaded,
+the recommendation marked, and all fifteen candidates scattered behind it, plus the headroom in
+words. Volatility reads 8.00% with 0.00% of room — the CIO's repair lands exactly on the floor,
+which is worth seeing rather than inferring. Real return needs a deflator no run file records, so
+the bundle recomputes expected inflation over the CMA horizon (EXPINF3YR, 2.83% here) the way
+`check_compliance` does: 4.00% real against the CPI + 3% floor. Drawdown says "not re-tested for
+the blend" rather than drawing a figure it does not have. Beside the tracks: the five structural
+rules with why there are no weight limits, the benchmark and its rebalancing, and the three
+escalation triggers with whether each fired.
+
+**Formulas with their terms.** Every formula on the page — eleven agents, fifteen construction
+methods, eight ensembles — now carries what it says in words and a glossary of its symbols. A
+formula alone tells a trustee nothing, and this page is read by trustees.
+
+**Two diagrams overflowed.** Map labels are measured with the font the browser will draw and
+wrapped to two lines inside the box, so "Market & macro data" no longer runs out of it. The peer
+review ring placed its fifteen names radially, which collided near the top and bottom — "Max Sharpe"
+sat on "Market cap". Names now go to a label column on the side they face, one row each, spaced at
+least a line apart, with a leader back to the dot: collision is impossible by construction. A sweep
+of every element on the page in headless Chrome finds no other clipped or overflowing text.
+
+**Stage 2's halves were mixed up.** The Forecast methods panel drew the judged mark, which is the
+next stage's decision. It now shows only the candidate methods and the rule-based blend, and says
+the judges come next. The 18 judges legend drew its "judged" mark in grey while the strip drew it
+in blue; the legend now carries the colours the strip uses.
+
+**Getting back.** A sheet opened from a sheet — Max Sharpe from inside Portfolio agents — had no way
+back. Sheets now keep a trail, show "← Portfolio agents", and Escape steps back one level before it
+closes.
+
+**Reading on.** Every LLM narrative was cut at a fixed length with an ellipsis and no way to see the
+rest. They now open in place.
+
+**The data behind it.** The Market & macro data node gains two tabs listing all 62 FRED series,
+grouped as the macro agent scores them, and all 18 asset classes. Both are searchable, and a row
+expands to what it measures and a chart of its history (month ends from 1995, in the bundle, so
+nothing is fetched on expanding). The 28 series the macro agent does not score say why: they feed
+stage 2's forecasts instead.
+
+**The correlation matrix.** The unlabelled 18×18 grid gains a tab with both axes named, the asset
+groups colour-keyed, a figure in every cell, and the six most and least correlated pairs listed
+underneath.
+
+**Tooltips.** The page carried its detail in native `title` attributes, which appear after about a
+second — long enough that nobody discovered them. Tooltips are now the page's own, shown at once and
+following the pointer, read from the same `title` and SVG `<title>` the markup already carries, and
+mirrored into `aria-label` so screen readers keep them.

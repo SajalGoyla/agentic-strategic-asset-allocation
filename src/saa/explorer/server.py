@@ -1,8 +1,11 @@
-"""`saa-explorer`: serve the pipeline explorer locally, or export a static copy.
+"""`saa-showcase`: serve the Showcase locally, or export a static copy.
 
 Serving reads `results/` on every request (with a cache keyed on the files' timestamps), and the
 page polls `/api/signature`, so a run that finishes while the page is open appears on its own:
 no rebuild, no restart. `export` writes the same page with its data as files, for sharing.
+
+The Showcase is the project's only demonstration surface (decision 80). The Streamlit dashboard,
+the explorer and the Agent Studio were folded into it and removed.
 """
 
 from __future__ import annotations
@@ -65,7 +68,7 @@ class Explorer:
 
     def meta(self, live: bool) -> dict:
         return {
-            **static_bundle(self.config),
+            **static_bundle(self.config, store=self.store),
             "runs": list_runs(self.runs, rule_runs=self.rule_runs),
             "history": history_bundle(),
             "signature": signature(self.runs),
@@ -109,7 +112,7 @@ def handler(explorer: Explorer):
                     if bundle is None:
                         return self._send(404, b"no such run", "text/plain")
                     return self._json(bundle)
-                name = "index.html" if path in ("/", "", "/explorer.html") else path.lstrip("/")
+                name = "showcase.html" if path in ("/", "", "/index.html") else path.lstrip("/")
                 file = (WEB / name).resolve()
                 if file.parent != WEB.resolve() or not file.exists():
                     return self._send(404, b"not found", "text/plain")
@@ -126,8 +129,8 @@ def export(explorer: Explorer, out: Path) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     for f in WEB.iterdir():
         shutil.copy2(f, out / f.name)
-    # The studio links to the explorer by this name, here and when published.
-    shutil.copy2(WEB / "index.html", out / "explorer.html")
+    # A static host serves index.html at the root; the page itself is showcase.html.
+    shutil.copy2(WEB / "showcase.html", out / "index.html")
     data = out / "data"
     data.mkdir(exist_ok=True)
     meta = explorer.meta(live=False)
@@ -142,7 +145,7 @@ def export(explorer: Explorer, out: Path) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     utf8_output()
-    parser = argparse.ArgumentParser(prog="saa-explorer", description="The pipeline explorer")
+    parser = argparse.ArgumentParser(prog="saa-showcase", description="The SAA Showcase")
     parser.add_argument("command", nargs="?", default="serve", choices=["serve", "export"])
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true")
@@ -150,10 +153,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--all-runs", action="store_true", help="also show runs made without the LLM agents"
     )
-    parser.add_argument("--out", default="data/explorer-export", help="export: output folder")
-    parser.add_argument(
-        "--page", default="index.html", help="page to open: index.html (explorer) or studio.html"
-    )
+    parser.add_argument("--out", default="data/showcase-export", help="export: output folder")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)-7s %(name)s: %(message)s")
     config = load_config()
@@ -166,9 +166,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     server = ThreadingHTTPServer(("127.0.0.1", args.port), handler(explorer))
-    url = f"http://127.0.0.1:{args.port}/{'' if args.page == 'index.html' else args.page}"
+    url = f"http://127.0.0.1:{args.port}/"
     print(
-        f"saa-explorer: {url}  (reads {explorer.runs}; new runs appear on their own; Ctrl+C stops)"
+        f"saa-showcase: {url}  (reads {explorer.runs}; new runs appear on their own; Ctrl+C stops)"
     )
     if not args.no_browser:
         webbrowser.open(url)
@@ -177,16 +177,6 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         pass
     return 0
-
-
-def studio_main(argv: list[str] | None = None) -> int:
-    """`saa-studio`: the same server, opening the Agent Studio (decision 77)."""
-    return main([*(argv if argv is not None else sys.argv[1:]), "--page", "studio.html"])
-
-
-def showcase_main(argv: list[str] | None = None) -> int:
-    """`saa-showcase`: the same server, opening the visual Showcase (decision 78)."""
-    return main([*(argv if argv is not None else sys.argv[1:]), "--page", "showcase.html"])
 
 
 if __name__ == "__main__":

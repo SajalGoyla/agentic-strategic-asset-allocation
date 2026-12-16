@@ -56,11 +56,8 @@ uv run saa-run --as-of <d> --run-id <run> [--no-llm] [--cap-usd 8] [--from <stag
 uv run saa-backtest run --name <n> --start <d> --end <d> --every 6   # free runs at many dates
 uv run saa-backtest regimes|sensitivity ...  # regime stress test | policy-setting sensitivity
 uv run saa-backtest compare --name <n> --runs <run> <run>  # run-to-run variation (decision 72)
-uv run saa-dashboard                      # Streamlit dashboard (`uv sync --extra viz`)
-uv run saa-explorer [export]             # interactive explorer; live over results/ (decision 76)
-uv run saa-studio                         # Agent Studio: n8n-style workflow demo (decision 77)
-uv run saa-showcase                       # Showcase: the visual, Apple-style edition (decision 78)
-# the demo pages hide --no-llm runs unless --all-runs; names: config/run_names.yaml (decision 79)
+uv run saa-showcase [export]              # the one demonstration surface (decisions 78, 80)
+# it hides --no-llm runs unless --all-runs; names: config/run_names.yaml (decision 79)
 uv run saa-contracts                      # regenerate schemas/ after changing a contract
 ```
 
@@ -84,9 +81,9 @@ src/saa/
               ensemble/ · evaluation/ · stress/ · grounding/
   orchestrate.py  `saa-run`: every stage in order, resumable, one spend cap
   backtest.py     `saa-backtest`: free runs at many dates, regime and sensitivity tests
-  viz/            dashboard: loaders, Plotly figures, Streamlit app
-  explorer/       `saa-explorer`, `saa-studio`: run bundles, local server, web/ (HTML, CSS, JS,
-                  no build; studio-engine.js is the Studio's what-if arithmetic)
+  explorer/       `saa-showcase`: run bundles, local server, web/ (HTML, CSS, JS, no build;
+                  engine.js is the page's what-if arithmetic). The Streamlit dashboard, the
+                  explorer and the Agent Studio were folded into it and removed (decision 80).
   agents/     LLM agents: macro/ · cma_judge/ · covariance/ · pc/ · pc_researcher/ · cro/ ·
               peer_review/ · vote/
               revision/ · cio/

@@ -234,7 +234,7 @@ estimator.
 
 Each step lists the command and what to expect. No step needs an API key except 7.
 
-1. **Install.** `uv sync --extra viz` (Python ≥ 3.11; versions locked in `uv.lock`).
+1. **Install.** `uv sync` (Python ≥ 3.11; versions locked in `uv.lock`).
 2. **Data.** `uv run saa-data ingest`, then `uv run saa-data validate`: expect all checks to
    pass with one warning (USD EM debt history starts 1993-06). Without WRDS credentials the
    licensed links fall back to public proxies and the counts differ slightly.
@@ -254,8 +254,9 @@ Each step lists the command and what to expect. No step needs an API key except 
 7. **A paid run.** `uv run saa-agent llm-check`, then `uv run saa-run --as-of 2026-10-01
    --run-id claude5 --cap-usd 8` (about $5.50, 15-25 minutes). Compare with `claude3`: expect
    the same order of magnitude everywhere, not identical choices (§7).
-8. **The dashboard.** `uv run saa-dashboard`; every tab renders for `claude3`
-   (`tests/test_viz.py` checks this headlessly).
+8. **The dashboard.** `uv run saa-showcase`; it opens on the newest run and every section
+   renders (`tests/test_showcase.py` checks the page, its engine against a tracked run's own
+   vote and statistics, and the reference lists).
 9. **Provenance.** Any tracked run's headers list the dataset versions used
    (`header.provenance`) and every model call with its cost (`header.model_calls`);
    `DataStore(run_ids=...)` reloads those exact versions.
@@ -264,11 +265,13 @@ Each step lists the command and what to expect. No step needs an API key except 
 
 - **Presentation**: the 13-slide deck for the adviser, https://claude.ai/artifact/3u5rshFcMe1rt3bZU9P6Ni (source:
   `docs/presentation/professor-deck/`, decision 75); `docs/demo_script.md` for the live demo.
-- **Explorer**: `uv run saa-explorer`, the interactive view of the architecture and every run,
-  live over `results/` (decision 76); snapshot at https://claude.ai/artifact/KdfkA41wywwAV6QBLtGzac.
+- **Dashboard**: `uv run saa-showcase`, the interactive view of the architecture, the policy
+  and every run, live over `results/` (decisions 78 and 80). It is the only demonstration
+  surface: the Streamlit dashboard, the Explorer and the Agent Studio were removed on
+  2026-12-16.
 
 - **Commands**: `CLAUDE.md` (every stage), `README.md` (quickstart, backtests).
-- **Architecture**: `DESIGN.md`; decisions with their evidence: `docs/decisions.md` (78
+- **Architecture**: `DESIGN.md`; decisions with their evidence: `docs/decisions.md` (80
   entries); IPS: `docs/ips.md`; contracts: `docs/contracts.md`, `schemas/`.
 - **Code**: `src/saa/` (agents, skills, contracts, data, orchestration, backtest, viz);
   tests: `tests/` (all offline).

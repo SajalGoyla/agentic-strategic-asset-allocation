@@ -90,7 +90,7 @@ def test_the_server_serves_the_page_and_the_data_and_refuses_paths_outside(runs,
     base = f"http://127.0.0.1:{server.server_address[1]}"
     try:
         get = lambda p: urllib.request.urlopen(base + p, timeout=30)  # noqa: E731
-        assert b"Pipeline explorer" in get("/").read()
+        assert b"Agentic Strategic Asset Allocation" in get("/").read()
         meta = json.loads(get("/api/meta").read())
         assert meta["live"] and {r["id"] for r in meta["runs"]} >= {"claude4"}
         assert json.loads(get("/api/run/claude4").read())["summary"]["id"] == "claude4"
@@ -104,7 +104,7 @@ def test_the_server_serves_the_page_and_the_data_and_refuses_paths_outside(runs,
 
 def test_export_writes_a_static_copy(runs, tmp_path):
     out = export(offline(runs, tmp_path), tmp_path / "site")
-    assert (out / "index.html").exists() and (out / "app.js").exists()
+    assert (out / "index.html").exists() and (out / "showcase.js").exists()
     meta = json.loads((out / "data" / "meta.json").read_text(encoding="utf-8"))
     assert meta["live"] is False
     assert (out / "data" / "run-claude4.json").exists()

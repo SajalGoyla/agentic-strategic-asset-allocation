@@ -1,5 +1,11 @@
 # Demonstration and visualization: two templates, and a recommendation
 
+> **Superseded, 2026-12-16 (decision 80).** This document compared three surfaces while the
+> choice was open. The owner chose the Showcase; the Pipeline Explorer and the Agent Studio were
+> removed, along with the Streamlit dashboard. `uv run saa-showcase` is the only entry point, and
+> the commands and file names below no longer exist. Kept for the reasoning that led to the
+> choice; `docs/decisions.md` entry 80 records what was removed and what replaced it.
+
 Prof. Glasserman's brief (December 2026):
 
 > - a high-level diagram illustrating the overall process
