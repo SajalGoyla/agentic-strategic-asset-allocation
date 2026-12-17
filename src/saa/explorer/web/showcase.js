@@ -1212,8 +1212,7 @@ async function postJSON(u, body) {
   return r.json();
 }
 const STATUS_WORDS = {complete: 'finished', escalated: 'finished · the CIO escalated', partial: 'not finished'};
-async function renderRuns() {
-  const {runs} = await getJSON('api/runs');
+function drawRuns(runs) {
   $('#runs-list').innerHTML = runs.length ? runs.map(r => {
     const blocked = r.problems.length > 0;
     return `<div class="runrow" data-id="${esc(r.id)}">
@@ -1225,25 +1224,54 @@ async function renderRuns() {
     </div>`; }).join('') : '<p class="note">No runs on this computer yet.</p>';
   $('#runs-list').querySelectorAll('.runrow').forEach(row => {
     const id = row.dataset.id;
-    row.querySelector('[data-pub]').onchange = async e => { await saveRun(id, {publish: e.target.checked}); };
-    row.querySelector('[data-name]').onchange = async e => { await saveRun(id, {name: e.target.value}); };
+    row.querySelector('[data-pub]').onchange = e => saveRun(id, {publish: e.target.checked});
+    row.querySelector('[data-name]').onchange = e => saveRun(id, {name: e.target.value});
   });
 }
 async function saveRun(id, change) {
   const res = await postJSON('api/runs', {runs: {[id]: change}});
-  $('#runs-msg').textContent = res.ok ? 'Saved on this computer. Press Publish to update the website.' : res.message;
-  await renderRuns();
-  S.meta = await getJSON('api/meta'); fillPicker();
+  if (!res.ok) { $('#runs-msg').textContent = res.message; return; }
+  drawRuns(res.runs);
+  if (!S.job || S.job.state !== 'running') $('#runs-msg').textContent = 'Saved on this computer. Press Publish to update the website.';
+  // The picker's names come from the same list: update them in place rather than reloading
+  // everything the page knows, which takes seconds.
+  const byId = Object.fromEntries(res.runs.map(r => [r.id, r]));
+  for (const r of S.meta.runs) if (byId[r.id]) { r.name = byId[r.id].name; r.publish = byId[r.id].publish; }
+  fillPicker();
 }
-$('#manage').onclick = async () => { $('#runs-msg').textContent = ''; await renderRuns(); $('#runs-dlg').showModal(); };
+function drawJob(job) {
+  S.job = job;
+  const btn = $('#runs-publish'), msg = $('#runs-msg');
+  btn.disabled = job.state === 'running';
+  if (job.state === 'running') {
+    const steps = job.steps || [];
+    msg.innerHTML = `<span class="steps">${steps.map((t, i) => `<span class="${i < job.step ? 'done' : i === job.step ? 'now' : ''}">${i < job.step ? '✓' : i === job.step ? '●' : '○'} ${esc(t)}</span>`).join('')}</span><span class="fx">You can close this panel; publishing carries on.</span>`;
+  } else if (job.state === 'done') {
+    msg.innerHTML = `${esc(job.message)}${job.url ? ` <a href="${esc(job.url)}" target="_blank" rel="noopener">Follow it on GitHub</a>.` : ''}`;
+  } else if (job.state === 'failed') {
+    msg.textContent = `Not published: ${job.message}.`;
+  }
+}
+async function watchJob() {
+  for (;;) {
+    const job = await getJSON('api/publish');
+    drawJob(job);
+    if (job.state !== 'running') return;
+    await new Promise(r => setTimeout(r, 800));
+  }
+}
+$('#manage').onclick = async () => {
+  // Open at once, then fill: the list takes a moment to read.
+  $('#runs-list').innerHTML = '<p class="note">Reading the runs on this computer…</p>';
+  if (!S.job || S.job.state !== 'running') $('#runs-msg').textContent = '';
+  $('#runs-dlg').showModal();
+  const [list] = await Promise.all([getJSON('api/runs'), getJSON('api/publish').then(j => { if (j.state === 'running') { drawJob(j); watchJob(); } })]);
+  drawRuns(list.runs);
+};
 $('#runs-publish').onclick = async () => {
-  const btn = $('#runs-publish'); btn.disabled = true;
-  $('#runs-msg').textContent = 'Sending to GitHub… this takes up to a minute.';
-  try {
-    const res = await postJSON('api/publish', {});
-    $('#runs-msg').innerHTML = res.ok ? `${esc(res.message)}${res.url ? ` <a href="${esc(res.url)}" target="_blank" rel="noopener">Follow it on GitHub</a>.` : ''}` : `Not published: ${esc(res.message)}.`;
-  } catch (e) { $('#runs-msg').textContent = `Not published: ${e.message}`; }
-  btn.disabled = false;
+  const res = await postJSON('api/publish', {});
+  drawJob(res);
+  watchJob();
 };
 $('#run').onchange = async e => { const v = e.target.value; S.follow = v === '__latest'; closeSheet(); await switchRun(S.follow ? latestId() : v); };
 (async () => {

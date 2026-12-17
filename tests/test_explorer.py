@@ -12,9 +12,7 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 
 import pytest
-import yaml
 
-from saa.config import PROJECT_ROOT
 from saa.explorer.bundle import RUNS, list_runs, run_bundle, signature, static_bundle
 from saa.explorer.server import Explorer, export, handler
 
@@ -107,7 +105,21 @@ def test_the_server_serves_the_page_and_the_data_and_refuses_paths_outside(runs,
         server.shutdown()
 
 
-def test_export_writes_a_static_copy(runs, tmp_path):
+@pytest.fixture
+def own_names(tmp_path, monkeypatch):
+    """A names file of the test's own. The project's file is edited by the Runs panel, so a
+    test that read it would break whenever someone publishes (as #50 did)."""
+    path = tmp_path / "run_names.yaml"
+    path.write_text(
+        "claude-2022-01: {name: January 2022, publish: true}\n"
+        "claude4: October 2026, repeat run\n",  # a bare name never publishes
+        encoding="utf-8",
+    )
+    monkeypatch.setattr("saa.explorer.bundle.RUN_NAMES", path)
+    return path
+
+
+def test_export_writes_a_static_copy(runs, tmp_path, own_names):
     out = export(offline(runs, tmp_path), tmp_path / "site")
     assert (out / "index.html").exists() and (out / "showcase.js").exists()
     meta = json.loads((out / "data" / "meta.json").read_text(encoding="utf-8"))
@@ -115,15 +127,8 @@ def test_export_writes_a_static_copy(runs, tmp_path):
     assert (out / "data" / "run-claude-2022-01.json").exists()  # publish: true
 
 
-def test_an_export_ships_only_the_runs_marked_for_publication(runs, tmp_path):
-    """Running locally must not change the public page: a run is local until it is published.
-
-    The fixture holds claude4 (no `publish` key) and claude-2022-01 (`publish: true`).
-    """
-    names = yaml.safe_load((PROJECT_ROOT / "config" / "run_names.yaml").read_text("utf-8"))
-    assert names["claude-2022-01"]["publish"] is True
-    assert not isinstance(names["claude4"], dict)  # a bare name never publishes
-
+def test_an_export_ships_only_the_runs_marked_for_publication(runs, tmp_path, own_names):
+    """Running locally must not change the public page: a run is local until it is published."""
     out = export(offline(runs, tmp_path), tmp_path / "site")
     shipped = {p.stem[len("run-") :] for p in (out / "data").glob("run-*.json")}
     assert shipped == {"claude-2022-01"}, shipped

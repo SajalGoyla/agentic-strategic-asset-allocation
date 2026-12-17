@@ -1688,3 +1688,36 @@ website open in the same browser cannot publish.
 
 `Open Showcase.command` (Mac) and `Open Showcase.bat` (Windows) start it with a double-click.
 `docs/publishing.md` is the guide for the professor.
+
+## 86. Publishing: seconds not a minute, steps on screen, and never merged before its checks
+
+**2026-12-17.** The first real use of the Runs panel (decision 85) showed four problems.
+
+**It merged before its checks.** `gh pr merge --auto` on a branch with no required checks merges
+at once. The first publish (#50) reached `main` in seconds, its build then failed a test, and the
+website stayed on the old version. Publishing now asks auto-merge only when an active rule on
+`main` requires the `check` status. Otherwise the request waits for the owner, and the panel says
+so.
+
+**A test read the live names file.** The export test asserted that `claude4` in
+`config/run_names.yaml` was a bare name, and the panel rewrites that file. Tests now use a names
+file of their own.
+
+**It was slow, and silent.**
+- *Slow:* a temporary worktree checked out about 45 MB. The commit is now built in a temporary
+  index (`read-tree origin/main`, the switched-on run folders added from the working tree, the
+  merged names file hashed in, `commit-tree`) and pushed by hash. Nothing is checked out, and the
+  person's branch, index and files are untouched.
+- *Silent:* the publish now runs in the background, and the panel shows six named steps as they
+  pass. The panel opens at once and fills when its list arrives; a toggle redraws the panel and
+  the run picker from the reply instead of reloading everything the page knows (about 6 seconds).
+
+**A second publish opened a second request.** The newest publish carries every switched-on run, so
+it closes any earlier `publish/...` request still open.
+
+**After publishing, the computer could no longer pull.** Git refuses to pull over a local file
+that the pull would change, even an identical one, and after a publish the run folders and the
+names file are exactly that. `saa-showcase update`, which the launchers run first, sets such files
+aside only when they are byte-for-byte what `main` holds (line endings aside), then
+fast-forwards. Anything else, a differing file or local commits, stops the update with a
+sentence, and it only acts on the `main` branch.

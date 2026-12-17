@@ -53,6 +53,9 @@ class Explorer:
         self.lock = threading.Lock()
         self._store = None
         self._store_tried = False
+        from saa.explorer.publish import PublishJob
+
+        self.publishing = PublishJob()
 
     @property
     def store(self):
@@ -111,6 +114,8 @@ def handler(explorer: Explorer):
                     from saa.explorer.publish import runs_panel
 
                     return self._json({"runs": runs_panel(explorer.runs)})
+                if path == "/api/publish":
+                    return self._json(explorer.publishing.state)
                 if path.startswith("/api/run/"):
                     bundle = explorer.run(path.removeprefix("/api/run/"))
                     if bundle is None:
@@ -137,7 +142,7 @@ def handler(explorer: Explorer):
             return self.headers.get("X-SAA") == "1" and origin in (None, f"http://{host}")
 
         def do_POST(self):  # noqa: N802 - the http.server API
-            from saa.explorer.publish import PublishError, publish, update_settings
+            from saa.explorer.publish import PublishError, runs_panel, update_settings
 
             path = unquote(urlparse(self.path).path)
             if not self._trusted():
@@ -148,10 +153,12 @@ def handler(explorer: Explorer):
                 if path == "/api/runs":
                     with explorer.lock:
                         update_settings(payload.get("runs", {}), explorer.runs)
-                    return self._json({"ok": True})
+                    # The panel redraws from this; the page updates its picker from it too,
+                    # instead of reloading everything it knows (seconds, for a name).
+                    return self._json({"ok": True, "runs": runs_panel(explorer.runs)})
                 if path == "/api/publish":
-                    with explorer.lock:
-                        return self._json({"ok": True, **publish(explorer.runs)})
+                    # Runs in the background; the page polls GET /api/publish for each step.
+                    return self._json({"ok": True, **explorer.publishing.start(runs=explorer.runs)})
                 return self._send(404, b"not found", "text/plain")
             except (PublishError, ValueError) as exc:
                 return self._json({"ok": False, "message": str(exc)})
@@ -250,6 +257,13 @@ def main(argv: list[str] | None = None) -> int:
         "--runs", nargs="*", help="backfill: only these run ids (default: every run missing it)"
     )
     args = parser.parse_args(argv)
+    if args.command == "update":
+        # Before anything is imported from the project, so a launcher that runs this first and
+        # then serves runs the new code.
+        from saa.explorer.publish import update_checkout
+
+        print(f"Checking GitHub for updates: {update_checkout()}", flush=True)
+        return 0
     logging.basicConfig(level=logging.WARNING, format="%(levelname)-7s %(name)s: %(message)s")
     config = load_config()
     cache = Path(config.settings.data_dir) / "explorer_cache"

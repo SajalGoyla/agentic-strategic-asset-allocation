@@ -7,5 +7,6 @@ if ! command -v uv >/dev/null 2>&1; then
   read -r -p "Press Return to close."
   exit 1
 fi
+uv run saa-showcase update
 echo "Opening the Showcase in your browser. Keep this window open while you use it."
 uv run saa-showcase

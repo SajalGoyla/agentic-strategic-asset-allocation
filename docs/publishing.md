@@ -67,8 +67,15 @@ open it from Applications → Utilities → Terminal. Copy each line into it and
    - Click a name to rename it. Leave it empty for an automatic name such as "March 2027".
    - A run that cannot be published says why, for example if it did not finish.
 
-4. **Press Publish to the website.** After a minute the panel says it was sent, with a link to
-   follow it on GitHub. The website updates by itself a few minutes later.
+4. **Press Publish to the website.** The panel ticks off each step, which takes a few seconds,
+   and then gives a link to follow it on GitHub. The website updates by itself a few minutes
+   later, once GitHub's checks pass. You can close the panel while it works.
+
+Publishing again before the last one has gone live is fine: the new one includes every
+switched-on run, and replaces the earlier one.
+
+Double-clicking the launcher also brings your copy of the project up to date with GitHub first.
+It never overwrites anything you changed yourself; if it cannot update, the window says why.
 
 Switching runs on or off only changes this computer until you press Publish.
 
@@ -88,6 +95,7 @@ The website is built by `.github/workflows/site.yml` on every push to `main`, an
 pull request. A publish is a pull request from a `publish/...` branch. It merges by itself once the
 `check` job passes, provided:
 - *Settings → General → Allow auto-merge* is on;
-- `main` has a ruleset requiring the `check` status.
+- an **active** ruleset on `main` requires the `check` status.
 
-Without those, merge the pull request yourself. See decision 85.
+Without the ruleset, the publish waits for you to merge it. It does not merge at once, because
+then a broken publish could reach the website before its checks ran (decisions 85, 86).

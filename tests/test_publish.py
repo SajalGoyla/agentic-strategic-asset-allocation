@@ -69,17 +69,43 @@ def test_publishing_sends_the_chosen_runs_as_a_pull_request(tmp_path, monkeypatc
     names.write_text("claude4: {name: Mine, publish: true}\n", encoding="utf-8")
 
     real, calls = pub._run, []
+    guarded = {"on": False}
+    required = json.dumps(
+        [
+            {
+                "type": "required_status_checks",
+                "parameters": {"required_status_checks": [{"context": "check"}]},
+            }
+        ]
+    )
 
-    def fake(args, cwd, timeout=180):  # GitHub itself is not reachable from a test
+    def fake(args, cwd, timeout=180, **kw):  # GitHub itself is not reachable from a test
         if args[0] == "gh":
             calls.append(args[1:3])
-            return "https://github.com/o/r/pull/7" if args[1:3] == ["pr", "create"] else ""
-        return real(args, cwd, timeout)
+            if args[1:3] == ["pr", "create"]:
+                return "https://github.com/o/r/pull/7"
+            if args[1:3] == ["pr", "list"]:
+                return json.dumps(
+                    [
+                        {"number": 6, "headRefName": "publish/older"},
+                        {"number": 5, "headRefName": "feature/x"},
+                    ]
+                )
+            if args[1] == "api":
+                return required if guarded["on"] else "[]"
+            return ""
+        return real(args, cwd, timeout, **kw)
 
     monkeypatch.setattr(pub, "_run", fake)
-    out = pub.publish(runs, repo, names)
+    steps = []
+    out = pub.publish(runs, repo, names, progress=steps.append)
     assert out["status"] == "sent" and out["url"].endswith("/pull/7")
-    assert ["pr", "merge"] in calls
+    assert steps == list(range(len(pub.STEPS)))
+    # main does not require the check: no auto-merge, which GitHub would do at once (#50).
+    assert ["pr", "merge"] not in calls and "owner to merge" in out["message"]
+    # The earlier publish still waiting is replaced; other pull requests are left alone.
+    closes = [c for c in calls if c == ["pr", "close"]]
+    assert len(closes) == 1
     branch = next(
         b
         for b in subprocess.run(
@@ -111,6 +137,60 @@ def test_publishing_sends_the_chosen_runs_as_a_pull_request(tmp_path, monkeypatc
         "publish/"
         not in subprocess.run(["git", "branch"], cwd=repo, capture_output=True, text=True).stdout
     )
+
+    # With the check required, the request is set to merge itself once it passes.
+    guarded["on"] = True
+    names.write_text("claude4: {name: Mine again, publish: true}\n", encoding="utf-8")
+    calls.clear()
+    out = pub.publish(runs, repo, names)
+    assert ["pr", "merge"] in calls and "by itself" in out["message"]
+
+    # GitHub merges it; this computer's copy, holding the same files, still updates.
+    _git("fetch", "origin", cwd=repo)
+    latest = subprocess.run(
+        [
+            "git",
+            "for-each-ref",
+            "--sort=-refname",
+            "--format=%(refname:short)",
+            "refs/remotes/origin/publish/",
+        ],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+    ).stdout.split()[0]
+    _git("push", "origin", f"{latest}:main", cwd=repo)
+    monkeypatch.setattr(pub, "_run", real)
+    assert pub.update_checkout(repo) == "updated"
+    assert (
+        subprocess.run(
+            ["git", "status", "--porcelain"], cwd=repo, capture_output=True, text=True
+        ).stdout.strip()
+        == ""
+    )
+
+
+def test_an_update_never_overwrites_a_local_change(tmp_path):
+    if shutil.which("git") is None:
+        pytest.skip("git not installed")
+    origin = tmp_path / "origin.git"
+    _git("init", "--bare", "-b", "main", str(origin), cwd=tmp_path)
+    a, b = tmp_path / "a", tmp_path / "b"
+    for d in (a, b):
+        _git("clone", str(origin), str(d), cwd=tmp_path)
+        _git("config", "user.name", "T", cwd=d)
+        _git("config", "user.email", "t@example.com", cwd=d)
+    (a / "f.txt").write_text("one\n", encoding="utf-8")
+    _git("add", ".", cwd=a)
+    _git("commit", "-m", "1", cwd=a)
+    _git("push", "origin", "main", cwd=a)
+    _git("pull", "origin", "main", cwd=b)
+    (a / "f.txt").write_text("two\n", encoding="utf-8")
+    _git("commit", "-am", "2", cwd=a)
+    _git("push", "origin", "main", cwd=a)
+    (b / "f.txt").write_text("mine\n", encoding="utf-8")
+    assert "differs" in pub.update_checkout(b)
+    assert (b / "f.txt").read_text(encoding="utf-8") == "mine\n"
 
 
 def test_nothing_switched_on_is_refused_before_touching_git(tmp_path):
