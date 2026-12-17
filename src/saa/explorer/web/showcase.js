@@ -917,20 +917,34 @@ function limitTrack(lim, read) {
     <p class="fx">Source: ${esc(lim.source)}. Small dots are the ${read.all.filter(([, v]) => num(v)).length} candidate portfolios; the line is the recommendation.</p>
   </div>`;
 }
-// Which IPS this run was judged by, and whether the policy file has moved on since. Editing the
-// IPS changes which candidates pass, so a run can only be re-judged by re-running it.
+// Which IPS this run was judged by. Two cases that read very differently: a run with its own
+// snapshot shows its own limits and is simply correct, whatever config/ips.yaml says since; a run
+// from before snapshots shows today's file, which may not be what it was judged by. Only the
+// second is a warning, so only the second is styled as one.
 function ipsProvenance(pol) {
   const pv = pol.provenance;
   if (!pv) return '';
-  const frozen = pv.source === 'run';
-  const where = frozen
-    ? 'Frozen into the run folder when it was built, so this is the policy it was actually judged by.'
-    : 'Read from config/ips.yaml — this run predates policy snapshots.';
-  if (pv.matches_config) return `<p class="fx ipsprov">${esc(where)} Your policy file still matches.</p>`;
-  const a = pv.version == null ? 'an unrecorded version' : `v${f(pv.version, 1)}`;
-  return `<p class="fx ipsprov drift"><b>The policy file has changed.</b> This run was built under
-    ${esc(a)}; config/ips.yaml is now v${f(pv.config_version, 1)}. ${esc(frozen ? 'The limits below are the run\'s own.' : 'The limits below are the current file, so they may not be what this run was judged by.')}
-    Re-run the pipeline to judge it against the new policy.</p>`;
+  const mine = pv.version == null ? null : `v${f(pv.version, 1)}`;
+  const cfg = pv.config_version == null ? null : `v${f(pv.config_version, 1)}`;
+  if (pv.source === 'run') {
+    const since =
+      pv.matches_config || !cfg
+        ? ''
+        : ` config/ips.yaml now holds ${cfg}; these limits are unaffected by that.`;
+    const which = mine ? `, ${esc(mine)},` : '';
+    return `<p class="fx ipsprov">These are the limits this run was judged by${which}
+      frozen into the run folder when it was built.${esc(since)}</p>`;
+  }
+  if (pv.matches_config) {
+    const still = mine
+      ? `which still holds ${esc(mine)}, the version the run recorded`
+      : 'which still matches the version the run recorded';
+    return `<p class="fx ipsprov">This run was made before policy snapshots. The limits below come
+      from config/ips.yaml, ${still}.</p>`;
+  }
+  return `<p class="fx ipsprov drift"><b>These limits are not this run's own.</b> It recorded
+    ${mine ? esc(mine) : 'no policy version'} and left no snapshot, so what you see is
+    config/ips.yaml as it stands today${cfg ? `, ${esc(cfg)}` : ''}.</p>`;
 }
 
 function renderPolicy(ev) {
