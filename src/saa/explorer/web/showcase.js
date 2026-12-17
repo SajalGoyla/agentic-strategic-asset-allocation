@@ -266,7 +266,7 @@ async function getJSON(u) { const r = await fetch(u, {cache: 'no-store'}); if (!
 async function loadMeta() {
   try { S.meta = await getJSON('api/meta'); S.api = true; } catch (e) { S.meta = await getJSON('data/meta.json'); S.api = false; }
   S.groupOf = Object.fromEntries(S.meta.assets.map(a => [a.id, a.group]));
-  S.sig = S.meta.signature; $('#live').hidden = !S.api;
+  S.sig = S.meta.signature; $('#live').hidden = !S.api; $('#manage').hidden = !S.api;
 }
 async function loadRun(id) { if (!S.cache[id]) S.cache[id] = await getJSON(S.api ? `api/run/${encodeURIComponent(id)}` : `data/run-${encodeURIComponent(id)}.json`); return S.cache[id]; }
 const latestId = () => (S.meta.runs.find(r => r.status === 'complete') || S.meta.runs[0])?.id;
@@ -555,7 +555,7 @@ function assetList() {
         <div><p class="fx-h">In the universe</p><p class="note">${esc(a.name)}, held through ${a.ticker ? `<b>${esc(a.ticker)}</b>` : 'its index'}${a.inception ? ` (listed ${esc(a.inception)})` : ''}. Months before the ETF existed are spliced from public proxies — index, mutual-fund or synthetic bond returns — ordered by measured tracking error against it.${a.cash_like ? ' Treated as cash-like, so the methods that weight by risk alone build without it.' : ''}</p></div>
         <div><p class="fx-h">In this run</p><div class="kv tight">${num(cma[a.id]?.final_pct) ? `<div><b>${pct(cma[a.id].final_pct, 2)}</b><span>judged return</span></div>` : ''}${num(vols[a.id]) ? `<div><b>${pct(vols[a.id], 1)}</b><span>volatility</span></div>` : ''}${num(cagr) ? `<div><b>${pct(cagr, 1)}</b><span>realised, ${f(yrs, 0)}y</span></div>` : ''}<div><b>${num(S.b.cio?.weights?.[a.id]) ? pct(100 * S.b.cio.weights[a.id], 1) : '0.0%'}</b><span>in the recommendation</span></div></div></div>
       </div>${spark(cum, a.start, {c: GC[a.group], fmt: v => `${f(v, v >= 10 ? 0 : 1)}×`})}
-      <p class="fx">Growth of $1 from ${esc(a.start || '–')}, month-end, total return.</p>`,
+      <p class="fx">Growth of $1 from ${esc(a.start || '–')}, month-end, total return, from public sources only. The run's own statistics also draw on licensed CRSP history, which may not be published, so early years here can differ slightly from what the agents saw.</p>`,
     };
   })]).filter(([, v]) => v.length);
   return `<p class="tabhint">The complete investment universe — every agent builds from these and only these. The figure on the right is this run's judged expected return.</p>
@@ -1196,6 +1196,7 @@ const io = new IntersectionObserver(ents => { for (const e of ents) if (e.isInte
 ['pipeline', 'stages', 'policy', 'decide', 'whatif'].forEach(id => io.observe(document.getElementById(id)));
 function route() {
   const h = location.hash.slice(1);
+  if (h === 'runs' && S.api) { $('#manage').click(); return; }
   let m = h.match(/^(sheet|judging|io)-([a-z_]+)$/);
   if (m && AG[m[2]]) { openSheet({kind: 'agent', id: m[2], tab: m[1] === 'sheet' ? 'method' : m[1]}); return; }
   m = h.match(/^whatif-([1-4])$/);
@@ -1203,6 +1204,47 @@ function route() {
   m = h.match(/^step-(\d{1,2})$/);
   if (m) { go(+m[1] - 1); document.getElementById('pipeline').scrollIntoView(); }
 }
+// ============================================================ runs on the website (local only)
+// The page talks to its own server on this computer; the published copy has no server and
+// never shows the button (decision 85).
+async function postJSON(u, body) {
+  const r = await fetch(u, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-SAA': '1'}, body: JSON.stringify(body)});
+  return r.json();
+}
+const STATUS_WORDS = {complete: 'finished', escalated: 'finished · the CIO escalated', partial: 'not finished'};
+async function renderRuns() {
+  const {runs} = await getJSON('api/runs');
+  $('#runs-list').innerHTML = runs.length ? runs.map(r => {
+    const blocked = r.problems.length > 0;
+    return `<div class="runrow" data-id="${esc(r.id)}">
+      <label class="switch" title="${blocked ? 'cannot be published' : 'show on the website'}"><input type="checkbox" data-pub ${r.publish && !blocked ? 'checked' : ''} ${blocked ? 'disabled' : ''} aria-label="Show ${esc(r.name)} on the website"><i></i></label>
+      <input type="text" data-name value="${esc(r.name)}" maxlength="80" aria-label="Name of run ${esc(r.id)}">
+      <span class="fx">${r.publish && !blocked ? 'on the website' : 'this computer only'}</span>
+      <span class="sub">as of ${esc(r.as_of || '–')} · ${esc(STATUS_WORDS[r.status] || r.status)} · folder ${esc(r.id)}</span>
+      ${blocked ? `<span class="why">Cannot be published: ${esc(r.problems[0])}.</span>` : ''}
+    </div>`; }).join('') : '<p class="note">No runs on this computer yet.</p>';
+  $('#runs-list').querySelectorAll('.runrow').forEach(row => {
+    const id = row.dataset.id;
+    row.querySelector('[data-pub]').onchange = async e => { await saveRun(id, {publish: e.target.checked}); };
+    row.querySelector('[data-name]').onchange = async e => { await saveRun(id, {name: e.target.value}); };
+  });
+}
+async function saveRun(id, change) {
+  const res = await postJSON('api/runs', {runs: {[id]: change}});
+  $('#runs-msg').textContent = res.ok ? 'Saved on this computer. Press Publish to update the website.' : res.message;
+  await renderRuns();
+  S.meta = await getJSON('api/meta'); fillPicker();
+}
+$('#manage').onclick = async () => { $('#runs-msg').textContent = ''; await renderRuns(); $('#runs-dlg').showModal(); };
+$('#runs-publish').onclick = async () => {
+  const btn = $('#runs-publish'); btn.disabled = true;
+  $('#runs-msg').textContent = 'Sending to GitHub… this takes up to a minute.';
+  try {
+    const res = await postJSON('api/publish', {});
+    $('#runs-msg').innerHTML = res.ok ? `${esc(res.message)}${res.url ? ` <a href="${esc(res.url)}" target="_blank" rel="noopener">Follow it on GitHub</a>.` : ''}` : `Not published: ${esc(res.message)}.`;
+  } catch (e) { $('#runs-msg').textContent = `Not published: ${e.message}`; }
+  btn.disabled = false;
+};
 $('#run').onchange = async e => { const v = e.target.value; S.follow = v === '__latest'; closeSheet(); await switchRun(S.follow ? latestId() : v); };
 (async () => {
   try {

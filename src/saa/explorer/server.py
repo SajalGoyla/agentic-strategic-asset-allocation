@@ -107,6 +107,10 @@ def handler(explorer: Explorer):
                     return self._json({"signature": signature(explorer.runs)})
                 if path == "/api/meta":
                     return self._json(explorer.meta(live=True))
+                if path == "/api/runs":
+                    from saa.explorer.publish import runs_panel
+
+                    return self._json({"runs": runs_panel(explorer.runs)})
                 if path.startswith("/api/run/"):
                     bundle = explorer.run(path.removeprefix("/api/run/"))
                     if bundle is None:
@@ -121,6 +125,40 @@ def handler(explorer: Explorer):
                 log.exception("explorer: %s failed", path)
                 return self._send(500, str(exc).encode("utf-8"), "text/plain")
 
+        def _trusted(self) -> bool:
+            """Only this page may change settings or publish.
+
+            The server listens on 127.0.0.1, but any website open in the same browser can still
+            send it a form. A custom header cannot be sent cross-site without a CORS preflight,
+            which this server never answers, and the Origin must be this server's own.
+            """
+            host = self.headers.get("Host", "")
+            origin = self.headers.get("Origin")
+            return self.headers.get("X-SAA") == "1" and origin in (None, f"http://{host}")
+
+        def do_POST(self):  # noqa: N802 - the http.server API
+            from saa.explorer.publish import PublishError, publish, update_settings
+
+            path = unquote(urlparse(self.path).path)
+            if not self._trusted():
+                return self._send(403, b"forbidden", "text/plain")
+            try:
+                length = min(int(self.headers.get("Content-Length") or 0), 1_000_000)
+                payload = json.loads(self.rfile.read(length) or b"{}")
+                if path == "/api/runs":
+                    with explorer.lock:
+                        update_settings(payload.get("runs", {}), explorer.runs)
+                    return self._json({"ok": True})
+                if path == "/api/publish":
+                    with explorer.lock:
+                        return self._json({"ok": True, **publish(explorer.runs)})
+                return self._send(404, b"not found", "text/plain")
+            except (PublishError, ValueError) as exc:
+                return self._json({"ok": False, "message": str(exc)})
+            except Exception as exc:  # noqa: BLE001 - report, keep serving
+                log.exception("showcase: %s failed", path)
+                return self._json({"ok": False, "message": f"Something went wrong: {exc}"})
+
     return Handler
 
 
@@ -129,14 +167,25 @@ def export(explorer: Explorer, out: Path) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     for f in WEB.iterdir():
         shutil.copy2(f, out / f.name)
-    # A static host serves index.html at the root; the page itself is showcase.html.
-    shutil.copy2(WEB / "showcase.html", out / "index.html")
+    # A static host serves index.html at the root; the page itself is showcase.html. The public
+    # copy asks search engines not to list it: anyone with the link may read it, but it is
+    # shared, not advertised (decision 85).
+    page = (WEB / "showcase.html").read_text(encoding="utf-8")
+    page = page.replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1)
+    for name in ("index.html", "showcase.html"):
+        (out / name).write_text(page, encoding="utf-8")
+    # GitHub Pages would otherwise run the folder through Jekyll.
+    (out / ".nojekyll").write_text("", encoding="utf-8")
     data = out / "data"
     data.mkdir(exist_ok=True)
     meta = explorer.meta(live=False)
     # Only published runs leave the machine. `--all-runs` overrides it for a private export.
     if not explorer.rule_runs:
         meta["runs"] = [r for r in meta["runs"] if r.get("publish")]
+        unfinished = [r["id"] for r in meta["runs"] if r["status"] not in ("complete", "escalated")]
+        if unfinished:
+            print(f"  not publishing unfinished runs: {', '.join(unfinished)}", flush=True)
+            meta["runs"] = [r for r in meta["runs"] if r["id"] not in unfinished]
     if not meta["runs"]:
         print("  no run is marked `publish: true` in config/run_names.yaml", flush=True)
     (data / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
