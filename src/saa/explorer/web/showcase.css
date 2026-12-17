@@ -293,3 +293,210 @@ mark.no{background:color-mix(in srgb,var(--orange) 22%,transparent);color:inheri
 .sheet .row{grid-template-columns:140px minmax(0,1fr) 54px}
 .bx .row{grid-template-columns:126px minmax(0,1fr) 48px}
 .neu{color:var(--soft);background:var(--card2)}
+
+/* ---------- the clarity pass of 2026-12-16 ----------
+   Added: tooltips of our own (the native ones waited a second, so nobody discovered them),
+   read-more for the LLM narratives, explained formulas, the covariance evidence table, a
+   labelled correlation matrix, the two reference lists, back navigation in sheets, and the
+   credits. Everything reuses the tokens at the top of this file; no new colours. */
+
+/* nav mark: the full project name, trimmed as the window narrows */
+.mark{display:inline-flex;gap:6px;align-items:baseline;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(46vw,420px)}
+.mark b{font-weight:700}
+@media (max-width:1040px){.mark{font-size:15px;max-width:min(38vw,260px)}}
+
+/* tooltips: ours, shown at once */
+.tip{position:fixed;left:0;top:0;z-index:60;max-width:min(320px,80vw);background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.4;padding:7px 10px;border-radius:9px;box-shadow:var(--shadow-up);pointer-events:none;opacity:0;transition:opacity .08s ease-out;will-change:transform}
+.tip.in{opacity:.97}
+@media (prefers-reduced-motion:reduce){.tip{transition:none}}
+[title],[data-tip]{cursor:help}
+.mnode[data-tip],.bx [data-tip],button[data-tip],.tg[data-tip],[data-rv][data-tip]{cursor:pointer}
+
+/* read more */
+.morewrap{margin-top:8px}
+.morewrap .excerpt,.morewrap .note{margin-top:0}
+.morebtn{display:inline-flex;align-items:center;gap:4px;margin-top:6px;border:0;background:none;color:var(--accent);font:inherit;font-size:13.5px;cursor:pointer;padding:4px 0;min-height:28px}
+.morebtn .chev{display:inline-flex;transition:transform .2s}
+.morebtn .chev svg{width:14px;height:14px}
+.morebtn.up .chev{transform:rotate(180deg)}
+.morebtn:hover{text-decoration:underline}
+
+/* a formula, what it says, and its terms */
+.fx-block{margin:14px 0}
+.fx-h{font-size:12.5px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.fx-block .formula{margin:6px 0 8px;max-width:100%}
+.fx-says{font-size:15px;line-height:1.5;color:var(--ink);max-width:62ch}
+details.terms{margin-top:8px}
+.terms-dl{margin:8px 0 0;display:grid;gap:9px}
+.terms-dl div{display:grid;grid-template-columns:minmax(76px,auto) minmax(0,1fr);gap:4px 14px;align-items:baseline}
+.terms-dl dt{font:500 13px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--ink);background:var(--card2);border-radius:7px;padding:3px 7px;justify-self:start;overflow-wrap:anywhere}
+.terms-dl dd{margin:0;font-size:13.5px;line-height:1.45;color:var(--soft)}
+@media (max-width:600px){.terms-dl div{grid-template-columns:minmax(0,1fr)}}
+
+/* back out of a sheet opened from a sheet */
+.backbtn{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--card2);color:var(--accent);font:inherit;font-size:13.5px;font-weight:500;border-radius:99px;padding:6px 14px 6px 10px;margin-bottom:10px;cursor:pointer;min-height:34px;max-width:100%}
+.backbtn svg{width:15px;height:15px;flex:none}
+.backbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.backbtn:hover{background:var(--accent-2)}
+.linkbtn{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--accent);font:inherit;font-size:13.5px;cursor:pointer;padding:4px 0;min-height:28px;align-self:flex-start}
+.linkbtn svg{width:15px;height:15px}
+.linkbtn:hover{text-decoration:underline}
+
+/* tables: the covariance evidence */
+.tblwrap{overflow-x:auto;margin:4px 0 2px}
+.tbl{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums;min-width:540px}
+.tbl th,.tbl td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl thead th{font-size:11.5px;font-weight:600;color:var(--soft);text-align:right;vertical-align:bottom;border-bottom-width:1.5px}
+.tbl th[scope=row],.tbl thead th:first-child{text-align:left;font-weight:600;color:var(--ink)}
+.tbl tbody tr.pick{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.tbl tbody tr.pick th[scope=row]{color:var(--accent)}
+.tbl .tag{display:inline-block;margin-left:8px;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);border-radius:99px;padding:2px 7px;vertical-align:1px}
+.tbl .rk{display:inline-block;margin-left:7px;font-style:normal;font-size:11px;color:var(--faint)}
+.tbl .cbar{height:3px;border-radius:2px;background:var(--line);margin-top:4px;overflow:hidden}
+.tbl .cbar i{display:block;height:100%;border-radius:2px}
+.callout{background:var(--card2);border-radius:16px;padding:14px 16px;margin-top:12px;border-left:3px solid var(--accent)}
+.callout b{font-size:14px}
+.callout p{font-size:13.5px;line-height:1.5;color:var(--soft);margin-top:6px;max-width:72ch}
+
+/* the labelled correlation matrix */
+.mx.corr span{height:26px;font-size:10px}
+.mx.corr .vh{height:116px;border-top:2px solid var(--g,transparent);padding-bottom:3px}
+.mx.corr .lab{border-left:3px solid var(--g,transparent);padding-left:7px;font-size:11.5px}
+.mx.corr .diag{background:var(--line);color:var(--faint)}
+.files.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:700px){.files.two{grid-template-columns:minmax(0,1fr)}}
+
+/* the reference lists: 62 series, 18 asset classes */
+.reflist{display:grid;gap:4px}
+.searchbox{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:0 12px;margin-bottom:10px;position:sticky;top:0;z-index:2}
+.searchbox svg{width:16px;height:16px;color:var(--faint);flex:none}
+.searchbox input{flex:1;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;padding:11px 0;min-width:0}
+.searchbox input:focus{outline:none}
+.searchbox .count{font-size:12px;color:var(--faint);white-space:nowrap;flex:none}
+.grp{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}
+.grp span{font-weight:400;letter-spacing:0;text-transform:none;color:var(--faint)}
+.grp::after{content:"";flex:1;height:1px;background:var(--line)}
+.refrows{display:grid;gap:4px}
+.refrow{border-radius:13px;overflow:hidden;background:var(--card2)}
+.refrow.open{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.refhead{display:grid;grid-template-columns:9px minmax(0,1.35fr) minmax(0,.9fr) auto 16px;gap:10px;align-items:center;width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:9px 12px;cursor:pointer;min-height:44px}
+.refhead:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.rdot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.rname{font-size:14px;font-weight:500;line-height:1.25;overflow:hidden;text-overflow:ellipsis}
+.rname i{display:block;font-style:normal;font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.rmeta{font-size:12px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rval{font-size:13.5px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.rval b{font-weight:600}
+.rval .pos{color:var(--green)}
+.rval .neg{color:var(--orange)}
+.refhead .chev{color:var(--faint);display:inline-flex;transition:transform .2s}
+.refhead .chev svg{width:16px;height:16px}
+.refrow.open .chev{transform:rotate(180deg);color:var(--accent)}
+.refbody{padding:4px 14px 14px;display:grid;gap:10px}
+.refgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.refgrid .note{font-size:13.5px;line-height:1.5;margin-top:5px}
+.kv.tight{gap:8px}
+.kv.tight div{padding:8px 10px}
+.kv.tight b{font-size:15px}
+@media (max-width:760px){.refgrid{grid-template-columns:minmax(0,1fr)}.refhead{grid-template-columns:9px minmax(0,1fr) auto 16px}.refhead .rmeta{display:none}}
+.spark{width:100%;height:auto;display:block;background:var(--card);border-radius:12px;padding:6px 2px}
+
+/* the strip legend now carries the colours the strip draws */
+/* The ring sizes itself from its labels, so the wrapper only caps how wide it may grow and lets
+   height follow the viewBox. Never give it a fixed height: that letterboxes the drawing. */
+.ringwrap{max-width:640px;margin:16px auto 18px}
+.ringwrap.tile{max-width:none;margin:2px 0 0;flex:1;display:grid;place-items:center}
+.ringwrap svg{width:100%;height:auto;display:block;overflow:visible}
+.strip-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:7px}
+.strip-key span{display:inline-flex;align-items:center;gap:5px}
+.strip-key i{font-style:normal;font-size:13px;line-height:1}
+
+/* credits and the citation */
+.credits{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,.75fr) minmax(0,1.5fr);gap:28px;padding-bottom:22px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.cred-k{font-size:11.5px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
+.cred-v{font-size:16px;font-weight:600;color:var(--ink);margin-top:4px;letter-spacing:-.01em}
+.cred-s{font-size:13px;line-height:1.5;color:var(--soft);margin-top:5px;max-width:64ch}
+.cred-s cite{font-style:italic}
+@media (max-width:980px){.credits{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}}
+@media (max-width:760px){.credits{grid-template-columns:minmax(0,1fr);gap:18px}}
+/* Each author on one row: name, then the two links. The links carry a title, so the page's own
+   tooltip shows the address on hover without the browser's delay. */
+.people{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:5px}
+.people li{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.people .pn{font-size:15.5px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.soc{display:inline-flex;gap:5px}
+.ico{display:grid;place-items:center;width:25px;height:25px;border-radius:7px;color:var(--faint);
+  border:1px solid var(--line);transition:color .12s,border-color .12s,background .12s}
+.ico svg{width:14px;height:14px;display:block}
+.ico:hover,.ico:focus-visible{color:var(--accent);border-color:var(--accent);background:var(--card2);outline:none}
+.pl{color:inherit;text-decoration:none;border-bottom:1px solid var(--line);transition:color .12s,border-color .12s}
+.pl:hover,.pl:focus-visible{color:var(--accent);border-color:var(--accent);outline:none}
+
+/* overflow fixes found while checking the rest of the page */
+.mx .vh{height:150px}
+.stat .big{white-space:normal;overflow-wrap:anywhere}
+.tile h3{overflow-wrap:anywhere}
+.kv b{overflow-wrap:anywhere}
+.dk,.tg b{overflow-wrap:anywhere}
+.pillv{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.bx h3{overflow-wrap:anywhere}
+
+/* ---------- the policy panel: every IPS rule as the margin it is ---------- */
+.policy{display:grid;gap:16px}
+.polcard{padding:22px 24px}
+.pol-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.pol-top h3{font-size:24px;font-weight:600;margin-top:3px}
+.pol-top .note{font-size:14px;line-height:1.5;color:var(--soft);margin-top:8px;max-width:76ch}
+.pol-score{text-align:right}
+.pol-score .big{font-size:30px;font-weight:700;letter-spacing:-.02em}
+.pol-score .big.ok{color:var(--green)}
+.pol-score .big.no{color:var(--red)}
+.pol-score .k{margin-top:2px;max-width:22ch;margin-left:auto}
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px;padding-top:20px}
+@media (max-width:860px){.limits{grid-template-columns:minmax(0,1fr)}.pol-top{grid-template-columns:minmax(0,1fr)}.pol-score{text-align:left}.pol-score .k{margin-left:0}}
+.lim-h{display:flex;flex-wrap:wrap;gap:6px 9px;align-items:baseline}
+.lim-h b{font-size:15.5px;font-weight:600}
+.lim-rule{font-size:12.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+.lim-now{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lim-now b{font-size:17px;font-weight:600}
+.lim-now b.ok{color:var(--green)}
+.lim-now b.no{color:var(--red)}
+.lim-now span{display:block;font-size:11.5px;color:var(--faint)}
+.sev{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:99px;background:var(--card2);color:var(--soft)}
+.sev.hard{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.track{position:relative;height:30px;margin:14px 0 8px;border-radius:7px;background:color-mix(in srgb,var(--red) 7%,var(--card2))}
+.track .okzone{position:absolute;top:0;bottom:0;border-radius:7px;background:color-mix(in srgb,var(--green) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 28%,transparent)}
+.track .bound{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--green);border-radius:1px}
+.track .boundv{position:absolute;bottom:-17px;transform:translateX(-50%);font-size:10.5px;font-weight:600;color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap}
+.track .cand{position:absolute;top:9px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--c);opacity:.75;box-shadow:0 0 0 1.5px var(--card)}
+.track .cand.bad{opacity:1;box-shadow:0 0 0 1.5px var(--red)}
+.track .nowm{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--card)}
+.track .nowm.bad{background:var(--red)}
+.lim.breach .track{background:color-mix(in srgb,var(--red) 14%,var(--card2))}
+.lim-says{font-size:13.5px;line-height:1.48;color:var(--soft);margin-top:12px;max-width:62ch}
+.lim .fx{margin-top:5px}
+.polnote{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);line-height:1.5;max-width:92ch}
+.ipsprov{margin:6px 0 2px;color:var(--faint);max-width:72ch}
+.ipsprov.drift{color:var(--orange);background:color-mix(in srgb, var(--orange) 9%, transparent);
+  border-left:3px solid var(--orange);border-radius:0 8px 8px 0;padding:8px 11px;margin:9px 0 4px}
+.ipsprov.drift b{color:var(--orange)}
+.polgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+@media (max-width:1000px){.polgrid{grid-template-columns:minmax(0,1fr)}}
+.polbox{padding:20px}
+.polbox h4{font-size:17px;font-weight:600;margin:4px 0 10px}
+.polbox .note{font-size:13.5px;line-height:1.5;color:var(--soft);margin-top:5px}
+.structs{display:grid;gap:11px;margin-top:14px}
+.struct{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start}
+.struct i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
+.struct i.on{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.struct i.off{background:var(--card2);color:var(--faint)}
+.struct b{font-size:14px;font-weight:600}
+.struct p{font-size:12.5px;line-height:1.45;color:var(--soft);margin-top:2px}
+.benchbar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:4px 0 10px;gap:1px}
+.benchbar i{display:block}
+.escs{display:grid;gap:10px;margin-top:14px}
+.esc{background:var(--card2);border-radius:13px;padding:11px 13px;border-left:3px solid var(--line)}
+.esc.fired{border-left-color:var(--orange);background:color-mix(in srgb,var(--orange) 9%,var(--card2))}
+.esc b{font-size:13.5px;font-weight:600}
+.esc .thr{margin-left:7px;font-size:11.5px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.esc p{font-size:12.5px;line-height:1.45;color:var(--soft);margin-top:3px}

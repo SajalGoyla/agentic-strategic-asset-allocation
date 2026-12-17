@@ -14,7 +14,7 @@ https://claude.ai/artifact/3u5rshFcMe1rt3bZU9P6Ni (source in `docs/presentation/
 ## Quickstart
 
 ```bash
-uv sync --extra viz                    # Python >= 3.11; runtime, dev and dashboard dependencies
+uv sync                                # Python >= 3.11; runtime and dev dependencies
 cp .env.example .env                   # FRED_API_KEY (free); ANTHROPIC_API_KEY for paid runs
 uv run saa-data ingest                 # fetch every public source, build history, validate
 uv run pytest -n 8 --dist loadfile     # the full test suite (~5 min)
@@ -25,10 +25,7 @@ uv run saa-run --as-of 2026-10-01 --run-id demo --run-dir data/demo --no-llm
 # the same with the LLM agents (about $5-6 on Claude; --cap-usd bounds the whole run)
 uv run saa-run --as-of 2026-10-01 --run-id claude5 --cap-usd 8
 
-uv run saa-dashboard                   # the dashboard on the tracked results
-uv run saa-explorer                    # the interactive explorer; new runs appear on their own
-uv run saa-studio                      # the Agent Studio: drag agents, step through, inspect, vote
-uv run saa-showcase                    # the same, visual-first: a premium product-page edition
+uv run saa-showcase                    # the dashboard: every stage, the policy, and a what-if
 ```
 
 `saa-run` chains every stage below and writes `results/runs/<run-id>/` (tracked) unless
@@ -64,7 +61,7 @@ Runs go to `data/backtests/` (git-ignored); summaries to `results/backtests/` (t
 
 ## Reproducing and validating
 
-1. **Environment.** `uv sync --extra viz` installs the locked versions in `uv.lock`.
+1. **Environment.** `uv sync` installs the locked versions in `uv.lock`.
 2. **Data.** `uv run saa-data ingest`, then `uv run saa-data validate` (expect every check to
    pass, with one warning: USD EM debt history starts 1993-06). Without WRDS credentials the
    licensed links fall back to public proxies; the pipeline runs either way.

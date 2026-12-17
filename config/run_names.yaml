@@ -1,10 +1,32 @@
-# What the demo pages call each run (decision 79). A run not listed here is named after its
-# as-of date, e.g. "January 2027". The run folders keep their ids: the files refer to them.
-claude5: December 2026
+# What the demo pages call each run (decision 79), and which runs an export may publish.
+#
+# An entry is either a bare name, or a mapping that also carries `publish`. A run not listed here
+# is named after its as-of date, e.g. "January 2027", and is not published.
+#
+#   publish: true   this run is shipped by `uv run saa-showcase export` and appears on the
+#                   hosted page. Everything else stays local.
+#
+# The local server (`uv run saa-showcase`) always shows every run regardless of this flag, so you
+# can run freely on your own machine and promote a run to the public page by flipping one line.
+# `--all-runs` exports everything, for a private snapshot.
+#
+# The run folders keep their ids: the files refer to them.
+
+claude5:
+  name: December 2026
+  publish: true
+claude-2022-01:
+  name: January 2022, inflation surge
+  publish: true
+claude-2020-01:
+  name: January 2020, before COVID
+  publish: true
+claude-2008-06:
+  name: June 2008, financial crisis
+  publish: true
+
+# Kept for comparison, not published.
 claude4: October 2026, repeat run
 claude3: October 2026, main run
 claude2: October 2026, early version 2
 claude1: October 2026, early version 1
-claude-2022-01: January 2022, inflation surge
-claude-2020-01: January 2020, before COVID
-claude-2008-06: June 2008, financial crisis

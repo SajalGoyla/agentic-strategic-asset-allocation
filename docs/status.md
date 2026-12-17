@@ -17,13 +17,13 @@ a new numbered decision that supersedes it instead.
   and the presentation (decision 75): the 13-slide deck for Prof. Glasserman at https://claude.ai/artifact/3u5rshFcMe1rt3bZU9P6Ni
   (source in `docs/presentation/professor-deck/`), with `docs/presentation/deck.md` as the
   outline for a longer class version.
-- **Pipeline explorer** (decision 76, 2026-12-03): `uv run saa-explorer` for the live view
-  over `results/`; a shared snapshot of the seven tracked runs at https://claude.ai/artifact/KdfkA41wywwAV6QBLtGzac.
-- **Agent Studio** (decision 77, proposed 2026-12-06): the demonstration the adviser described
-  (process diagram, drag-and-drop agents, step-through, inputs/outputs/method per agent, voting
-  and judging), `uv run saa-studio`; compared with the Explorer in `docs/visualization_proposal.md`.
-- **Showcase** (decision 78, proposed 2026-12-06): the Studio redrawn visual-first, Apple-style;
-  `uv run saa-showcase`.
+- **The dashboard** (`uv run saa-showcase`, decisions 78 and 80): the project's one
+  demonstration surface, live over `results/`. The pipeline map and every agent's method,
+  inputs, outputs and judging; the six stages; the policy with each limit drawn as the margin
+  the run is judged against; how the committee decides; and a what-if that recounts the vote
+  and re-blends the CIO in the page. The Streamlit dashboard (70), the Explorer (76) and the
+  Agent Studio (77) were folded into it and removed on 2026-12-16 — one surface to keep correct
+  rather than four that can disagree in front of an audience.
 
 `main` is the only source of truth.
 

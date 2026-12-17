@@ -170,6 +170,11 @@ def run_pipeline(
     if force_regime and not no_llm:
         raise ValueError("--force-regime is a stress test of the free path; add --no-llm")
     root = run_root(run_id, run_dir)
+    # Freeze the policy this run is judged by. The IPS can be edited between runs, and a dashboard
+    # that redrew old results against new limits would be quietly wrong.
+    from saa.explorer.bundle import write_policy_snapshot
+
+    write_policy_snapshot(root)
     result = PipelineResult(run_root=root)
 
     for stage in STAGES[first : last + 1]:
