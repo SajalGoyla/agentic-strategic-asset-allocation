@@ -85,3 +85,63 @@ def test_run_ingestion_versions_and_carry_forward(tmp_config, monkeypatch):
     assert len(lake.read_dataset(CURVE.name, run_id="run1")) == 2
     assert (lake.root / "raw" / "fake" / "run2" / "payload.csv").exists()
     assert (lake.root / "ingestion_runs" / "run2.json").exists()
+
+
+def test_no_wrds_leaves_the_licensed_source_out_and_builds_a_public_history(monkeypatch, tmp_path):
+    """--no-wrds must skip the wrds connector and splice without the licensed links."""
+    seen = {"sources": [], "public_only": None}
+
+    def fake_source(name):
+        def build(_config):
+            seen["sources"].append(name)
+            raise RuntimeError("stop before any data is written")
+
+        return build
+
+    monkeypatch.setattr(
+        pipeline, "SOURCE_REGISTRY", {"fred": fake_source("fred"), "wrds": fake_source("wrds")}
+    )
+    monkeypatch.setattr(
+        pipeline,
+        "build_history_datasets",
+        lambda _c, _l, _r, public_only=False: seen.__setitem__("public_only", public_only) or {},
+    )
+    monkeypatch.setattr(pipeline, "validate_lake", lambda _c, _l: None)
+
+    config = pipeline.load_config()
+    monkeypatch.setattr(config.settings, "data_dir", tmp_path, raising=False)
+
+    summary, _ = pipeline.run_ingestion(config, validate=False, no_wrds=True)
+
+    assert seen["sources"] == ["fred"], "the wrds connector must not be called"
+    assert seen["public_only"] is True, "the history must be spliced public-only"
+    assert summary["wrds"] == "excluded (--no-wrds)"
+
+
+def test_wrds_is_included_by_default(monkeypatch, tmp_path):
+    seen = {"sources": [], "public_only": None}
+
+    def fake_source(name):
+        def build(_config):
+            seen["sources"].append(name)
+            raise RuntimeError("stop before any data is written")
+
+        return build
+
+    monkeypatch.setattr(
+        pipeline, "SOURCE_REGISTRY", {"fred": fake_source("fred"), "wrds": fake_source("wrds")}
+    )
+    monkeypatch.setattr(
+        pipeline,
+        "build_history_datasets",
+        lambda _c, _l, _r, public_only=False: seen.__setitem__("public_only", public_only) or {},
+    )
+
+    config = pipeline.load_config()
+    monkeypatch.setattr(config.settings, "data_dir", tmp_path, raising=False)
+
+    summary, _ = pipeline.run_ingestion(config, validate=False)
+
+    assert seen["sources"] == ["fred", "wrds"]
+    assert seen["public_only"] is False
+    assert summary["wrds"] == "included"

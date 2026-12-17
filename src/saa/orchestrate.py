@@ -221,6 +221,15 @@ def run_pipeline(
     return result
 
 
+def _public_only_notice() -> str:
+    """Say what --no-wrds means here: the lake is used as it stands, not rebuilt."""
+    return (
+        "=== --no-wrds: running on the lake as it stands, without checking WRDS.\n"
+        "    This does not strip licensed data already spliced into the history. For a\n"
+        "    lake that holds public data only, run `uv run saa-data ingest --no-wrds` first."
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     utf8_output()
     parser = argparse.ArgumentParser(
@@ -234,6 +243,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--run-dir", help="write the run here instead of results/runs/<run-id>")
     parser.add_argument("--no-llm", action="store_true", help="every stage without a model: free")
+    parser.add_argument(
+        "--no-wrds",
+        action="store_true",
+        help="proceed on whatever public data the lake holds; without it, WRDS must authenticate",
+    )
     parser.add_argument("--cap-usd", type=float, help="spend cap for the whole run")
     parser.add_argument("--from", dest="start", default=STAGES[0], choices=STAGES)
     parser.add_argument("--to", dest="stop", default=STAGES[-1], choices=STAGES)
@@ -250,6 +264,16 @@ def main(argv: list[str] | None = None) -> int:
         format="%(asctime)s %(levelname)-7s %(name)s: %(message)s",
     )
     as_of = args.as_of or date.today().isoformat()
+
+    from saa.data.wrds_gate import gate_message, require_wrds
+
+    may_proceed, wrds_status = require_wrds(args.no_wrds)
+    if not may_proceed:
+        print(gate_message(wrds_status))
+        return 2
+    if args.no_wrds:
+        print(_public_only_notice())
+
     result = run_pipeline(
         as_of=as_of,
         run_id=args.run_id,

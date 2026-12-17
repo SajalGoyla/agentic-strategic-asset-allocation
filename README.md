@@ -46,7 +46,9 @@ uv run saa-data build-history    # the 18 asset histories, from the public data 
 - `ANTHROPIC_API_KEY`: needed to make a run, since the agents are Claude models. The default
   models are set in `saa.llm.AGENT_TIERS`.
 - `FRED_API_KEY`: needed only to fetch newer data (see step 2). It is free from FRED.
-- `WRDS_USERNAME`: optional. See [WRDS](#wrds-licensed-optional).
+- `WRDS_USERNAME`: needed unless you pass `--no-wrds`. `saa-data ingest` and `saa-run` stop
+  rather than fall back to public proxies without being told to. See
+  [WRDS](#wrds-licensed-required-unless---no-wrds).
 
 The public data the pipeline needs is committed in `data/`. A fresh copy can therefore run
 straight away, using data up to the last date someone committed.
@@ -54,15 +56,37 @@ straight away, using data up to the last date someone committed.
 ### 2. Fresh data (for a run at a recent date)
 
 ```bash
-uv run saa-data ingest      # fetch every public source, rebuild the history, validate
+uv run saa-data ingest      # fetch every source, rebuild the history, validate
 uv run saa-data status      # the dataset versions now on this computer
 ```
 
-Ingesting writes new data versions on your computer only. Committing them is optional: commit
-them if others should run from the same data.
+**This stops unless WRDS authenticates.** Seven of the eighteen asset histories splice licensed
+CRSP returns for the years before their ETFs existed, so a lake built without them is a
+different starting point — the common history begins in 1993 rather than 1980. Rather than take
+that silently, the command prints why, tells you how to authenticate, and exits:
 
-**With WRDS access:** the history also uses licensed CRSP data, which stays on your computer
-and is never committed (see [Data](#data)).
+```
+=== This run needs licensed WRDS data, and it is not available.
+    ... fe_sendauth: no password supplied
+
+How to authenticate (one time per machine):
+  1. Set your Wharton account name in .env:  WRDS_USERNAME=<your wrds username>
+  2. Save the password, approving the Duo prompt if one appears:  uv run saa-data wrds-login
+  3. Confirm the tables this account can read:  uv run saa-data wrds-check
+Then run the same command again.
+
+    Or, to run deliberately on public data only, pass --no-wrds.
+```
+
+**Without WRDS access**, say so once and everything works from public data:
+
+```bash
+uv run saa-data ingest --no-wrds    # skips CRSP; splices the history a clone would build
+```
+
+Ingesting writes new data versions on your computer only. Committing them is optional: commit
+them if others should run from the same data. Licensed CRSP data stays on your computer and is
+never committed (see [Data](#data)).
 
 **After pulling:** if `saa-data status` stops showing data you know you have, run
 `uv run saa-data catalog-recover` once.
@@ -72,6 +96,12 @@ and is never committed (see [Data](#data)).
 ```bash
 uv run saa-run --as-of 2027-03-31 --run-id march-2027
 ```
+
+This checks WRDS the same way, before the first model call, so a run never spends money and
+then turns out to have been built on fallbacks you did not choose. Add `--no-wrds` to skip the
+check. On `saa-run` that flag only skips the check: it cannot remove licensed data already
+spliced into your lake, so for a genuinely public-only run do the `saa-data ingest --no-wrds`
+above first.
 
 `--as-of` is the date the agents look from; they only see data public by then. `--run-id`
 names the folder, `results/runs/<run-id>/`: use letters, digits and hyphens. A run takes
@@ -217,7 +247,7 @@ Open Showcase.*  double-click launchers for the dashboard
 ## Data
 
 Public sources: FRED, Yahoo Finance, Ken French, the US Treasury, Shiller, the Philadelphia
-Fed's SPF and the World Bank. Licensed WRDS/CRSP data is optional.
+Fed's SPF and the World Bank. Licensed WRDS/CRSP data is required unless you pass `--no-wrds`.
 
 **WRDS rule:** WRDS data, and anything built from it row by row, stays in git-ignored files on
 your computer. It is listed in `data/catalog.local.json`, which is not committed (decision 83).
@@ -229,7 +259,7 @@ Results computed from it, such as estimates and statistics, may be published (ow
 
 See `docs/data_sources.md` and `docs/asset_data_map.md`.
 
-### WRDS (licensed, optional)
+### WRDS (licensed; required unless `--no-wrds`)
 
 ```bash
 # add WRDS_USERNAME to .env, then in your own terminal:
@@ -237,3 +267,16 @@ uv run saa-data wrds-login     # prompts for the password, saves it to the Postg
 uv run saa-data wrds-check     # which WRDS tables your subscription can read
 uv run saa-data ingest         # fetches the WRDS extracts with everything else
 ```
+
+`wrds-login` asks for your Wharton password and may raise a Duo approval, so run it yourself in
+a terminal: it is the one step a coding agent should not do for you.
+
+**No WRDS account?** Everything runs on public data once you say so explicitly:
+
+```bash
+uv run saa-data ingest --no-wrds
+uv run saa-run --as-of <date> --run-id <name> --no-wrds
+```
+
+The seven CRSP-backed legs then fall back to public proxies and report `months_used = 0`, and
+the common history starts in 1993 instead of 1980 (decision 87).

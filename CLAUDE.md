@@ -28,9 +28,10 @@ uv run pytest -n 8 --dist loadfile        # all tests, before a PR (~5 min; seri
 uv run ruff format src tests && uv run ruff check src tests --fix
 
 uv run saa-data ingest                    # fetch every source, build history, validate
+uv run saa-data ingest --no-wrds          # public sources only, on purpose (decision 87)
 uv run saa-data validate | status         # data-quality report | dataset versions
 uv run saa-data catalog-recover           # relist files on disk after a pull (decision 83)
-uv run saa-data wrds-login | wrds-check   # licensed CRSP access (optional)
+uv run saa-data wrds-login | wrds-check   # licensed CRSP access: REQUIRED unless --no-wrds
 uv run saa-skill historical-analysis      # per-asset return/risk statistics
 uv run saa-skill covariance               # 18x18 covariance matrix (Ledoit-Wolf default)
 uv run saa-skill cma-methods              # every CMA candidate per asset -> cma_methods.json
@@ -54,6 +55,8 @@ uv run saa-agent cio --run-id <run> [--no-llm]     # stage 6: allocation + board
 uv run saa-skill stress --run-id <run>    # Phase 4: crisis replays and shocks
 uv run saa-skill evaluate --run-id <run>  # Phase 4: what the recommendation did after as_of
 uv run saa-run --as-of <d> --run-id <run> [--no-llm] [--cap-usd 8] [--from <stage>]  # everything
+# `saa-data ingest` and `saa-run` stop unless WRDS authenticates; --no-wrds proceeds on public
+# data deliberately (decision 87). wrds-login is interactive, so a human runs it, not an agent.
 uv run saa-backtest run --name <n> --start <d> --end <d> --every 6   # free runs at many dates
 uv run saa-backtest regimes|sensitivity ...  # regime stress test | policy-setting sensitivity
 uv run saa-backtest compare --name <n> --runs <run> <run>  # run-to-run variation (decision 72)
@@ -117,7 +120,8 @@ data/         mostly git-ignored: raw payloads, caches, ingestion logs. The publ
   (CMA estimates, validation statistics, evidence tables) may be published (owner's
   ruling, 2026-10-01).
 - Every WRDS-backed history link has a public fallback, so the pipeline still runs without
-  credentials. Keep it that way.
+  credentials. Keep it that way. The fallback is never taken silently: `saa-data ingest` and
+  `saa-run` stop unless WRDS authenticates, and only `--no-wrds` takes it (decision 87).
 - Pipeline runs are written to the tracked `results/runs/<run_id>/` and committed with the
   work that produced them. A contract may quote an aggregate (a payout yield, a CAPE) but never
   carry licensed rows or a return series; check before committing a run from a new stage.

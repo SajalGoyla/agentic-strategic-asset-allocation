@@ -89,7 +89,19 @@ def main(argv: list[str] | None = None) -> int:
         "--sources", nargs="+", choices=list(SOURCE_REGISTRY), help="subset of sources"
     )
     ingest.add_argument("--no-validate", action="store_true", help="skip data-quality checks")
-    sub.add_parser("build-history", help="rebuild spliced monthly asset returns from the lake")
+    ingest.add_argument(
+        "--no-wrds",
+        action="store_true",
+        help="build from public sources only; without it, WRDS must authenticate",
+    )
+    history = sub.add_parser(
+        "build-history", help="rebuild spliced monthly asset returns from the lake"
+    )
+    history.add_argument(
+        "--no-wrds",
+        action="store_true",
+        help="leave the licensed CRSP links out, as a clone without credentials would",
+    )
     sub.add_parser("validate", help="run data-quality checks on the latest datasets")
     sub.add_parser("status", help="show ingested dataset versions")
     sub.add_parser(
@@ -111,8 +123,18 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "ingest":
         from saa.data.pipeline import run_ingestion
+        from saa.data.wrds_gate import gate_message, public_only_banner, require_wrds
 
-        summary, report = run_ingestion(config, args.sources, validate=not args.no_validate)
+        may_proceed, status = require_wrds(args.no_wrds)
+        if not may_proceed:
+            print(gate_message(status))
+            return 2
+        if args.no_wrds:
+            print(public_only_banner())
+
+        summary, report = run_ingestion(
+            config, args.sources, validate=not args.no_validate, no_wrds=args.no_wrds
+        )
         _print_run(summary)
         if report is not None:
             _print_validation(report)
@@ -121,8 +143,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "build-history":
         from saa.data.lake import new_run_id
         from saa.data.pipeline import build_history_datasets
+        from saa.data.wrds_gate import gate_message, public_only_banner, require_wrds
 
-        run = build_history_datasets(config, lake, new_run_id())
+        may_proceed, status = require_wrds(args.no_wrds)
+        if not may_proceed:
+            print(gate_message(status))
+            return 2
+        if args.no_wrds:
+            print(public_only_banner())
+
+        run = build_history_datasets(config, lake, new_run_id(), public_only=args.no_wrds)
         _print_history(run)
         return 0 if run["status"] in ("ok", "ok_with_warnings") else 1
 
