@@ -42,15 +42,21 @@ def merge_with_previous(
     return new, notes
 
 
-def build_history_datasets(config: Config, lake: DataLake, run_id: str) -> dict:
-    """Rebuild the derived long-history return tables from the latest source datasets."""
+def build_history_datasets(
+    config: Config, lake: DataLake, run_id: str, *, public_only: bool = False
+) -> dict:
+    """Rebuild the derived long-history return tables from the latest source datasets.
+
+    ``public_only`` leaves the licensed CRSP links out even where this machine holds them,
+    so the result is the history a clone without WRDS credentials builds.
+    """
     t0 = time.monotonic()
     run = {"status": "ok", "datasets": {}, "warnings": [], "error": None}
     if not lake.has_dataset("market/prices_daily"):
         run.update(status="skipped", error="market/prices_daily not ingested")
         return run
     try:
-        returns, links, notes = build_history(config, lake)
+        returns, links, notes = build_history(config, lake, public_only=public_only)
         run["warnings"].extend(notes)
         for name, frame in ((RETURNS, returns), (LINKS, links)):
             run["datasets"][name] = lake.write_dataset(
@@ -69,6 +75,8 @@ def run_ingestion(
     config: Config | None = None,
     sources: list[str] | None = None,
     validate: bool = True,
+    *,
+    no_wrds: bool = False,
 ) -> tuple[dict, ValidationReport | None]:
     config = config or load_config()
     lake = DataLake(config.settings.data_dir)
@@ -76,7 +84,11 @@ def run_ingestion(
     started_at = datetime.now(UTC)
     source_runs = []
 
-    for name in sources or list(SOURCE_REGISTRY):
+    selected = list(sources or SOURCE_REGISTRY)
+    if no_wrds:
+        selected = [name for name in selected if name != "wrds"]
+
+    for name in selected:
         t0 = time.monotonic()
         log.info("ingesting %s", name)
         run = {"source": name, "status": "ok", "datasets": {}, "warnings": [], "error": None}
@@ -122,7 +134,8 @@ def run_ingestion(
         "started_at": started_at.isoformat(timespec="seconds"),
         "fred_mode": "api" if config.fred_api_key else "graph_csv",
         "sources": source_runs,
-        "history": build_history_datasets(config, lake, run_id),
+        "wrds": "excluded (--no-wrds)" if no_wrds else "included",
+        "history": build_history_datasets(config, lake, run_id, public_only=no_wrds),
     }
     summary["finished_at"] = datetime.now(UTC).isoformat(timespec="seconds")
     report = None

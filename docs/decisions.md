@@ -1721,3 +1721,29 @@ names file are exactly that. `saa-showcase update`, which the launchers run firs
 aside only when they are byte-for-byte what `main` holds (line endings aside), then
 fast-forwards. Anything else, a differing file or local commits, stops the update with a
 sentence, and it only acts on the `main` branch.
+
+## 87. WRDS must authenticate, or the caller must say `--no-wrds`
+
+**2026-12-17.** `saa-data ingest` logged a WRDS connection failure and carried on; `saa-run`
+never mentioned WRDS at all. A run built on the public fallbacks is a different research object
+from one built on CRSP — seven of the eighteen asset histories splice CRSP returns for the years
+before their ETFs existed — and that difference was visible only as one line in an ingestion log.
+
+Both entry points now gate on it. Without `--no-wrds` they attempt a real connection and, if it
+fails, print the cause, the three steps to authenticate, and exit 2 before any model is called.
+With `--no-wrds` the choice is explicit: `saa-data ingest --no-wrds` skips the connector and
+splices the history with `public_only=True`, so the lake holds what a clone without credentials
+would build. On `saa-run` the flag only skips the check — it cannot strip licensed data already
+spliced into the lake, and the notice says so rather than implying a guarantee it cannot give.
+
+The gate loads `.env` itself. `.env` is read by `load_config()`, and the check deliberately runs
+before the pipeline builds any config, so without that it reported a missing username on a
+machine that had one.
+
+**Rejected:** prompting for the password when the check fails. `wrds-login` is interactive and
+asks for a Wharton password behind a Duo approval; a pipeline that can block on a hidden prompt
+cannot run unattended, and an agent must never be in a position to read that password. The gate
+tells a human what to run and stops.
+
+**Cost of getting this wrong, measured:** the run that prompted this change was stopped after 51
+model calls and $2.53, because it had already passed the point where the data question mattered.
