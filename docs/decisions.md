@@ -1614,3 +1614,77 @@ why nothing was offered.
 Rejected: re-running decision 72's figure check for the backfilled runs. Against a rebuilt prompt
 it marked 11 of claude3's 114 figures unsupported, every one of them the drift above rather than
 a figure the CIO invented. Those runs show no figure check rather than a false one.
+
+## 83. Two catalogs: the shared one lists public data, each machine keeps its own for the rest
+
+**2026-12-16.** Decision 81 committed `data/catalog.json`. Because `/data/` had been ignored, the
+first pull silently replaced the owner's catalog with the collaborator's: the WRDS extracts and the
+CRSP-spliced history were all still on disk, but no longer listed. The pipeline then failed on the
+missing history table, and `saa-data build-history` would have rebuilt it from the public
+fallbacks without a word, so the next paid run would have used weaker history.
+
+The lake now reads two catalogs and merges them. `data/catalog.json` is committed and lists only
+public datasets. `data/catalog.local.json` is git-ignored and lists everything else this machine
+has: the `wrds/` extracts and the spliced history and its links (`LOCAL_ONLY` in `lake.py`).
+`write_dataset` routes each dataset to its catalog. A dataset's latest version is now the newest
+one whose file is on this machine, so an entry another machine committed without its file cannot
+hide the copy that is here. The licensed and derived entries were removed from the committed
+catalog.
+
+`uv run saa-data catalog-recover` lists any curated file that neither catalog knows in the local
+one. On the owner's machine it found 122 versions, and `saa-data status` again shows the WRDS
+extracts and the CRSP-based history.
+
+## 84. The website's market history is built from public data only
+
+**2026-12-16.** Decision 80 put each asset class's monthly history in the page. On a machine with
+WRDS that was the lake's spliced table, which draws seven legs from CRSP (`crsp:mcti`, `crsp:CEF`,
+`crsp_fund:*`). An export from such a machine, uploaded anywhere, would have published a licensed
+return series. Decision 81 forbids that, and the earlier exports only escaped because they predate
+the history.
+
+The page now draws the history from a second splice built with `public_only=True`
+(`build_history`), which leaves the licensed inputs out even where they exist. That is the history
+a clone without WRDS builds, so every machine and the hosted build publish the same thing.
+`public_asset_returns` refuses to return anything if a single month still names a licensed source,
+and `.github/check_site.py` reads the built site for `crsp:` and `wrds/` before it is deployed.
+
+What changes on screen is small. All 18 classes still reach back to 1980 except international
+developed equity, which starts in July 1990 instead of February 1983, and IG corporates, one
+month later. The charts say they are public data, and that the run's own statistics also used
+licensed history. Those statistics (expected returns, volatilities, correlations, drawdowns) are
+research results computed from the licensed data, which the owner's ruling allows to be published.
+Rejected: dropping the charts, or showing annual returns instead (still a return series).
+
+## 85. The website: GitHub Pages built from main, and a Runs panel that publishes without a terminal
+
+**2026-12-16.** The owner's requirements were a static site with no sign-in, which the professor
+can update after making a run, without code or a sequence of commands.
+
+**Hosting.** `.github/workflows/site.yml` runs on every pull request and every push to `main`. It
+installs the project, rebuilds the history from the committed public data, runs the page,
+publishing and catalog tests, and exports the site. On a push it then deploys to GitHub Pages.
+Nothing licensed is in the build: the blends come from each run (decision 82) and the history from
+public sources (decision 84). The export adds a `noindex` tag, so the site is shared by link and
+not listed by search engines, and it leaves out runs that did not finish. GitHub Pages is free for
+a public repository. Rejected: Cloudflare with Access (a sign-in the owner did not want), and
+committing a built site (about 3 MB of history per update, and numbers that would depend on the
+machine that built it).
+
+**Choosing runs.** The local Showcase gains a *Runs on the website* panel, shown only when it is
+served from the person's own computer. Each run has a switch and a name, saved to
+`config/run_names.yaml` as they change. *Publish to the website* checks every switched-on run:
+- it finished;
+- it was made by the agents;
+- its folder holds only JSON and Markdown under 5 MB.
+
+It then sends the runs and the names file as a pull request from a temporary git worktree on
+`origin/main`, so the person's own checkout is never switched or changed. It asks GitHub to merge
+the pull request once the checks pass. Names already on `main` for runs this computer does not
+have are kept.
+
+The server accepts these requests only with a custom header and its own origin, so another
+website open in the same browser cannot publish.
+
+`Open Showcase.command` (Mac) and `Open Showcase.bat` (Windows) start it with a double-click.
+`docs/publishing.md` is the guide for the professor.

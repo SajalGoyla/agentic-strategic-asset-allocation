@@ -92,6 +92,10 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("build-history", help="rebuild spliced monthly asset returns from the lake")
     sub.add_parser("validate", help="run data-quality checks on the latest datasets")
     sub.add_parser("status", help="show ingested dataset versions")
+    sub.add_parser(
+        "catalog-recover",
+        help="list curated files on disk that no catalog knows (after a pull replaced it)",
+    )
     sub.add_parser("wrds-login", help="save your WRDS password to the PostgreSQL password file")
     sub.add_parser("wrds-check", help="test which relevant WRDS tables this account can read")
     args = parser.parse_args(argv)
@@ -121,6 +125,13 @@ def main(argv: list[str] | None = None) -> int:
         run = build_history_datasets(config, lake, new_run_id())
         _print_history(run)
         return 0 if run["status"] in ("ok", "ok_with_warnings") else 1
+
+    if args.command == "catalog-recover":
+        added = lake.rebuild_local_catalog()
+        print(f"Added {len(added)} dataset version(s) to {lake.local_catalog_path}")
+        for a in added:
+            print(f"  {a}")
+        return 0
 
     if args.command == "validate":
         from saa.data.validation import validate_lake

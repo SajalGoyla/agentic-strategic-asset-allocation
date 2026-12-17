@@ -14,6 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import yaml
 
 from saa.config import PROJECT_ROOT, load_config
@@ -789,8 +790,43 @@ def _series_reference(config, store) -> list[dict]:
     return rows
 
 
+def public_asset_returns(config, store) -> pd.DataFrame:
+    """Monthly returns (date x asset) built from public sources only (decision 84).
+
+    The pipeline's own history splices CRSP into seven legs, and a licensed return series may
+    not be published. This rebuilds the splice without the WRDS inputs, as a clone does, and
+    refuses to return anything a licensed source supplied, so no machine can publish one.
+    """
+    from saa.data.history import _INPUTS, build_history
+
+    # Rebuilt only when an input changes: the splice takes seconds, and the page asks for it
+    # every time it reloads its settings.
+    catalog = store.lake.load_catalog()["datasets"]
+    key = tuple((n, (catalog.get(n) or {}).get("latest")) for n in _INPUTS)
+    if key in _PUBLIC_HISTORY:
+        return _PUBLIC_HISTORY[key]
+    returns, _, _ = build_history(config, store.lake, public_only=True)
+    licensed = returns["source"].astype(str).str.startswith(("crsp", "wrds"))
+    if licensed.any():
+        raise RuntimeError(
+            f"public history still carries {int(licensed.sum())} licensed months; not publishing"
+        )
+    returns = returns[returns["date"] >= pd.Timestamp(REFERENCE_START)]
+    wide = returns.pivot(index="date", columns="asset_id", values="ret").sort_index()
+    _PUBLIC_HISTORY.clear()
+    _PUBLIC_HISTORY[key] = wide
+    return wide
+
+
+_PUBLIC_HISTORY: dict[tuple, pd.DataFrame] = {}
+
+
 def _asset_reference(config, store) -> list[dict]:
-    """The 18 asset classes with their monthly return history, for the same expandable list."""
+    """The 18 asset classes with their monthly return history, for the same expandable list.
+
+    The history is the public build, never the lake's CRSP-spliced table: the page is exported
+    and published, so it carries only what a machine without WRDS could have drawn.
+    """
     rows = [
         {
             "id": a.id,
@@ -807,7 +843,7 @@ def _asset_reference(config, store) -> list[dict]:
     if store is None:
         return rows
     try:
-        wide = store.asset_returns(start=REFERENCE_START)
+        wide = public_asset_returns(config, store)
     except Exception as exc:  # noqa: BLE001 - the page works without the lake
         log.warning("showcase: no asset history (%s); the universe list has no charts", exc)
         return rows
@@ -816,6 +852,7 @@ def _asset_reference(config, store) -> list[dict]:
         if r["id"] in wide.columns:
             r["start"] = start
             r["returns"] = _compact(wide[r["id"]].tolist())
+            r["source"] = "public"
     return rows
 
 
