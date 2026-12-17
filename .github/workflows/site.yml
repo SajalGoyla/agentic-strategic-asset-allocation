@@ -31,7 +31,9 @@ jobs:
           python-version: "3.12"
       - run: uv sync
       - name: Rebuild the history from the public data
-        run: uv run saa-data build-history
+        # --no-wrds is the point here, not a workaround: CI has no licensed credentials and
+        # the site must never carry CRSP-derived rows (decision 87).
+        run: uv run saa-data build-history --no-wrds
       - name: Tests for the page, publishing and the data catalog
         run: uv run pytest tests/test_explorer.py tests/test_showcase.py tests/test_publish.py tests/test_lake.py -q
       - name: Build the site

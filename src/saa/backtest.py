@@ -84,6 +84,9 @@ def run_one(
         "--run-dir",
         str(root),
         "--no-llm",
+        # The parent gated on WRDS once, before any child started. Re-checking per run would
+        # pay a connection timeout for every date and could change answer mid-backtest.
+        "--no-wrds",
     ]
     if force_regime:
         cmd += ["--force-regime", force_regime]
@@ -620,29 +623,50 @@ def main(argv: list[str] | None = None) -> int:
     utf8_output()
     parser = argparse.ArgumentParser(prog="saa-backtest", description="Historical backtests")
     sub = parser.add_subparsers(dest="command", required=True)
-    r = sub.add_parser("run", help="free pipeline runs at many past dates, then summarize")
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument(
+        "--no-wrds",
+        action="store_true",
+        help="run on the lake as it stands; without it, WRDS must authenticate",
+    )
+    r = sub.add_parser(
+        "run", help="free pipeline runs at many past dates, then summarize", parents=[common]
+    )
     r.add_argument("--name", required=True)
     r.add_argument("--start", required=True, help="first as-of date YYYY-MM-DD")
     r.add_argument("--end", required=True, help="last as-of date YYYY-MM-DD")
     r.add_argument("--every", type=int, default=6, help="months between as-of dates")
     r.add_argument("--workers", type=int, default=4)
-    v = sub.add_parser("sensitivity", help="policy-setting sensitivity on one finished run")
+    v = sub.add_parser(
+        "sensitivity", help="policy-setting sensitivity on one finished run", parents=[common]
+    )
     v.add_argument("--name", required=True)
     v.add_argument("--base-run", required=True, help="a finished free run folder")
     v.add_argument("--as-of", required=True)
     v.add_argument("--workers", type=int, default=3)
-    g = sub.add_parser("regimes", help="regime stress test: one date under each forced regime")
+    g = sub.add_parser(
+        "regimes", help="regime stress test: one date under each forced regime", parents=[common]
+    )
     g.add_argument("--name", required=True)
     g.add_argument("--as-of", required=True)
     g.add_argument("--workers", type=int, default=5)
-    c = sub.add_parser("compare", help="run-to-run variation among runs of one date")
+    c = sub.add_parser(
+        "compare", help="run-to-run variation among runs of one date", parents=[common]
+    )
     c.add_argument("--name", required=True)
     c.add_argument("--runs", nargs="+", required=True, help="run folders")
-    s = sub.add_parser("summarize", help="aggregate finished runs' evaluations")
+    s = sub.add_parser("summarize", help="aggregate finished runs' evaluations", parents=[common])
     s.add_argument("--name", required=True)
     s.add_argument("--runs", nargs="*", help="run folders (default: data/backtests/<name>/*)")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)-7s %(name)s: %(message)s")
+
+    from saa.data.wrds_gate import gate_message, require_wrds
+
+    may_proceed, wrds_status = require_wrds(args.no_wrds)
+    if not may_proceed:
+        print(gate_message(wrds_status))
+        return 2
 
     if args.command == "run":
         dates = dates_between(args.start, args.end, args.every)

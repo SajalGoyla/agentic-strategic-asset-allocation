@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 import pytest
 
 from saa.data import wrds_gate
@@ -85,3 +87,25 @@ def test_the_banner_says_licensed_data_is_left_out():
 @pytest.mark.parametrize("available,expected", [(True, "reachable"), (False, "unavailable")])
 def test_status_summarises_itself(available, expected):
     assert expected in WrdsStatus(available, "why").summary
+
+
+def test_a_backtest_child_run_does_not_re_check_wrds(monkeypatch, tmp_path):
+    """The parent gates once; each child would otherwise pay a connection timeout per date."""
+    from saa import backtest
+
+    captured = {}
+
+    class _Proc:
+        returncode = 0
+
+    def fake_run(cmd, **_kwargs):
+        captured["cmd"] = cmd
+        return _Proc()
+
+    monkeypatch.setattr(backtest.subprocess, "run", fake_run)
+    monkeypatch.setattr(backtest, "runs_dir", lambda _name: tmp_path)
+
+    backtest.run_one("demo", date(2020, 1, 31))
+
+    assert "--no-wrds" in captured["cmd"]
+    assert "--no-llm" in captured["cmd"]

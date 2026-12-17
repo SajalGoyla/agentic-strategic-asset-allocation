@@ -1747,3 +1747,15 @@ tells a human what to run and stops.
 
 **Cost of getting this wrong, measured:** the run that prompted this change was stopped after 51
 model calls and $2.53, because it had already passed the point where the data question mattered.
+
+**What the gate caught immediately.** Two callers were relying on the silent fallback.
+
+- CI's own step, `saa-data build-history`, is named "Rebuild the history from the public data"
+  and runs on a runner with no credentials. It now passes `--no-wrds`, which is the point of the
+  flag rather than a way around the check: the published site must never carry CRSP-derived rows.
+  Verified against a public-only lake: 9,437 rows against 9,527, all seven CRSP legs reported
+  unavailable by name, exit 0.
+- `saa-backtest` shells out to `saa.orchestrate` once per date. It gates once in the parent and
+  passes `--no-wrds` to every child, so a twenty-date backtest pays one connection check, not
+  twenty, and cannot change its answer halfway through. The flag sits on each subcommand
+  (`saa-backtest run --no-wrds`), not before it, because that is where a person would type it.
