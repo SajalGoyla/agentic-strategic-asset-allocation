@@ -301,9 +301,13 @@ mark.no{background:color-mix(in srgb,var(--orange) 22%,transparent);color:inheri
    credits. Everything reuses the tokens at the top of this file; no new colours. */
 
 /* nav mark: the full project name, trimmed as the window narrows */
-.mark{display:inline-flex;gap:6px;align-items:baseline;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(46vw,420px)}
+/* One run of text, not a flex row: as flex items, "Agentic" and the rest could each shrink to
+   nothing (every element has min-width:0) and draw on top of each other on a phone. */
+.mark{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(46vw,420px)}
 .mark b{font-weight:700}
 @media (max-width:1040px){.mark{font-size:15px;max-width:min(38vw,260px)}}
+/* On a phone the run picker wraps to its own line, so the title can take the full width. */
+@media (max-width:600px){.mark{font-size:16px;max-width:100%}}
 
 /* tooltips: ours, shown at once */
 .tip{position:fixed;left:0;top:0;z-index:60;max-width:min(320px,80vw);background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.4;padding:7px 10px;border-radius:9px;box-shadow:var(--shadow-up);pointer-events:none;opacity:0;transition:opacity .08s ease-out;will-change:transform}
