@@ -57,6 +57,7 @@ uv run saa-backtest run --name <n> --start <d> --end <d> --every 6   # free runs
 uv run saa-backtest regimes|sensitivity ...  # regime stress test | policy-setting sensitivity
 uv run saa-backtest compare --name <n> --runs <run> <run>  # run-to-run variation (decision 72)
 uv run saa-showcase [export]              # the one demonstration surface (decisions 78, 80)
+uv run saa-showcase backfill               # save the CIO's blends for runs made before decision 82
 # it hides --no-llm runs unless --all-runs; names: config/run_names.yaml (decision 79)
 uv run saa-contracts                      # regenerate schemas/ after changing a contract
 ```

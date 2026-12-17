@@ -210,3 +210,50 @@ class CioDecisionBody(Contract):
 
 
 CioDecision = AgentOutput[CioDecisionBody]
+
+
+ENSEMBLES_CONTRACT = "cio_ensembles"
+ENSEMBLES_FILENAME = "cio_ensembles.json"
+
+
+class EnsembleRecord(Contract):
+    """One of the eight blends the CIO chose among, as it was built for this run.
+
+    Only the chosen blend reaches ``cio_decision.json``. The rest were rebuilt by the dashboard
+    from whatever data lake the viewer had, so a machine without the licensed history (a hosted
+    build) drew different numbers from the run's own (decision 82).
+    """
+
+    method: EnsembleMethod
+    compliant: bool
+    offered: bool  # compliant and within the repair limit, so the CIO could choose it
+    score: float | None = None  # six-dimension composite
+    candidate_weights: dict[str, float]
+    weights: dict[str, float]
+    return_pct: float
+    vol_pct: float
+    te_pct: float | None = None
+    drawdown_pct: float | None = None
+    effective_n: float | None = None
+    sharpe: float
+    repair: RepairKind | None = None
+    repair_moved_pct: float = 0.0
+    violations: list[str] = Field(default_factory=list)
+    note: str | None = None
+
+
+class FailedEnsemble(Contract):
+    method: EnsembleMethod
+    reason: str
+
+
+class CioEnsemblesBody(Contract):
+    ensembles: list[EnsembleRecord]
+    failed: list[FailedEnsemble] = Field(default_factory=list)
+    # True when written after the run from a rebuilt CIO stage rather than by the run itself:
+    # the blends are recomputed on that day's lake and code, so a figure can differ from the
+    # run's own (claude3's chosen composite: 0.788 rebuilt against 0.799 in its memo).
+    reconstructed: bool = False
+
+
+CioEnsembles = AgentOutput[CioEnsemblesBody]

@@ -1,9 +1,9 @@
 """Turn a run folder (and the backtest summaries) into the JSON the explorer draws.
 
-Everything comes from files the pipeline already writes. Two things are recomputed, because no
-file holds them: the eight CIO ensembles (only the chosen one is saved) and, for runs made before
-decision 72, the grounding of the memo's figures. Both need the data lake; without it the
-explorer still shows everything else and says what is missing.
+Everything comes from files the pipeline already writes. The eight CIO ensembles and the memo's
+figure check come from ``cio/cio_ensembles.json`` (decision 82), so a build without the data lake
+shows the run's own numbers. Only a run without that file has them rebuilt from the lake, and
+without a lake the page shows everything else and says what is missing.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from saa.skills.grounding import evidence_values, quoted_spans
 log = logging.getLogger(__name__)
 
 # Bump when the bundle's shape or content changes, so cached bundles are rebuilt.
-BUNDLE_VERSION = 11
+BUNDLE_VERSION = 12
 RUNS = PROJECT_ROOT / "results" / "runs"
 BACKTESTS = PROJECT_ROOT / "results" / "backtests"
 RUN_NAMES = PROJECT_ROOT / "config" / "run_names.yaml"
@@ -457,6 +457,18 @@ def _recompute(run_dir: Path, config, store) -> dict:
     }
 
 
+def _saved_ensembles(run_dir: Path) -> dict | None:
+    """``cio/cio_ensembles.json`` in the shape ``_recompute`` returns, or None."""
+    b = _body(run_dir / "cio" / "cio_ensembles.json")
+    if b is None:
+        return None
+    return {
+        "ensembles": b["ensembles"],
+        "failed": b.get("failed", []),
+        "source": "reconstructed" if b.get("reconstructed") else "recorded",
+    }
+
+
 def _recorded_spans(text: str, unsupported: list[str]) -> list[dict]:
     """The figures in ``text``, marked as the run's own check recorded them.
 
@@ -565,10 +577,16 @@ def run_bundle(run_dir: Path, *, store=None, config=None) -> dict:
     config = config or load_config()
     headers = _headers(run_dir)
     policy = run_policy(run_dir, config)
-    recomputed = None
+    # The blends as the run saved them (decision 82); a hosted build has no licensed lake, so
+    # rebuilding them there would draw numbers the run never produced.
+    recomputed = _saved_ensembles(run_dir)
     # Only a finished CIO stage is rebuilt: an escalated run's ensemble search is slow (minutes)
     # and its candidates' own IPS violations already say why nothing could be offered.
-    if store is not None and (run_dir / "cio" / "cio_decision.json").exists():
+    if (
+        recomputed is None
+        and store is not None
+        and (run_dir / "cio" / "cio_decision.json").exists()
+    ):
         try:
             recomputed = _recompute(run_dir, config, store)
         except Exception as exc:  # noqa: BLE001 - the rest of the bundle still stands
@@ -601,6 +619,8 @@ def run_bundle(run_dir: Path, *, store=None, config=None) -> dict:
             else None
         ),
         "recompute_error": (recomputed or {}).get("error"),
+        "ensembles_source": (recomputed or {}).get("source")
+        or ("recomputed" if (recomputed or {}).get("ensembles") else None),
         "evaluation": _evaluation(run_dir),
         "research": _research(run_dir),
         "deflator": _deflator(run_dir, config, store),

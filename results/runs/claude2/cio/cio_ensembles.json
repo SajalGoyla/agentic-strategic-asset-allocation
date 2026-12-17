@@ -1,0 +1,501 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cio_ensembles",
+    "agent": "cio",
+    "pipeline_run_id": "claude2",
+    "as_of": "2026-10-01",
+    "generated_at": "2026-12-17T02:21:35.188888Z",
+    "produced_by": "script",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261019T212802Z",
+        "sha256": "4d62b0b6c468425ff016651af3c1907128642c29c06fe7eb244e05c54cee5068"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261001T204124Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261019T212802Z",
+        "sha256": "6e09debe0c791c7a9c5ec21481d4f2ed124439ea6747e8f5701114923d2186ef"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261019T212802Z",
+        "sha256": "b04dc3ec53fb7306592f5b4ceebf77402c84df8d8fdc3332b26d0edeabec6f13"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "vote_tally",
+        "path": "review/vote_tally.json",
+        "sha256": null
+      },
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "ensembles": [
+      {
+        "method": "simple_average",
+        "compliant": true,
+        "offered": false,
+        "score": 0.793986,
+        "candidate_weights": {
+          "adversarial_diversifier": 0.007417400588411688,
+          "black_litterman": 0.2366870955807324,
+          "cvar_minimization": 0.27024135574362057,
+          "equal_weight": 0.08491645996874084,
+          "max_sharpe": 0.030913771383899162,
+          "pc_researcher": 0.09743126868214766,
+          "resampled_efficient_frontier": 0.178641219110693,
+          "volatility_targeting": 0.09375142557104299
+        },
+        "weights": {
+          "us_large_cap": 0.1608990608977868,
+          "us_small_cap": 0.041143115601593616,
+          "us_value": 0.09085796203117974,
+          "us_growth": 0.055196781618495186,
+          "intl_developed": 0.0235855818870334,
+          "emerging_markets": 0.029351507237990845,
+          "short_treasuries": 0.06510354194557978,
+          "intermediate_treasuries": 0.17974398392430838,
+          "long_treasuries": 0.07744153779968785,
+          "ig_corporates": 0.027120946369430316,
+          "hy_corporates": 0.02499940583667474,
+          "intl_sovereigns": 0.017422769140177184,
+          "intl_corporates": 0.020709940922640478,
+          "usd_em_debt": 0.024101655450921734,
+          "reits": 0.03912265347699404,
+          "gold": 0.07631834571251621,
+          "commodities": 0.027550900382834934,
+          "cash": 0.019330309764154823
+        },
+        "return_pct": 6.916117322373802,
+        "vol_pct": 8.000000000046395,
+        "te_pct": 3.390786480048697,
+        "drawdown_pct": -23.28939189622975,
+        "effective_n": 13.579040764788246,
+        "sharpe": 0.38701466529448086,
+        "repair": "reweighted",
+        "repair_moved_pct": 36.67727817653677,
+        "violations": [],
+        "note": "reweighted into the IPS; it breached objectives.return, objectives.volatility; not offered: its repair moved 37% of the portfolio, over the 20% limit"
+      },
+      {
+        "method": "inverse_tracking_error",
+        "compliant": true,
+        "offered": false,
+        "score": 0.795448,
+        "candidate_weights": {
+          "black_litterman": 0.23861898690685587,
+          "cvar_minimization": 0.2687732326470927,
+          "equal_weight": 0.07898109013450295,
+          "max_sharpe": 0.024173639359592818,
+          "pc_researcher": 0.1355691753849272,
+          "resampled_efficient_frontier": 0.17124872490266693,
+          "volatility_targeting": 0.08263515066431794
+        },
+        "weights": {
+          "us_large_cap": 0.16100008908966829,
+          "us_small_cap": 0.0414497838024077,
+          "us_value": 0.08979866150466843,
+          "us_growth": 0.055340531666653855,
+          "intl_developed": 0.023631295780267274,
+          "emerging_markets": 0.02942839710131216,
+          "short_treasuries": 0.05984657837088582,
+          "intermediate_treasuries": 0.1817276943199451,
+          "long_treasuries": 0.07628658121657035,
+          "ig_corporates": 0.02784698223078673,
+          "hy_corporates": 0.02556435661463236,
+          "intl_sovereigns": 0.017618777572875305,
+          "intl_corporates": 0.0208183249965345,
+          "usd_em_debt": 0.02411693200853542,
+          "reits": 0.03893122999471598,
+          "gold": 0.07619900939183981,
+          "commodities": 0.027564223685093144,
+          "cash": 0.02283055065260786
+        },
+        "return_pct": 6.91109537547938,
+        "vol_pct": 8.000000000000156,
+        "te_pct": 3.3901206480657113,
+        "drawdown_pct": -23.291271679085835,
+        "effective_n": 13.632299377609531,
+        "sharpe": 0.38638692193491503,
+        "repair": "reweighted",
+        "repair_moved_pct": 35.238076365508455,
+        "violations": [],
+        "note": "reweighted into the IPS; it breached objectives.return, objectives.volatility; not offered: its repair moved 35% of the portfolio, over the 20% limit"
+      },
+      {
+        "method": "backtest_sharpe_weighted",
+        "compliant": true,
+        "offered": false,
+        "score": 0.793931,
+        "candidate_weights": {
+          "adversarial_diversifier": 0.004286911396769862,
+          "black_litterman": 0.23103955940106338,
+          "cvar_minimization": 0.2731061120410651,
+          "equal_weight": 0.0812670799584732,
+          "max_sharpe": 0.03243499770626254,
+          "pc_researcher": 0.10956802704166715,
+          "resampled_efficient_frontier": 0.1787927231599838,
+          "volatility_targeting": 0.08950458833364613
+        },
+        "weights": {
+          "us_large_cap": 0.16067827019803702,
+          "us_small_cap": 0.04092997626878741,
+          "us_value": 0.09140802039197098,
+          "us_growth": 0.055077448136004827,
+          "intl_developed": 0.023594461661637922,
+          "emerging_markets": 0.02925835202072382,
+          "short_treasuries": 0.06370221722294843,
+          "intermediate_treasuries": 0.17948627667513103,
+          "long_treasuries": 0.07745286302113157,
+          "ig_corporates": 0.0273691121389113,
+          "hy_corporates": 0.025174631140563758,
+          "intl_sovereigns": 0.017396484374512543,
+          "intl_corporates": 0.020700280352378926,
+          "usd_em_debt": 0.024108377034587326,
+          "reits": 0.03900280211005562,
+          "gold": 0.07665411572693004,
+          "commodities": 0.02760078963547792,
+          "cash": 0.0204055218902095
+        },
+        "return_pct": 6.915778826069671,
+        "vol_pct": 8.000000005452119,
+        "te_pct": 3.394191070237661,
+        "drawdown_pct": -23.290668922591763,
+        "effective_n": 13.60110388841356,
+        "sharpe": 0.3869723529949815,
+        "repair": "reweighted",
+        "repair_moved_pct": 33.37789209170638,
+        "violations": [],
+        "note": "reweighted into the IPS; it breached objectives.return, objectives.volatility; not offered: its repair moved 33% of the portfolio, over the 20% limit"
+      },
+      {
+        "method": "meta_optimization",
+        "compliant": true,
+        "offered": true,
+        "score": 0.792686,
+        "candidate_weights": {
+          "adversarial_diversifier": 0.06740010074613019,
+          "black_litterman": 0.8227509988365971,
+          "max_sharpe": 0.10984890041727226
+        },
+        "weights": {
+          "us_large_cap": 0.17325177538836914,
+          "us_small_cap": 0.04642955537949033,
+          "us_value": 0.17577043069103732,
+          "us_growth": 0.06646897304064105,
+          "emerging_markets": 0.0164582657034067,
+          "short_treasuries": 0.09189427854983288,
+          "intermediate_treasuries": 0.24682529965097924,
+          "long_treasuries": 0.11349844384850809,
+          "reits": 0.023064071111860332,
+          "gold": 0.04633890663587491
+        },
+        "return_pct": 7.130158889631985,
+        "vol_pct": 8.000000000000002,
+        "te_pct": 2.7764615905370342,
+        "drawdown_pct": -23.06843744684062,
+        "effective_n": 7.694952077878412,
+        "sharpe": 0.41376986120399806,
+        "repair": null,
+        "repair_moved_pct": 0.0,
+        "violations": [],
+        "note": ""
+      },
+      {
+        "method": "regime_conditional",
+        "compliant": true,
+        "offered": false,
+        "score": 0.794398,
+        "candidate_weights": {
+          "adversarial_diversifier": 0.0021901905060001795,
+          "black_litterman": 0.2345050355936919,
+          "cvar_minimization": 0.2702079852483325,
+          "equal_weight": 0.07811048476625915,
+          "max_sharpe": 0.028677492518803898,
+          "pc_researcher": 0.12083882986480798,
+          "resampled_efficient_frontier": 0.18028258536825809,
+          "volatility_targeting": 0.08518739613384212
+        },
+        "weights": {
+          "us_large_cap": 0.16029952573765513,
+          "us_small_cap": 0.04120454240432979,
+          "us_value": 0.0909094931741868,
+          "us_growth": 0.05543105298640375,
+          "intl_developed": 0.02355763749006504,
+          "emerging_markets": 0.029308182687709947,
+          "short_treasuries": 0.06224533497040995,
+          "intermediate_treasuries": 0.18026599078955813,
+          "long_treasuries": 0.07738693288963269,
+          "ig_corporates": 0.02756677737815165,
+          "hy_corporates": 0.025292880273393718,
+          "intl_sovereigns": 0.017282288291890865,
+          "intl_corporates": 0.020625503682326095,
+          "usd_em_debt": 0.024073604716931877,
+          "reits": 0.039156486329252366,
+          "gold": 0.07642342276329821,
+          "commodities": 0.027629698419215677,
+          "cash": 0.021340645015588237
+        },
+        "return_pct": 6.915495575049476,
+        "vol_pct": 8.000000000000362,
+        "te_pct": 3.3937146167033347,
+        "drawdown_pct": -23.290000727187888,
+        "effective_n": 13.6158353883031,
+        "sharpe": 0.3869369468811671,
+        "repair": "reweighted",
+        "repair_moved_pct": 25.95746481214867,
+        "violations": [],
+        "note": "reweighted into the IPS; it breached objectives.return, objectives.volatility; not offered: its repair moved 26% of the portfolio, over the 20% limit"
+      },
+      {
+        "method": "composite_score",
+        "compliant": true,
+        "offered": true,
+        "score": 0.798547,
+        "candidate_weights": {
+          "black_litterman": 0.26090437658325344,
+          "cvar_minimization": 0.24410234745949738,
+          "equal_weight": 0.05962212547573007,
+          "max_sharpe": 0.01080373921329158,
+          "pc_researcher": 0.13065376407031143,
+          "resampled_efficient_frontier": 0.22954154379133593,
+          "volatility_targeting": 0.06437210340657652
+        },
+        "weights": {
+          "us_large_cap": 0.15462675209145785,
+          "us_small_cap": 0.043089791804222746,
+          "us_value": 0.08980212870315533,
+          "us_growth": 0.059145264108868,
+          "intl_developed": 0.0229265041283046,
+          "emerging_markets": 0.02947526453151408,
+          "short_treasuries": 0.0624447103500215,
+          "intermediate_treasuries": 0.18164206677894668,
+          "long_treasuries": 0.08125084182949684,
+          "ig_corporates": 0.027576256347697215,
+          "hy_corporates": 0.02481799239416871,
+          "intl_sovereigns": 0.014994154311532844,
+          "intl_corporates": 0.019224210307877562,
+          "usd_em_debt": 0.02358844665346457,
+          "reits": 0.04168890542956849,
+          "gold": 0.07454023422923059,
+          "commodities": 0.028038719150034547,
+          "cash": 0.021127756850437975
+        },
+        "return_pct": 6.931370530780419,
+        "vol_pct": 8.000000000000194,
+        "te_pct": 3.3976955930214694,
+        "drawdown_pct": -23.276197888062498,
+        "effective_n": 13.613106473161967,
+        "sharpe": 0.388921316347543,
+        "repair": "reweighted",
+        "repair_moved_pct": 17.851350131866553,
+        "violations": [],
+        "note": "reweighted into the IPS; it breached objectives.return, objectives.volatility"
+      },
+      {
+        "method": "trimmed_mean",
+        "compliant": false,
+        "offered": false,
+        "score": 0.600462,
+        "candidate_weights": {
+          "pc_researcher": 0.07692307692307693,
+          "inverse_volatility": 0.07692307692307693,
+          "tail_risk_parity": 0.07692307692307693,
+          "resampled_efficient_frontier": 0.07692307692307693,
+          "risk_parity": 0.07692307692307693,
+          "cvar_minimization": 0.07692307692307693,
+          "equal_weight": 0.07692307692307693,
+          "max_sharpe": 0.07692307692307693,
+          "black_litterman": 0.07692307692307693,
+          "volatility_targeting": 0.07692307692307693,
+          "maximum_diversification": 0.07692307692307693,
+          "inverse_variance": 0.07692307692307693,
+          "hierarchical_risk_parity": 0.07692307692307693
+        },
+        "weights": {
+          "us_large_cap": 0.058818756556062286,
+          "us_small_cap": 0.025419064002331404,
+          "us_value": 0.07504735522874018,
+          "us_growth": 0.03447792641520527,
+          "intl_developed": 0.018320913155031454,
+          "emerging_markets": 0.01957787746682687,
+          "short_treasuries": 0.10345909606040637,
+          "intermediate_treasuries": 0.07545782113736585,
+          "long_treasuries": 0.058950778646811156,
+          "ig_corporates": 0.025235634737488317,
+          "hy_corporates": 0.02268110631869136,
+          "intl_sovereigns": 0.019065553199857085,
+          "intl_corporates": 0.019729701810692966,
+          "usd_em_debt": 0.019152256363310274,
+          "reits": 0.024379691804207442,
+          "gold": 0.04101997598703333,
+          "commodities": 0.022324330622877538,
+          "cash": 0.3368821604870609
+        },
+        "return_pct": 5.804367283832433,
+        "vol_pct": 4.959920284031175,
+        "te_pct": 5.206246624308319,
+        "drawdown_pct": -14.53174550213524,
+        "effective_n": 10.998089278355085,
+        "sharpe": 0.4000804791603705,
+        "repair": null,
+        "repair_moved_pct": 0.0,
+        "violations": [
+          "expected real return 2.02% is below the CPI + 3.0% target",
+          "expected volatility 4.96% outside the 8.0-12.0% band"
+        ],
+        "note": "breaches objectives.return, objectives.volatility; its repair did not verify on the backtest"
+      },
+      {
+        "method": "single_method",
+        "compliant": true,
+        "offered": true,
+        "score": 0.789229,
+        "candidate_weights": {
+          "resampled_efficient_frontier": 1.0
+        },
+        "weights": {
+          "us_large_cap": 0.0021547297728096155,
+          "us_small_cap": 0.053192019660555895,
+          "us_value": 0.09808904318575852,
+          "us_growth": 0.09408597132521491,
+          "intl_developed": 0.03389013749515044,
+          "emerging_markets": 0.039207550741223306,
+          "short_treasuries": 0.1452403164732212,
+          "intermediate_treasuries": 0.05408443167169127,
+          "long_treasuries": 0.14128414271607123,
+          "ig_corporates": 0.04298935056643536,
+          "hy_corporates": 0.03433222620459289,
+          "intl_sovereigns": 0.0007464389721282727,
+          "intl_corporates": 0.018521368372219675,
+          "usd_em_debt": 0.03689647283511635,
+          "reits": 0.08272512981698346,
+          "gold": 0.06413209632203125,
+          "commodities": 0.05438388902967487,
+          "cash": 0.0040446848391214475
+        },
+        "return_pct": 7.109868383729862,
+        "vol_pct": 8.000379670656306,
+        "te_pct": 4.325304962309168,
+        "drawdown_pct": -24.271110270496987,
+        "effective_n": 13.337728357395397,
+        "sharpe": 0.4112140322285454,
+        "repair": null,
+        "repair_moved_pct": 0.0,
+        "violations": [],
+        "note": ""
+      }
+    ],
+    "failed": [],
+    "reconstructed": true
+  }
+}

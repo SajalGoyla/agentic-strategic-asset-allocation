@@ -40,7 +40,15 @@ from saa.contracts import (
     Producer,
     read,
 )
-from saa.contracts.cio import DECISION_CONTRACT, Grounding, MethodScore
+from saa.contracts.cio import (
+    DECISION_CONTRACT,
+    ENSEMBLES_CONTRACT,
+    CioEnsemblesBody,
+    EnsembleRecord,
+    FailedEnsemble,
+    Grounding,
+    MethodScore,
+)
 from saa.contracts.review import TALLY_CONTRACT, VoteTallyBody
 from saa.data.store import DataStore
 from saa.ips import real_return_pct
@@ -602,6 +610,67 @@ def cio_prompt(ctx: CioContext, run: RunContext, config: Config) -> str:
     )
 
 
+def ensembles_body(ctx: CioContext, *, reconstructed: bool = False) -> CioEnsemblesBody:
+    """All eight blends as built, for ``cio/cio_ensembles.json``."""
+    records = []
+    for m, e in ctx.ensembles.items():
+        p = e.profile
+        records.append(
+            EnsembleRecord(
+                method=m,
+                compliant=e.compliant,
+                offered=m in ctx.eligible,
+                score=ctx.composites.get(m),
+                candidate_weights={k: float(v) for k, v in e.ensemble_weights.items() if v > 1e-6},
+                weights={k: float(v) for k, v in e.final_weights.items() if v > 1e-6},
+                return_pct=e.expected_return_pct,
+                vol_pct=p.ex_ante_volatility_pct,
+                te_pct=p.ex_ante_tracking_error_pct,
+                drawdown_pct=p.max_drawdown_pct,
+                effective_n=p.effective_n,
+                sharpe=e.sharpe_ratio,
+                repair=e.repair.value if e.repair else None,
+                repair_moved_pct=100 * e.projection_turnover if e.policy_adjusted else 0.0,
+                violations=[v.message for v in p.compliance.violations],
+                note=e.note,
+            )
+        )
+    return CioEnsemblesBody(
+        ensembles=records,
+        failed=[FailedEnsemble(method=m, reason=r) for m, r in ctx.failed.items()],
+        reconstructed=reconstructed,
+    )
+
+
+def write_ensembles(run: RunContext, ctx: CioContext, *, reconstructed: bool = False) -> Path:
+    return run.write(
+        ENSEMBLES_CONTRACT,
+        AGENT,
+        ensembles_body(ctx, reconstructed=reconstructed),
+        produced_by=Producer.SCRIPT,
+        provenance=ctx.stage.provenance,
+        inputs=[run.input_ref(TALLY_CONTRACT, ctx.tally_path), *ctx.stage.inputs],
+    )
+
+
+def reconstruct_ensembles(
+    run: RunContext,
+    store: DataStore | None,
+    *,
+    config: Config,
+    regime_labels: pd.Series | None = None,
+) -> Path:
+    """Write ``cio_ensembles.json`` for a run made before the CIO stage saved it.
+
+    The CIO stage is rebuilt from the run's own files on today's lake and code, so a blend's
+    figures can differ from the run's (claude3's chosen composite: 0.788 rebuilt, 0.799 in its
+    memo); the file says it was reconstructed. The memo's figure check is not re-run: against a
+    rebuilt prompt it flags exactly that drift as unsupported figures the CIO never invented.
+    """
+    ctx = prepare_cio(run, store, config=config, regime_labels=regime_labels)
+    return write_ensembles(run, ctx, reconstructed=True)
+
+
 def judgment_text(judgment: CioJudgment) -> str:
     """Every sentence of the CIO's judgment a reader sees, for the grounding check."""
     memo = judgment.board_memo
@@ -700,6 +769,7 @@ def run_cio(
         render_ensembles(ensembles, ctx.failed, chosen.method, ctx.scores), ENSEMBLE_REPORT
     )
     memo = run.write_report(render_memo(body, run), MEMO_REPORT)
+    write_ensembles(run, ctx)
     run.write(
         DECISION_CONTRACT,
         AGENT,
