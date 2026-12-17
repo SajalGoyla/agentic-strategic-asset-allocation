@@ -267,6 +267,8 @@ async function loadMeta() {
   try { S.meta = await getJSON('api/meta'); S.api = true; } catch (e) { S.meta = await getJSON('data/meta.json'); S.api = false; }
   S.groupOf = Object.fromEntries(S.meta.assets.map(a => [a.id, a.group]));
   S.sig = S.meta.signature; $('#live').hidden = !S.api; $('#manage').hidden = !S.api;
+  // Fetched once in the background, so the Runs panel is complete the moment it opens.
+  if (S.api) getJSON('api/runs').then(r => { S.panel = r.runs; }).catch(() => {});
 }
 async function loadRun(id) { if (!S.cache[id]) S.cache[id] = await getJSON(S.api ? `api/run/${encodeURIComponent(id)}` : `data/run-${encodeURIComponent(id)}.json`); return S.cache[id]; }
 const latestId = () => (S.meta.runs.find(r => r.status === 'complete') || S.meta.runs[0])?.id;
@@ -1212,14 +1214,14 @@ async function postJSON(u, body) {
   return r.json();
 }
 const STATUS_WORDS = {complete: 'finished', escalated: 'finished · the CIO escalated', partial: 'not finished'};
-function drawRuns(runs) {
+function drawRuns(runs, {checking = false} = {}) {
   $('#runs-list').innerHTML = runs.length ? runs.map(r => {
-    const blocked = r.problems.length > 0;
+    const blocked = (r.problems || []).length > 0;
     return `<div class="runrow" data-id="${esc(r.id)}">
       <label class="switch" title="${blocked ? 'cannot be published' : 'show on the website'}"><input type="checkbox" data-pub ${r.publish && !blocked ? 'checked' : ''} ${blocked ? 'disabled' : ''} aria-label="Show ${esc(r.name)} on the website"><i></i></label>
       <input type="text" data-name value="${esc(r.name)}" maxlength="80" aria-label="Name of run ${esc(r.id)}">
       <span class="fx">${r.publish && !blocked ? 'on the website' : 'this computer only'}</span>
-      <span class="sub">as of ${esc(r.as_of || '–')} · ${esc(STATUS_WORDS[r.status] || r.status)} · folder ${esc(r.id)}</span>
+      <span class="sub">as of ${esc(r.as_of || '–')} · ${esc(STATUS_WORDS[r.status] || r.status)} · folder ${esc(r.id)}${checking ? ' · checking…' : ''}</span>
       ${blocked ? `<span class="why">Cannot be published: ${esc(r.problems[0])}.</span>` : ''}
     </div>`; }).join('') : '<p class="note">No runs on this computer yet.</p>';
   $('#runs-list').querySelectorAll('.runrow').forEach(row => {
@@ -1231,6 +1233,7 @@ function drawRuns(runs) {
 async function saveRun(id, change) {
   const res = await postJSON('api/runs', {runs: {[id]: change}});
   if (!res.ok) { $('#runs-msg').textContent = res.message; return; }
+  S.panel = res.runs;
   drawRuns(res.runs);
   if (!S.job || S.job.state !== 'running') $('#runs-msg').textContent = 'Saved on this computer. Press Publish to update the website.';
   // The picker's names come from the same list: update them in place rather than reloading
@@ -1261,12 +1264,15 @@ async function watchJob() {
   }
 }
 $('#manage').onclick = async () => {
-  // Open at once, then fill: the list takes a moment to read.
-  $('#runs-list').innerHTML = '<p class="note">Reading the runs on this computer…</p>';
+  // Open with every switch drawn at once from what the page already knows (names, switches,
+  // status); the full list, with any reason a run cannot be published, replaces it when it lands.
+  const same = S.panel && S.panel.map(r => r.id).join() === S.meta.runs.map(r => r.id).join();
+  drawRuns(same ? S.panel : S.meta.runs, {checking: !same});
   if (!S.job || S.job.state !== 'running') $('#runs-msg').textContent = '';
   $('#runs-dlg').showModal();
-  const [list] = await Promise.all([getJSON('api/runs'), getJSON('api/publish').then(j => { if (j.state === 'running') { drawJob(j); watchJob(); } })]);
-  drawRuns(list.runs);
+  getJSON('api/publish').then(j => { if (j.state === 'running') { drawJob(j); watchJob(); } });
+  S.panel = (await getJSON('api/runs')).runs;
+  drawRuns(S.panel);
 };
 $('#runs-publish').onclick = async () => {
   const res = await postJSON('api/publish', {});

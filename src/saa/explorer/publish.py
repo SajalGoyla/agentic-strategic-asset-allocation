@@ -94,8 +94,25 @@ def problems(run_dir: Path, summary: dict | None = None) -> list[str]:
     return out
 
 
+_PANEL: dict = {}
+
+
 def runs_panel(runs: Path = RUNS) -> list[dict]:
-    """Every run the agents made, with its name, switch and anything stopping it."""
+    """Every run the agents made, with its name, switch and anything stopping it.
+
+    Kept until a run folder or the names file changes: reading every run's files takes long
+    enough, on a first request or a slower computer, for the panel to look empty.
+    """
+    from saa.explorer.bundle import signature
+
+    names = RUN_NAMES.stat().st_mtime_ns if RUN_NAMES.exists() else 0
+    key = (str(runs), signature(runs), names)
+    if _PANEL.get("key") != key:
+        _PANEL.update(key=key, value=_runs_panel(runs))
+    return _PANEL["value"]
+
+
+def _runs_panel(runs: Path) -> list[dict]:
     return [
         {
             "id": r["id"],

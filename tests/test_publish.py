@@ -68,7 +68,7 @@ def test_publishing_sends_the_chosen_runs_as_a_pull_request(tmp_path, monkeypatc
     _run_copy(runs)
     names.write_text("claude4: {name: Mine, publish: true}\n", encoding="utf-8")
 
-    real, calls = pub._run, []
+    real, calls, heads = pub._run, [], []
     guarded = {"on": False}
     required = json.dumps(
         [
@@ -83,6 +83,7 @@ def test_publishing_sends_the_chosen_runs_as_a_pull_request(tmp_path, monkeypatc
         if args[0] == "gh":
             calls.append(args[1:3])
             if args[1:3] == ["pr", "create"]:
+                heads.append(args[args.index("--head") + 1])
                 return "https://github.com/o/r/pull/7"
             if args[1:3] == ["pr", "list"]:
                 return json.dumps(
@@ -97,6 +98,13 @@ def test_publishing_sends_the_chosen_runs_as_a_pull_request(tmp_path, monkeypatc
         return real(args, cwd, timeout, **kw)
 
     monkeypatch.setattr(pub, "_run", fake)
+
+    class Frozen(pub.datetime):  # every publish in the same second, as on a fast machine
+        @classmethod
+        def now(cls, tz=None):
+            return pub.datetime(2027, 1, 1, 12, 0, 0, tzinfo=tz)
+
+    monkeypatch.setattr(pub, "datetime", Frozen)
     steps = []
     out = pub.publish(runs, repo, names, progress=steps.append)
     assert out["status"] == "sent" and out["url"].endswith("/pull/7")
@@ -144,21 +152,12 @@ def test_publishing_sends_the_chosen_runs_as_a_pull_request(tmp_path, monkeypatc
     calls.clear()
     out = pub.publish(runs, repo, names)
     assert ["pr", "merge"] in calls and "by itself" in out["message"]
+    assert len(set(heads)) == 2  # same second, still two branches
 
     # GitHub merges it; this computer's copy, holding the same files, still updates.
     _git("fetch", "origin", cwd=repo)
-    latest = subprocess.run(
-        [
-            "git",
-            "for-each-ref",
-            "--sort=-refname",
-            "--format=%(refname:short)",
-            "refs/remotes/origin/publish/",
-        ],
-        cwd=repo,
-        capture_output=True,
-        text=True,
-    ).stdout.split()[0]
+    # The branch the second publish created: two in the same second sort in any order by name.
+    latest = f"origin/{heads[-1]}"
     _git("push", "origin", f"{latest}:main", cwd=repo)
     monkeypatch.setattr(pub, "_run", real)
     assert pub.update_checkout(repo) == "updated"
