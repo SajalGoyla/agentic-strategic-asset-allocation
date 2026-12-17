@@ -1,0 +1,109 @@
+{
+ "version": "0.3",
+ "status": "ratified",
+ "approved_on": "2026-11-09",
+ "ratified_on": "2026-11-09",
+ "limits": [
+  {
+   "id": "volatility",
+   "name": "Expected volatility",
+   "kind": "band",
+   "min": 7.0,
+   "max": 11.0,
+   "severity": "hard",
+   "unit": "%",
+   "source": "paper",
+   "says": "Annualised standard deviation must land inside the band \u2014 too little risk breaches the policy as surely as too much."
+  },
+  {
+   "id": "real_return",
+   "name": "Real return",
+   "kind": "floor",
+   "min": 3.0,
+   "severity": "hard",
+   "unit": "%",
+   "source": "paper, floor only",
+   "says": "The expected return, less expected inflation over 3 years, must clear CPI + 3%. There is no ceiling: the paper's 1pp band is narrower than the estimation error in a 3-year forecast."
+  },
+  {
+   "id": "drawdown",
+   "name": "Maximum drawdown",
+   "kind": "floor",
+   "min": -25.0,
+   "severity": "hard",
+   "unit": "%",
+   "source": "paper",
+   "says": "The worst peak-to-trough loss in the backtest must stay above the limit. Measured on history, not forecast."
+  },
+  {
+   "id": "tracking_error",
+   "name": "Tracking error",
+   "kind": "cap",
+   "max": 6.0,
+   "severity": "hard",
+   "unit": "%",
+   "source": "paper, with the bond split ours",
+   "says": "Ex-ante tracking error against the 60/40 equity-bond benchmark must not exceed the cap \u2014 how far the portfolio may stray from what trustees would otherwise hold."
+  }
+ ],
+ "structural": [
+  {
+   "name": "Long only",
+   "value": true,
+   "says": "No short positions in any asset class."
+  },
+  {
+   "name": "No leverage",
+   "value": true,
+   "says": "Weights sum to exactly 1; a volatility-targeting agent that wants more exposure holds cash instead."
+  },
+  {
+   "name": "No derivatives",
+   "value": true,
+   "says": "Physical holdings only."
+  },
+  {
+   "name": "Fully invested",
+   "value": true,
+   "says": "Every portfolio's weights must sum to 1 within a tolerance, and hold nothing outside the 18-asset universe."
+  },
+  {
+   "name": "No weight limits",
+   "value": true,
+   "says": "Deliberately absent: with asset classes rather than securities, there is no reason to rule out going all in on one. The volatility band, the drawdown limit and the tracking-error budget are what bind \u2014 bounds tight enough to feel safe would collapse the fifteen agents onto one portfolio and leave nothing to deliberate."
+  }
+ ],
+ "benchmark": {
+  "name": "60/40 equity-bond benchmark",
+  "weights": {
+   "us_large_cap": 0.6,
+   "intermediate_treasuries": 0.3,
+   "ig_corporates": 0.1
+  },
+  "rebalance": "quarterly"
+ },
+ "rebalancing": {
+  "cadence": "quarterly",
+  "drift_trigger_pct": null
+ },
+ "escalation": [
+  {
+   "condition": "hard_violation_unresolved",
+   "threshold": null,
+   "action": "escalate_to_human",
+   "note": "No candidate portfolio clears every hard IPS rule after the revision cycle."
+  },
+  {
+   "condition": "regime_confidence_below",
+   "threshold": 0.4,
+   "action": "flag_in_board_memo",
+   "note": "Macro agent's regime confidence is low; downstream CMAs inherit that uncertainty."
+  },
+  {
+   "condition": "cio_selects_below_composite",
+   "threshold": 0.3,
+   "action": "flag_in_board_memo",
+   "note": "CIO's chosen ensemble scores poorly on the composite metric; require a rationale."
+  }
+ ]
+}

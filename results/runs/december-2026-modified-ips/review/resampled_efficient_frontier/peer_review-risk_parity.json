@@ -1,0 +1,183 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-resampled-efficient-frontier",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:31:57.220396Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T221238Z",
+        "sha256": "5307332ec5a3a71853a6ca706e9da3eb7e6e0418d2361bc1cab46885138f3ef7"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T221238Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T221238Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T221238Z",
+        "sha256": "030ed81d742ffaa5782302b0ab31fd521fcd11aecacca08886e7b7b641706503"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/risk_parity/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/risk_parity/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3899,
+        "output_tokens": 4521,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0536888,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 3205216998
+  },
+  "body": {
+    "reviewer_agent_id": "resampled_efficient_frontier",
+    "reviewer_category": "return_optimized",
+    "reviewed_agent_id": "risk_parity",
+    "reviewed_category": "risk_structured",
+    "kind": "inter_category",
+    "strengths": [
+      "The method is applied as defined. Weights fall roughly with volatility and correlation, with no parameter tuned to the IPS band, and the stated 16 positions and exclusion of cash and short Treasuries are consistent (the exclusion avoids a degenerate collapse into the lowest-vol assets).",
+      "It is honest about its premise. The notes name the assumptions (stable vols and correlations, no large dispersion in return per unit of risk) and give concrete invalidation conditions: persistently positive stock-bond correlation, reliable CMAs, unstable volatility estimates.",
+      "The arithmetic holds together. The benchmark-relative figures reconcile (equity -36.8, bonds +21.2, real assets +15.6), and the Sharpe of 0.36 implies a risk-free rate of about 3.8%, consistent with a 6.52% return and 7.56% volatility. The 4.7 points of drawdown headroom also matches -20.33% against the -25% limit.",
+      "It is compliant ex-ante and with the backtest, and tracking error (5.06%) sits inside the 6% budget. There are no position-level concentration problems. The proposal is explicit that the 0.36 Sharpe is the cost of using no return information, not a defect it is hiding.",
+      "It offers a forecast-independent, diversified exposure that does not depend on the CMA judges being right. That has value in an ensemble when forecast dispersion is small relative to its noise."
+    ],
+    "weaknesses": [
+      "'No CMAs' is not 'no return view'. Equal risk contributions are mean-variance optimal only if every asset has the same Sharpe ratio and the correlations are uniform. The 61% bond weight therefore embeds the belief that bonds earn the same return per unit of risk as equities, REITs and commodities. The proposal's own CMAs give Sharpe ratios that differ across sleeves, so this is a hidden forecast that the proposal never tests.",
+      "The proposal treats the covariance matrix as the safe input, but its own regime argument undercuts that. It says late-cycle is when equity-bond correlations can shift, yet the method needs those correlations to stay stable. If the matrix is estimated from the 1993-2020 falling-rate, negative-correlation era, the bond-heavy book is a bet on that regime continuing. The bite comes in an inflation or rate shock like 2022, when long Treasuries (9.3%) and intermediate Treasuries (16.5%) fall together with equities and credit.",
+      "Effective N of 14.3 is a weight-entropy measure and overstates diversification. Seven bond sleeves hold about 61% of the portfolio. Equities, HY, REITs and commodities share growth and spread risk, so the number of independent risk bets is far smaller than 16. 'Does not rest on one estimate' conflates dispersed weights with robustness to estimation error, because every weight still comes from the same covariance estimate.",
+      "The result depends on how the universe is cut. Six equity sleeves (large cap, small cap, value, growth, international developed, emerging markets) overlap heavily, and seven bond sleeves split a similar overlapping exposure. Equal risk budgets applied to overlapping sleeves are driven by the taxonomy as much as by risk, and the equity/bond split would change if sleeves were merged or split.",
+      "The narrative that volatile assets get small weights is only partly true. HY (7.5%) and commodities (5.9%) each outweigh every individual equity sleeve (3.0-4.4%). The portfolio carries substantial spread and commodity-cycle risk that the 'bond-heavy and safe' framing glosses over.",
+      "The ex-ante/backtest volatility agreement (7.56% vs 7.55%) is weaker evidence than it looks. If both use the same historical sample, the agreement is largely in-sample and says little about out-of-sample covariance stability. Backtest Sharpe (0.56) and drawdown come from a falling-rate period and should not support the method's forward case.",
+      "The 5.06% tracking error leaves only about 1 point of the budget. Giving up 55.6 points of US large cap and holding a beta of about 0.69 means a strong equity rally produces a large and persistent shortfall. The appeal to 'Section 4.3' (agents favoured covariance methods) is a statement about other agents' choices, not evidence about this portfolio."
+    ],
+    "technical_errors": [],
+    "score": 0.6,
+    "rationale": "On the premise, the method is internally consistent and well disclosed, but its central selling point is overstated. Dropping CMAs does not remove assumptions about returns; it assumes equal Sharpe ratios across sleeves, which here becomes a 61% bond, long-duration, credit-heavy book. It also relies fully on a covariance matrix whose key feature, the negative stock-bond correlation, is the thing most likely to break in a late-cycle inflation or rate shock. The proposal itself names that shift as its main risk. Nothing is mis-computed that I can find, and the numbers reconcile, so I list no technical errors. IPS status is ratified, the portfolio is ex-ante and backtest compliant, and the breaches that matter (tracking error and drawdown headroom of about 4.7 points) are thin but inside the limits. As an ensemble component it adds forecast-independent diversification, but its real concentration is in duration and credit factors, not in positions, and its quality depends on a regime assumption that the late-cycle backdrop does not clearly support. That puts it above average but short of strong: 0.60."
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-pc-researcher",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:31:57.224413Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T221238Z",
+        "sha256": "5307332ec5a3a71853a6ca706e9da3eb7e6e0418d2361bc1cab46885138f3ef7"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T221238Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T221238Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T221238Z",
+        "sha256": "030ed81d742ffaa5782302b0ab31fd521fcd11aecacca08886e7b7b641706503"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/resampled_efficient_frontier/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/resampled_efficient_frontier/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4051,
+        "output_tokens": 7709,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0858728,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 3205216998
+  },
+  "body": {
+    "reviewer_agent_id": "pc_researcher",
+    "reviewer_category": "pc_researcher",
+    "reviewed_agent_id": "resampled_efficient_frontier",
+    "reviewed_category": "return_optimized",
+    "kind": "inter_category",
+    "strengths": [
+      "The write-up is candid about the tuning: gamma was set to 7.224 to reach the volatility band, and the cost is stated (Sharpe 0.55 to 0.42, untuned volatility 2.80%). It also says the portfolio is the same method at a different setting. That makes the risk level an explicit choice a reader can audit rather than something hidden in the method.",
+      "The method's premise is stated and its invalidation conditions are specific: CMAs that are biased rather than noisy, a misestimated covariance, a late-cycle correlation shift, or equal weight matching its Sharpe. A reader can test each of these.",
+      "The reported numbers are internally consistent. The 12.9 effective assets follow from exp(weight entropy) on the listed weights, and the Herfindahl of 0.098 matches them. The active-weight sleeves (equity -34.0, real assets +16.7) reconcile with the CRO's figures.",
+      "Ex-ante volatility of 7.00% and backtest volatility of 6.96% agree, and the portfolio is compliant both ex-ante and with the backtest drawdown under the ratified IPS, with no hard breach to explain. The ex-ante risk statement can be taken at face value for volatility.",
+      "Holding all 18 assets, with the largest weight at 21.5% in short Treasuries, avoids the corner solutions that plain maximum Sharpe produces from the same inputs. That is a legitimate improvement in weight stability given noisy forecasts."
+    ],
+    "weaknesses": [
+      "The premise is that CMA error looks like sampling error. Drawing from N(mu, Sigma) over a 10-year window assumes the forecast uncertainty is the return covariance scaled by 1/T. A judged CMA's errors are structural and correlated. A wrong duration view, a wrong equity premium, or a wrong real-rate path shifts whole groups of assets together, and no draw from N(mu, Sigma) generates that. The window length is also an unexamined free parameter that sets how much averaging happens.",
+      "The portfolio is diversified by name but concentrated in view. An effective count of 12.9 is a weight-entropy measure, not a risk measure. The CRO attributes most of the risk to a single decision: US large-cap cut from 60% to 0.1% (-34% active equity), rebuilt in value and growth. It is funded by +16.7% real assets and +16.6% fixed income, with 22% in short Treasuries and cash. Resampling spreads that view across many tickers without making it weaker. The 4.63% tracking error and the 0.84 drawdown component come from the view, not from name concentration.",
+      "Late-cycle regime risk bites in a specific way. If inflation or term premia rise, long Treasuries (11.9%), REITs (6.9%) and credit (HY 5.0%, USD EM debt 4.2%) can fall together, and gold and commodities only partly offset. If equities keep leading, the portfolio lags with no offset. The backtest drawdown of -20.9% leaves about 4 points of headroom under the -25% limit. The CRO also notes the 1993+ sample probably understates inflation risk, so that headroom is likely overstated.",
+      "The risk level is set by an external target, not by the method. The method's own output (the untuned average of tangency portfolios, 2.80% volatility) sits well below the IPS volatility band. Reaching 7.00% meant adjusting gamma, which gave up about a quarter of the Sharpe. The portfolio is therefore partly an IPS-fitted object, and its 0.42 Sharpe says little about what resampling adds beyond what a volatility-targeted point on any frontier would give.",
+      "The reported Sharpe is circular. It is measured on the same mu and Sigma that the draws are centred on, so it cannot show that resampling helps. The backtest Sharpe of 0.61 against 0.42 ex-ante mainly reflects the 1993+ bond-friendly history and the more conservative CMAs, not independent validation. Nothing in the case shows out-of-sample or turnover evidence for resampling over a simpler regularised optimiser. The averaged weights are not on any single efficient frontier, so some of the extra diversification is bought at an unmeasured efficiency cost.",
+      "Near-collinear equity sleeves make the weight map hard to read. US value (10.0%) and US growth (6.2%) are style slices of the same US equity market that large-cap represents. A large-cap weight of 0.1% against a 60% benchmark overstates the true shift away from US large companies. The genuine bet is the equity beta reduction, which resampling does nothing to defend."
+    ],
+    "technical_errors": [
+      "The written case contradicts itself on covariance. The method description says each of the 200 draws re-estimates (mu, Sigma) from 10 years of simulated returns. The notes then say the draws use the same Sigma, so covariance error is untouched. If Sigma is re-estimated per draw, sampling error in Sigma is partly resampled and only model or regime error in the base matrix is left untouched. If it is held fixed, the method description is wrong. The CRO repeats the unqualified claim. One of the two statements needs correcting, and which one is true decides how much covariance protection the method actually provides."
+    ],
+    "score": 0.6,
+    "rationale": "As an inter-category reviewer I took the method's own premise seriously and did not mark it down for being unlike my own approach. The premise is that the judged CMAs are unbiased and that their uncertainty looks like sampling noise from a 10-year window. That is reasonable for stabilising weights but weak where it matters in a late-cycle regime: structural, correlated forecast errors, such as the duration or equity-premium views the portfolio's main tilts depend on. Resampling passes these views through as a diversified-looking book. The result has 12.9 effective names but a 34% underweight to equity, a 16.7% real-asset overweight, a 4.63% tracking error and a drawdown component of 0.84. The proposal is honest about its tuning and its assumptions, it is IPS-compliant on the ratified IPS, and ex-ante and realised volatility agree. That earns it credit above the middle. I hold the score back for four reasons: the risk level is set by tuning, not by the method; the Sharpe evidence is circular; the 4-point drawdown headroom is probably optimistic; and the written account of covariance handling contradicts itself. I would stand behind it as a reasonable, transparent return-informed candidate. I would not call it robust to the biased-CMA case that it names as its own invalidation condition."
+  }
+}

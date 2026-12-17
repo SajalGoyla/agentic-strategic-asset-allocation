@@ -1,0 +1,184 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-risk-parity",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:31:57.220873Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T221238Z",
+        "sha256": "5307332ec5a3a71853a6ca706e9da3eb7e6e0418d2361bc1cab46885138f3ef7"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T221238Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T221238Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T221238Z",
+        "sha256": "030ed81d742ffaa5782302b0ab31fd521fcd11aecacca08886e7b7b641706503"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/volatility_targeting/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/volatility_targeting/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3913,
+        "output_tokens": 3221,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.040716800000000004,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 3205216998
+  },
+  "body": {
+    "reviewer_agent_id": "risk_parity",
+    "reviewer_category": "risk_structured",
+    "reviewed_agent_id": "volatility_targeting",
+    "reviewed_category": "heuristic",
+    "kind": "inter_category",
+    "strengths": [
+      "The method needs no expected-return inputs to set its weights, so CMA error cannot corrupt allocation. That is a coherent premise for a late-cycle regime where forecasts are least reliable, and it is stated honestly.",
+      "Dollar diversification is real: 17.0 effective assets of 18, with no single position or single CMA error able to dominate.",
+      "Ex-ante volatility (8.89%) and backtest volatility (8.90%) agree, so the covariance input is not hiding a mismatch. Volatility is inside the band, and ex-ante return, volatility and tracking error comply with the ratified IPS.",
+      "The proposal is candid about its weaknesses (backward-looking volatility, no leverage, modest Sharpe, drawdown risk) and says plainly it does not claim to beat return-optimised methods on Sharpe.",
+      "It has no tuned parameters and is transparent. As a low-estimation-error ballast inside an ensemble it could be useful, provided its drawdown profile is offset elsewhere."
+    ],
+    "weaknesses": [
+      "The volatility-targeting mechanism does nothing at this as-of date. Trailing volatility is below the 10% target, the book cannot lever, so cash is 0% and the portfolio is a plain 1/17 equal-weight book. The case sells a regime-responsive defence, but the portfolio presented has none, and it is fully exposed to a volatility jump or correlation break. The scaling would only respond after the loss.",
+      "Equal weighting is not view-free. It implicitly assumes comparable expected returns, risk and correlations across assets as different as commodities, gold, EM, HY, REITs and long Treasuries. Those assets differ widely in volatility and drawdown behaviour, so risk is concentrated in the high-volatility sleeves even though dollar weights are flat. The 'diversified at 17.0 effective assets' claim describes capital, not risk.",
+      "About 53% of the book sits in nine pro-cyclical growth-sensitive slices that fall together in stress. The benchmark beta is still 0.86 despite a 54-point underweight in US large cap, because the missing equity is refilled by EM, small cap, HY, REITs and commodities. The result is a hidden equity tilt, and the backtest drawdown of -28.14% breaches the -25% IPS limit.",
+      "The premise that trailing 12-month volatility predicts next-period volatility is weakest where it matters. Late-cycle regimes tend to see volatility and correlation jumps, and in an inflationary sell-off the bond sleeves stop hedging (long and intermediate Treasuries fell alongside equities in 2022). The backtest, which starts in 1993, flatters long duration and inflation-sensitive assets.",
+      "The tracking-error budget (4.39% of 6%) is spent mostly on one incidental decision, dropping the benchmark's core US large cap, and not on any deliberate view. The portfolio would lag a US large-cap-led rally without being compensated for that by any thesis.",
+      "Sharpe is modest (0.37 ex-ante). It is justified as the price of ignoring forecasts, but the equal-weight core carries no valuation or carry discipline, so the return side is accepted without a case for why it is worth the drawdown risk."
+    ],
+    "technical_errors": [
+      "The case says the method 'hits the risk budget' by scaling to the 10% midpoint, but its own figures show 8.89% ex-ante and 8.90% realised volatility with 0% cash. The target is not reached and the scaling never engaged, because the 100% cap bound. The portfolio is inside the band by the accident of the equal-weight book's volatility, not by targeting, so the claim that it needs no caveat about sitting below the target is not supported by the stated mechanism."
+    ],
+    "score": 0.48,
+    "rationale": "The premise is sound as far as it goes: ignoring return forecasts is reasonable when CMAs are low-confidence, the estimates are internally consistent, and the proposal is honest about several of its limits. But this proposal is, in effect, an equal-weight portfolio and not a volatility-targeted one. The only feature that distinguishes it, the cash scaling, is inactive at this date, so the stated defence against a risk-regime shift is absent. Equal dollar weights also embed a strong implicit view that assets have similar risk and correlation. That view puts risk in the cyclical, volatile sleeves and leaves hidden equity beta of 0.86. The result is a realised drawdown of -28.14% that breaches the IPS limit, in a late-cycle regime where backward-looking volatility estimates are least reliable. The breach does not disqualify it for an ensemble, since the hard limits bind on the final portfolio, and the diversification and absence of forecast error have value. But the CIO would need to pair it with something that offsets the growth-sensitive clustering and the missing cushion, or trim those slices. I score it as a reasonable but under-protected baseline."
+  }
+}

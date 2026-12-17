@@ -1,0 +1,185 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-inverse-variance",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:31:57.221881Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T221238Z",
+        "sha256": "5307332ec5a3a71853a6ca706e9da3eb7e6e0418d2361bc1cab46885138f3ef7"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T221238Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T221238Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T221238Z",
+        "sha256": "030ed81d742ffaa5782302b0ab31fd521fcd11aecacca08886e7b7b641706503"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/tail_risk_parity/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/tail_risk_parity/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3996,
+        "output_tokens": 4526,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0539328,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 3205216998
+  },
+  "body": {
+    "reviewer_agent_id": "inverse_variance",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "tail_risk_parity",
+    "reviewed_category": "non_traditional",
+    "kind": "inter_category",
+    "strengths": [
+      "The method is internally coherent and honest about its premise. It equalises contributions to downside semicovariance with a convex solver, so the answer is unique and no parameter is tuned. The proposal does not present its 0.36 Sharpe as anything other than a post-hoc scorecard.",
+      "It does not need the judged CMAs to be right. In a late-cycle regime where return forecasts are least trustworthy, a weights-from-risk-only construction is a defensible premise, and the proposal says so openly.",
+      "The numbers reconcile. Weights sum to 100% and active weights net to zero against a 60/30/10 style benchmark. The stated Herfindahl of 0.077 matches the table. The 14.4 effective assets (entropy-based) is plausible for 16 holdings, and the equity, fixed-income and real-asset active tilts match the CRO's figures.",
+      "It is IPS compliant ex ante and with the backtest, under a ratified IPS. The -20.9% drawdown leaves about 4 points of headroom to the -25% limit, and tracking error is 4.95% against a 6% budget.",
+      "The write-up is unusually candid about what would invalidate it: a positive stock-bond correlation in sell-offs, dependence on the 1993-onward bond rally, and a drawdown breach. It also explains that the cash and short-Treasury exclusion is a design choice (decision 61), not a view. That leaves a reader able to test the proposal against its own stated failure conditions.",
+      "Its downside-based risk definition differs from symmetric-variance construction, so it could add a distinct component to an ensemble."
+    ],
+    "weaknesses": [
+      "The core premise is regime-fragile. Equalising downside risk contributions only protects if the diversifiers (duration, credit, international bonds) keep falling less than equities in bad months. The sample starts in 1993 and contains a 30-year rate decline, so duration looks like a cheap downside hedge. A late-cycle regime with inflation or rate-shock risk is where that relationship is most likely to flip, and the portfolio is about 62% fixed income, roughly 48% in credit, long Treasuries and international bonds. The 1970s are absent from the panel, so the -20.9% drawdown is a best case and could approach or breach -25% in a joint stock-bond decline.",
+      "The diversification is by weight, not by risk factor. An effective N of 14.4 overstates it, because most of the book shares a rate-duration factor and a credit-spread factor. HY, international corporates, EM debt, REITs, commodities and EM equity all carry equity-like beta in a credit-driven sell-off. The 0.71 realised benchmark beta on only 24% equity shows this.",
+      "The 'tail-risk' label overstates what is measured. Semivariance below each asset's own mean uses roughly half the observations and is a downside measure, not a tail measure, so it carries little information about extreme joint losses. It is also a noisier estimator than full covariance, as the proposal concedes. Equalising semicovariance contributions is only an approximation to equalising the portfolio's own downside risk, because the portfolio's shortfall is measured against the portfolio mean and the semicovariance threshold is asset-by-asset.",
+      "'Reads no CMAs' is not the same as 'immune to estimation error'. Ignoring returns means assuming equal reward per unit of downside risk across assets. That is a strong implicit return view: low-yielding Treasuries and credit are treated like high-return assets whenever their downside risk matches. With a Sharpe of 0.36 and no liquidity ballast, the portfolio may be paying for hedges that have a poor expected payoff after a long rally, which the risk-only objective cannot see.",
+      "The support for the late-cycle fit is thin. The §4.3 evidence is about which method types were preferred, not about performance, and the 'should beat variance peers if the equity-bond correlation is stable' condition is the one most in doubt in a late-cycle, inflation-sensitive regime.",
+      "The ex-ante and backtest volatility agree exactly (7.66%). That is largely an in-sample identity: the covariance is estimated from the same history the backtest replays. It validates the algebra, not the covariance forecast, so it should not reassure anyone about out-of-sample risk.",
+      "The 4.95% tracking error comes from large deliberate shorts relative to the benchmark: -55.6 points in US large cap, -36 points of active equity. That is a real bet against equities in a strong equity market, even if the method treats it as indifference. Headroom to the 6% limit is only about 1 point.",
+      "There is no explicit liquidity ballast, because cash and short Treasuries are excluded. Gold at 5.6% is the only non-correlated hedge, so the portfolio has little to hold value in a liquidity squeeze."
+    ],
+    "technical_errors": [],
+    "score": 0.6,
+    "rationale": "I am judging the premise, not the distance from my own method. The proposal is coherent, correctly arithmetic, IPS compliant, and unusually candid about its assumptions. The Sharpe of 0.36 is a post-hoc scorecard, not an input, and the CRO's risk score of 0.47 is mid-range. I found no outright technical error: the numbers reconcile and the solver choice fits the objective. The concern is what the method must believe. It must believe that the 1993-onward co-movement of stocks, bonds and credit, formed in a long rate-falling era, describes the downside to come, and that equal reward per unit of downside risk is an acceptable implicit return assumption. A late-cycle regime with inflation or rate-shock risk is where both beliefs are least safe. About 62% of the book is fixed income, much of it sharing rate and credit factors, and with no 1970s-type episode in the data, the -20.9% drawdown cannot be treated as a robust estimate against the -25% limit. The 'tail-risk' label also overstates a half-distribution semivariance measure. None of this makes it a poor candidate, since it has real value as a risk-structured, CMA-independent component. Its robustness is unproven, so I place it in the middle-to-upper range: 0.60. A reader weighing it in an ensemble should pair it with something that is not exposed to the same duration and credit factors, and should stress it against a rising-rate scenario before relying on the backtest drawdown."
+  }
+}

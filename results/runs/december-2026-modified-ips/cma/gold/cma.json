@@ -1,0 +1,80 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:23:18.512590Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/gold/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/gold/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/gold/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3604,
+        "output_tokens": 2340,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0640396,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/gold/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "gold",
+    "horizon_years": 3,
+    "expected_return_pct": 5.87,
+    "volatility_pct": 17.9209,
+    "method_range": [
+      5.5364,
+      8.7488
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.8
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.2
+        }
+      ],
+      "expected_return_pct": 5.87,
+      "confidence": "low",
+      "dispersion": "moderate",
+      "regime_logic": "Stage 1 calls late-cycle at low confidence (0.40), with restrictive real rates and monetary policy at -0.32. For a zero-coupon real asset, a restrictive real 10-year yield (DFII10) is the main headwind: it raises the opportunity cost of holding gold. That argues against carrying forward the 1990-2026 price trend. Exhibit 4 tilts late-cycle toward regime-adjusted and valuation methods, but no valuation method exists for gold. I therefore lean on the equilibrium anchor. I keep only a minority weight on regime_adjusted because its conditioning set is labelled 'expansion' (155 months), not late-cycle. That mismatch with today's stage-1 label is either stale or mislabelled, and the candidate deserves less weight than its 0.40 confidence implies. Even so, its forward-looking regime excess (+1.48%) is far lower than the unconditional +6.64%, which points the same way as BL. A 25-40% recession probability is a modest upside tail for gold through falling real yields and safe-haven demand. That tail is better expressed in the bull scenario than by lifting the base case.",
+      "valuation_context": "Gold has no dividend, earnings or coupon. inverse_gordon, implied_erp_cape and yield_building_block are therefore structurally inapplicable and were already excluded. survey_consensus has no gold series. Gold's lens is real yields, inflation expectations and the dollar. Restrictive real yields make the current carry cost of holding gold high, and the inflation dimension score (-0.17) gives no inflation-hedge tailwind. A long-run real return near zero, plus about 2.5% expected inflation and the roughly 1.6pp variance add-back at 17.9% volatility, implies an arithmetic nominal return of about 4-4.5%. That is below the candidate floor of 5.54%, so the constraint binds and the estimate should sit near the bottom of the range. Price-insensitive central-bank buying supports the market in ways the pre-2010 history does not contain. It is a reason not to go to zero real, but it does not justify the 4.5% real excess embedded in historical_erp. I gave historical_erp zero weight: for gold it measures a 1990-2026 price trend, not a premium, and that window includes the 2000s bull market and the 2020s run.",
+      "signal_alignment": "The composite signal is -0.43. The bearish reading is entirely technical: trend -0.84, relative momentum -0.89 (near the bottom of the 18 assets), 12-1 momentum -0.46, and mean reversion -0.43 after a strong 3-year run (+20.7% annualised) followed by a -14.4% year with a -31% drawdown. The macro alignment signals are essentially zero, since gold's measured link to the dimension scores is weak. regime_fit (-0.20) is negative, but it too conditions on expansion months. The signals confirm leaning to the low end of the range rather than hedging against it. They argue against the auto-blend's 38% weight on historical_erp.",
+      "rationale": "Custom blend: 80% bl_equilibrium (5.54%) and 20% regime_adjusted (7.20%), giving 5.87%, inside [5.54, 8.75] and 1.4pp below the auto-blend of 7.28%. Reasons, against the asset's Key considerations: (1) The DCF candidates are inapplicable and absent. historical_erp is discarded because, for an asset without cash flow, it extrapolates a price trend. (2) Restrictive real yields are the dominant driver and currently a headwind. (3) Central-bank demand is a support, which keeps me from wanting to go below the range floor even if the constraint allowed it. (4) Gold's role in the portfolio is diversification (correlation of about -0.02 with US large cap), not return. Risk-based PC methods will give it weight that this modest return estimate does not justify, and that disagreement is expected and appropriate. (5) Long-run real return is near zero after a small storage drag. Even 5.87% implies roughly 1.5-2% compound real return, already generous, which is why I sit near the floor. BL is the most defensible anchor: a CAPM equilibrium premium for a low-beta diversifier, with weights as of 2026-12-17. It still rests on ETF AUM as a proxy for asset-class size. Confidence is low given only three weak candidates, a low-confidence regime call, and the regime_adjusted labelling mismatch. Governing IPS (config/ips.yaml) status is ratified."
+    }
+  }
+}

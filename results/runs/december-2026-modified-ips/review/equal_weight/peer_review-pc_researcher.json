@@ -1,0 +1,185 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-equal-weight",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:31:57.215419Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T221238Z",
+        "sha256": "5307332ec5a3a71853a6ca706e9da3eb7e6e0418d2361bc1cab46885138f3ef7"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T221238Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T221238Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T221238Z",
+        "sha256": "030ed81d742ffaa5782302b0ab31fd521fcd11aecacca08886e7b7b641706503"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/pc_researcher/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/pc_researcher/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3951,
+        "output_tokens": 5749,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0660728,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 3205216998
+  },
+  "body": {
+    "reviewer_agent_id": "equal_weight",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "pc_researcher",
+    "reviewed_category": "pc_researcher",
+    "kind": "inter_category",
+    "strengths": [
+      "The method states what it is doing: maximise weight entropy subject to a CMA Sharpe floor. It has one interpretable dial, and the weights follow from it. This is a clear, auditable way to make the trade-off between breadth and CMA efficiency explicit.",
+      "The case is candid about its limits. It names the weight-breadth versus risk-breadth gap, the arbitrary floor, and the inheritance of CMA error where the floor binds. It does not claim to beat max_sharpe or equal weight unconditionally.",
+      "All 18 assets are held with no corner solutions, and no single position is a large idiosyncratic bet. The largest risk asset is us_value at 12%.",
+      "Absolute risk is low and internally coherent. Ex-ante volatility is 3.72% against 3.69% in the backtest, VaR is 1.38% a month, and maximum drawdown is -10.4%. The ex-ante figure comes from a shrunk covariance matrix fitted on the same 1993+ history, so the agreement is not independent evidence about the future covariance.",
+      "As an ensemble contribution it is a distinct defensive, low-equity anchor with limited loss risk, not a near-duplicate of an optimiser or a heuristic."
+    ],
+    "weaknesses": [
+      "The premise needs the CMA expected returns to be reliable enough to serve as a hard constraint, in a regime the proposal itself calls the one where return forecasts are least reliable. The case argues against trusting CMAs in a late cycle, then makes them binding through the Sharpe floor. The entropy objective does not damp that error. Maximising entropy under a binding Sharpe constraint gives weights that are roughly exponential in the Sharpe gradient. Small errors in the CMA inputs therefore turn into large weight shifts, and the portfolio's own 0.1% us_large_cap position is an example.",
+      "The Sharpe floor is scale-free and says nothing about the level of risk or return. The method can meet it by drifting down the risk curve into short_treasuries and cash, and it did: 57% sits in those two. The result has 3.72% volatility against a 7-11% band, a 2.80% real return against a CPI+3% target, and 6.33% tracking error against a 6% budget. The method has no lever aimed at the mandate's return or volatility target, so the three breaches follow from how the method is built.",
+      "The breadth claim is weaker than advertised. Effective N is 7.0 of 18, well below the 11.5-18 of the broad portfolios the case contrasts itself with, and not far from the 3-4 it calls concentrated. Roughly 57% of the weight is in two low-return assets, and the other 16 positions share what remains. The CRO notes that the actual risk is carried by short_treasuries, us_value and cash. The method's own weakness, that weight breadth is not risk breadth, shows up in the result.",
+      "The 0.1% in us_large_cap against a 60% benchmark weight is an implicit, extreme view that core US equity beta has a poor CMA Sharpe. It produces a benchmark beta of about 0.36 and the tracking-error breach. In a late-cycle rally that is a large opportunity cost, and it follows from a few CMA numbers, not from diversification logic.",
+      "The sample is a poor test of the regime that matters. The 1993+ history is a long period of falling rates, which favours short Treasuries, duration and cash. The backtest Sharpe of 0.68 against 0.51 ex-ante probably reflects that. A persistent inflation shock would hit cash and bonds in real terms, and it is largely absent from the data used to judge the portfolio. Drawdown and tail figures are likely understated.",
+      "The floor value and the reasoning behind it are not given in the proposal. The case itself says the outcome depends on that choice, from equal weight at one end to max_sharpe at the other. A reader cannot tell whether the portfolio shows what the method does or what that one parameter does."
+    ],
+    "technical_errors": [
+      "The stated specification and the output do not match. The notes say the optimisation includes the IPS constraints, but the result breaches the 6.0% tracking-error budget at 6.33%, and it also sits outside the volatility band at the low end. Either only a volatility ceiling was enforced, or the constraint set was infeasible and was relaxed without saying so. The proposal should say which.",
+      "The efficiency comparison in the case is not like-for-like. It cites max_sharpe at 0.49 under 'these same CMAs' and says the broad heuristics give up about 0.12 of Sharpe relative to it. This portfolio has an ex-ante Sharpe of 0.51, above that 0.49. A max-Sharpe optimiser cannot be beaten on the same feasible set, so the registry figures must come from a differently constrained problem. The statement that the method keeps most of the CMA-implied efficiency while spending slack on breadth therefore rests on mismatched constraint sets."
+    ],
+    "score": 0.42,
+    "rationale": "I judge the method on its own logic. Its premise is that the CMA Sharpe surface is accurate enough near the floor to constrain weights, and that weight breadth is a useful proxy for diversification. The regime does not support the first, and the result does not support the second. The case itself says late-cycle return forecasts are the least reliable, yet the CMAs become a binding constraint. Entropy maximisation passes the CMA signal into the weights without damping it. Because the Sharpe floor is scale-free, the portfolio does not aim at the IPS return or volatility target. It lands on a 3.7%-volatility defensive portfolio that misses the real-return objective, the volatility band and the tracking-error budget. Under the ratified IPS these are hard limits on the CIO's final portfolio. A breach does not rule the candidate out. It means the portfolio is usable as a defensive sleeve or anchor, not as a standalone answer, and blending would have to make up the return shortfall. The breadth claim is overstated. Effective N is 7.0, and 57% of the portfolio is in short Treasuries and cash. The comparisons in the case are inconsistent, since 0.51 exceeds the quoted max_sharpe of 0.49, and the IPS constraint set is described one way and delivered another. On the positive side, the method is transparent and honest about its weaknesses, and the portfolio is low-risk and internally coherent. I score it moderate to below average. The structure is sound and the proposal is well argued, but it does not do what its case says, and it misses the mandate on three dimensions."
+  }
+}

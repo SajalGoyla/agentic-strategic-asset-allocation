@@ -1,0 +1,80 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:23:18.504382Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/long_treasuries/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/long_treasuries/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/long_treasuries/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3749,
+        "output_tokens": 2593,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.06967960000000001,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/long_treasuries/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "long_treasuries",
+    "horizon_years": 3,
+    "expected_return_pct": 5.84,
+    "volatility_pct": 12.4284,
+    "method_range": [
+      4.4361,
+      8.4747
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.85
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.15
+        }
+      ],
+      "expected_return_pct": 5.84,
+      "confidence": "medium",
+      "dispersion": "moderate",
+      "regime_logic": "Stage 1 calls the regime late-cycle, but only at low confidence (0.40), with restrictive policy (-0.32), above-trend inflation and a 25-40% recession probability. For the most rate-sensitive sleeve in the universe (duration about 16-17 years), these forces pull in opposite directions. Sticky inflation and a term premium that could rebuild threaten the price: a 50bp rise in the long yield costs roughly 8%. A growth shock or recession would push yields down, and convexity would make the gain larger than an equal-sized loss. That asymmetry is a real tail-hedge property that the covariance matrix cannot see. Exhibit 4 tilts late-cycle judgment toward regime-adjusted methods, but here the regime_adjusted candidate is built on the 155 months labelled 'expansion', not on today's late-cycle label. It also inherits the 1990-2026 secular fall in yields, so its 8.47% does not describe the current environment. I give it zero weight. The low regime confidence argues for anchoring on the most mechanical candidate rather than on any regime-conditioned history.",
+      "valuation_context": "The valuation lens is the yield level. The mean of DGS20 and DGS30 is 5.31%, high against post-2008 history, which is why the yield_level signal reads +0.72. Over long horizons the starting yield is the dominant predictor of a Treasury's return. There is no credit loss, and the 0.77pp add-back converts the yield to an arithmetic mean at roughly 12.4% volatility. One caveat matters here: the 3-year horizon is far shorter than the bond's duration, so realised return will depend heavily on yield changes, not just carry. On the term premium (Key consideration 4), the long yield sits about 100bp above the 4.28% T-bill. If short rates drift modestly lower from restrictive levels, that spread implies a term premium of roughly +0.5 to +1.0pp. This is positive but modest, and it is the difference between this sleeve and intermediate Treasuries. The BL equilibrium excess of only +0.16% reflects the CAPM view that long Treasuries hedge an equity-heavy market and so earn little premium. I give it a small weight as a haircut against assuming the full yield is earned if the term premium compresses or inflation surprises upward. historical_erp (7.35%) is excluded: its +3.07% excess over T-bills was earned during a four-decade bull market in bonds driven by falling yields, which cannot repeat from today's starting point.",
+      "signal_alignment": "The signals disagree. Valuation is clearly bullish (yield_level +0.72), and mean_reversion (+0.20) reflects the weak 3- and 5-year returns: a 5-year return of -8.39% and a 47.6% maximum drawdown in the 2020-2023 sell-off. The technical signals are negative: momentum -0.32, trend -0.18, and relative momentum -0.78, ranking near the bottom of the 18 assets. The macro alignment signals are close to zero, so the dimension scores carry little measured information for this asset. The composite is +0.19. I read it as supporting a return near the yield anchor rather than above it. The weak technicals argue against leaning on the higher historical candidates, and the strong yield signal argues against falling to the equilibrium floor. The chosen 5.84% sits just below the yield building block, which hedges against the negative trend without overriding the valuation signal.",
+      "rationale": "I weight yield_building_block 85% and bl_equilibrium 15%, giving 0.85×6.09 + 0.15×4.44 = 5.84%, inside the [4.44, 8.47] range. The yield building block is the strongest candidate for a Treasury sleeve. It is mechanical, has no credit-loss term to double count, and rests on a high starting yield. I depart from it slightly for a specific reason: the 3-year horizon is much shorter than the 16-17 year duration. Combined with above-trend inflation, that exposes the sleeve to further losses if yields rise (Key consideration 5), and the BL weight trims about 0.25pp for that risk. The two history-based candidates, historical_erp and regime_adjusted, get zero weight. Both are inflated by the secular decline in yields since 1990, and regime_adjusted is conditioned on an 'expansion' label that does not match today's late-cycle call. I also did not use the auto-blend, because it hands 31% to those two methods purely on their stated confidence. The implied excess over T-bills is about 1.6pp arithmetic, of which about 0.8pp is variance add-back, so the term premium assumed is modest and positive. On Key consideration 2, this is not a low-risk defensive asset. At 12.4% volatility and with a history of drawdowns above 45%, any allocation must be sized against the -25% IPS drawdown limit, while convexity gives it genuine value as a deflation and recession hedge. Governing policy is config/ips.yaml, whose status is ratified. Confidence is medium: the anchor is strong, but the horizon-duration mismatch leaves wide uncertainty around the point estimate."
+    }
+  }
+}

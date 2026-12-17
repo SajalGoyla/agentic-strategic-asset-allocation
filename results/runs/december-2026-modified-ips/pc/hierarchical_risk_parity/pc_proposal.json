@@ -1,0 +1,203 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "pc_proposal",
+    "agent": "pc-hierarchical-risk-parity",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:25:02.761941Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T221238Z",
+        "sha256": "5307332ec5a3a71853a6ca706e9da3eb7e6e0418d2361bc1cab46885138f3ef7"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T221238Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T221238Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T221238Z",
+        "sha256": "030ed81d742ffaa5782302b0ab31fd521fcd11aecacca08886e7b7b641706503"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 1406,
+        "output_tokens": 1545,
+        "cache_read_tokens": 7814,
+        "cost_usd": 0.0198248,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "hierarchical_risk_parity",
+    "method": "Hierarchical risk parity",
+    "category": "risk_structured",
+    "weights": {
+      "us_large_cap": 0.022488159603943188,
+      "us_small_cap": 0.013965767622291183,
+      "us_value": 0.024043690209523492,
+      "us_growth": 0.017030515608499913,
+      "intl_developed": 0.023879671776149854,
+      "emerging_markets": 0.0124270648396347,
+      "intermediate_treasuries": 0.19172028048702403,
+      "long_treasuries": 0.07626011062710826,
+      "ig_corporates": 0.15736771855198503,
+      "hy_corporates": 0.09880318430386326,
+      "intl_sovereigns": 0.11783122228327092,
+      "intl_corporates": 0.09992961713976883,
+      "usd_em_debt": 0.03597629800551666,
+      "reits": 0.03277976861949032,
+      "gold": 0.04033844158933497,
+      "commodities": 0.03515848873259536
+    },
+    "expected_return_pct": 6.070219031601534,
+    "expected_volatility_pct": 6.777253252907443,
+    "sharpe_ratio": 0.33940284445099334,
+    "effective_n": 11.488346986905459,
+    "ex_ante_tracking_error_pct": 6.139277991603168,
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.volatility",
+          "severity": "hard",
+          "message": "expected volatility 6.78% outside the 7.0-11.0% band",
+          "observed": 6.777253252907443,
+          "limit": 7.0,
+          "entity": null
+        },
+        {
+          "rule": "active_risk.tracking_error",
+          "severity": "hard",
+          "message": "ex-ante tracking error 6.14% exceeds the 6.0% budget vs. 60/40 equity-bond benchmark",
+          "observed": 6.139277991603168,
+          "limit": 6.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "HRP never touches the CMAs. Its weights come only from the correlation tree and the inverse-variance splits, with no matrix inversion, so none of the CMA error that max Sharpe and Black-Litterman inherit reaches it. In a late-cycle regime, where forecasts are least reliable and the covariance structure is the more trustworthy input, that is the relevant property. The paper (§4.3) found agents preferred covariance-based methods in this regime. The expected return (6.07%) and Sharpe (0.34) shown here are scored against the judged CMAs after the fact. The method did not optimise toward them, so they are an evaluation, not a target.\n\nThe diversification is real. 11.5 effective assets out of 18, with 16 held, is far from the 1.6 to 5 that return-optimised methods usually reach. Because the dendrogram clusters correlated assets and splits budget between clusters, the six equity sleeves share one branch rather than each claiming a full slot. The portfolio is therefore not an equity-beta bet dressed up as diversification. The tilt toward intermediate Treasuries, IG corporates, international sovereigns and credit is the method working as designed: bonds have lower variance and sit in the large, low-risk branches. It is not a forecast that bonds will outperform.\n\nTwo things must be stated plainly. First, the portfolio breaches the IPS: volatility of 6.78% is under the 7.0% floor, and tracking error of 6.14% exceeds the 6.0% budget against the 60/40 benchmark. HRP has no parameter that moves it into the band without becoming a different method, so it is proposed as it stands. The IPS binds on the CIO's recommendation, not on this candidate, and the breach is modest. Second, HRP was built over the universe excluding cash and short Treasuries (decision 61). Without that exclusion it would hold most of the portfolio in them, so the zero weight there is a design choice and says nothing about the method's view of liquidity. Even so, the shortfall in volatility is mostly a symptom of being low-risk, not a hidden concentration.\n\nWhat it offers a compliant ensemble is a low-estimation-error bond and credit core with some real-asset and equity exposure. Blended with a return-optimised proposal that supplies the volatility and equity risk HRP lacks, it gives the CIO a ballast that does not rely on the CMAs. The tracking-error breach comes from the underweight in US large cap (about 58 points below the benchmark) and the overweight in credit and international bonds, and a blend can offset it.",
+    "revision_of": null,
+    "notes": "Key assumption: The historical covariance matrix and its correlation clustering describe the risk structure going forward, and a hierarchy built on variance and correlation distance splits risk sensibly without needing any return view. Main weakness: HRP is not a way to reach a return target. It is lower in risk, ranked by variance alone, and therefore overweights bonds and credit. Its 6.78% volatility is below the IPS floor and its tracking error exceeds budget, so it cannot be recommended unblended. It also relies on single-linkage clustering and on correlation estimates that are unstable in regime shifts. In a stock-bond correlation break, which is the usual late-cycle risk, its bond-heavy ballast would lose the diversification it counts on. The 0.34 Sharpe is also below what return-aware methods reach, and its credit tilt (HY, IG, international corporates) is more equity-like in a sell-off than variance suggests. Preferred when: When expected-return forecasts are poorly measured or the regime is uncertain, as in late cycle, and the committee values a stable, diversified, low-estimation-error core. It also fits as a ballast component of an ensemble where another proposal supplies equity risk and the CIO needs to lift volatility into the 8-12% band. It is preferred over return-optimised methods when their weights rest on small, noisy CMA differences, and over naive equal weight when asset variances differ widely. Invalidated if: If rates and equities become positively correlated in a sustained way, so that bonds and credit lose their hedge and fall together with equities, the low-variance bond tilt turns into concentrated duration and spread risk. It is also the wrong choice if the CMAs are in fact reliable and show a large return gap that HRP leaves unused, or if the committee requires a standalone portfolio that meets the IPS band and tracking-error budget, since this one does not. A diversification-ratio or realised-volatility reading well above the ex-ante 6.78%, caused by correlations rising across the bond and credit sleeves, would show the covariance structure it relies on has broken.",
+    "tuning": null
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-volatility-targeting",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:31:57.211720Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T221238Z",
+        "sha256": "5307332ec5a3a71853a6ca706e9da3eb7e6e0418d2361bc1cab46885138f3ef7"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T221238Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T221238Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T221238Z",
+        "sha256": "030ed81d742ffaa5782302b0ab31fd521fcd11aecacca08886e7b7b641706503"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/market_cap_weight/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/market_cap_weight/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3834,
+        "output_tokens": 3761,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0459588,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 3205216998
+  },
+  "body": {
+    "reviewer_agent_id": "volatility_targeting",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "market_cap_weight",
+    "reviewed_category": "heuristic",
+    "kind": "intra_category",
+    "strengths": [
+      "The arithmetic is internally consistent. The weights sum to 100%, and the equity (~73%, +12.8% active) and fixed-income (~12%, -28.2% active) subtotals match the stated active weights. The reported effective N of 7.1 matches exp(entropy) computed from the weights, so the Meucci measure is applied correctly and not as 1/HHI.",
+      "It is honest about the IPS breach. It does not argue the 11.73% volatility away and says no parameter exists to fix it without changing the method. It frames the portfolio as a view-free reference or ensemble component, not a standalone recommendation.",
+      "Ex-ante volatility (11.73%) and CRO backtest volatility (11.77%) agree, so the covariance used for the after-the-fact statistics describes the realised path well. The 0.31 vs 0.62 Sharpe gap is correctly attributed to different bases (forward CMAs vs the historical path).",
+      "It states its invalidation conditions clearly, including that ETF size may be a poor proxy for the investable market, which is the weakness I find most material below. It correctly separates 'asks nothing of the forecasts' from 'carries no risk'."
+    ],
+    "weaknesses": [
+      "The input is degenerate for what this method claims. Fund AUM is not asset-class market capitalisation. International developed equity is 4.7% and EM 1.7%, against a US share of about 66%, which is far from the global equity market's composition. Fixed income is only ~12% total, although global bond markets are comparable in size to equity markets. Gold at 7.6% and cash at 3.3% reflect ETF popularity, not float-adjusted wealth. The result looks like 'this method with a bad proxy' more than 'this method working'.",
+      "The 'CAPM market portfolio' justification does not carry over to this construction. The case's own caveat that the gold and REIT weights are artefacts of fund size undercuts its claim that the weights 'show what the market is holding'.",
+      "The strategy is effectively a ~73% equity book, with US equity ~66% and a 1.23 benchmark beta. The binding breach is the -40.85% drawdown against the -25% limit, which is not marginal. The volatility overshoot (0.73 pts) is minor. The case puts most of its weight on the volatility fix, but a low-volatility blend must also repair the drawdown, which the case does not show.",
+      "Diversification is overstated. us_large_cap, us_growth and us_value overlap heavily, so effective N of 7.1 is closer to one US equity factor plus a small remainder. The offsets (gold, REITs, long Treasuries at 3.1%) are small and unreliable in a stocks-and-bonds-both-fall scenario, which is a plausible late-cycle outcome.",
+      "The ensemble argument rests on the behaviour of other methods (inverse variance, HRP, risk parity staying under the floor). That is not shown or verifiable in this review. 'Passive-consensus anchor' is asserted, not demonstrated, since the tracking error to the 60/40 benchmark is 3.55% and the portfolio is far from it in equity weight.",
+      "The late-cycle discussion is thin. The case says the regime 'cuts both ways' but names only the downside, namely stretched equity valuations, and gives no regime-based reason to hold this book now."
+    ],
+    "technical_errors": [
+      "Overlapping sleeves are cap-weighted as if they were mutually exclusive. us_large_cap, us_growth and us_value (and partly us_small_cap) are overlapping slices of the same market. Weighting them by fund size double-counts US large-cap exposure and does not give a market-clearing partition. This contradicts the claim that the weights are the market portfolio.",
+      "The statement that the portfolio 'asks nothing of the forecasts' is true only for the return and covariance inputs. The choice of an ETF-AUM proxy and the 18-asset universe are themselves strong implicit views, and the portfolio inherits their error. The case is overstated on this point, though the method's formulas are correctly applied."
+    ],
+    "score": 0.42,
+    "rationale": "The execution is arithmetically clean, and the proposal is candid about the IPS breach and about its limits as an ensemble anchor. Its weakness is the input and the unsupported claim built on it. ETF AUM across overlapping, US-centric funds is a poor stand-in for the market portfolio. It produces a 73% equity, 12% fixed-income book, with gold and cash weights that do not come from market structure. The drawdown breach (-40.85% against -25%) is large, and the case underplays it by focusing on the near-marginal volatility overshoot. It has real value as a no-view reference, but that is a modest contribution given the proxy problems and the high equity beta in a late-cycle regime. I score it below the midpoint. The breaches are evidence about its ensemble role, not a reason to dismiss it."
+  }
+}

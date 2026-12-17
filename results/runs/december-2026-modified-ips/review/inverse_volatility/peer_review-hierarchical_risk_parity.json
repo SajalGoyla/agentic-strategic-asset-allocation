@@ -1,0 +1,183 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-inverse-volatility",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:31:57.216010Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T221238Z",
+        "sha256": "5307332ec5a3a71853a6ca706e9da3eb7e6e0418d2361bc1cab46885138f3ef7"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T221238Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T221238Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T221238Z",
+        "sha256": "030ed81d742ffaa5782302b0ab31fd521fcd11aecacca08886e7b7b641706503"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/hierarchical_risk_parity/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/hierarchical_risk_parity/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4190,
+        "output_tokens": 3411,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0431708,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 3205216998
+  },
+  "body": {
+    "reviewer_agent_id": "inverse_volatility",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "hierarchical_risk_parity",
+    "reviewed_category": "risk_structured",
+    "kind": "inter_category",
+    "strengths": [
+      "The proposal states its premise plainly: weights come from the correlation tree and inverse-variance splits, with no return view and no matrix inversion. The CRO confirms the claim that CMA error does not reach the weights. That is a coherent answer to unreliable forecasts in a late-cycle regime.",
+      "It does not oversell. It says its 6.07% return and 0.34 Sharpe are post-hoc evaluations rather than targets. It admits both IPS breaches, and it names the conditions that would invalidate it: a sustained stock-bond correlation break, and realised volatility well above 6.78% driven by rising bond and credit correlations.",
+      "Diversification is real by the stated measure: 11.5 effective assets out of 18, with 16 held. The weights sum correctly (about 99.9%). The six equity sleeves total only about 11% because the tree clusters them, so the portfolio is not an equity bet disguised as breadth.",
+      "The breach is accounted for. The tracking error comes from one identifiable gap (US large cap about 58 points under the 60/40 benchmark). The volatility shortfall comes from the low-variance bond tilt, not a hidden concentration. Both are small (0.22 points below the floor, 0.14 points over budget), and the proposal explains why a blend with a higher-risk sleeve could offset them.",
+      "Ex-ante volatility (6.78%) and backtest volatility (6.79%) agree. The decision 61 exclusion of cash and short Treasuries is disclosed, so the zero weight there is not mistaken for a view."
+    ],
+    "weaknesses": [
+      "The method claims to be view-free, but inverse-variance allocation implicitly assumes that risk, not return, is the right budget. It assumes low-volatility assets such as bonds offer comparable compensation per unit of risk. In late cycle, with compressed spreads and a term premium that may be thin or unstable, that assumption is not neutral. It produces a 6.07% expected return and a 0.34 Sharpe, and a large unused bond tilt.",
+      "It swaps CMA error for dependence on a stable correlation structure, and late cycle is where that structure is least stable. About 74% of the book (the six duration and credit sleeves, 74.2%; 77.8% with USD EM debt) depends on bonds staying a hedge for equities. The CRO's report cites about 66% for the same six sleeves, which understates the figure. If stocks and bonds sell off together, as in an inflation or term-premium shock, the portfolio has almost no equity upside (about 11%) to offset the loss.",
+      "Credit is about 36% (HY 9.9%, IG 15.7%, international corporates 10.0%). Variance-based weighting counts it as calm, but in a spread-widening event it behaves like equity. Drawdown is already -21.28%, about 85% of the limit, while volatility sits below the floor. That pattern points to a fat tail that variance-based splits do not reflect.",
+      "The agreement between ex-ante and backtest volatility is weaker evidence than it looks. If the covariance was estimated on the same history, the match is in-sample consistency, not out-of-sample validation. It also averages over 402 months and says nothing about regime breaks. The panel starts in 1993 and misses 1970s-style duration and real-asset episodes, so the tail figures are probably lower bounds.",
+      "Single-linkage clustering is sensitive to small correlation changes and can chain assets together. Small shifts in correlation estimates can reorder the tree and move large weights. The proposal acknowledges this but gives no evidence of stability.",
+      "It cannot satisfy the IPS on its own. The method has no mechanism to reach the 7-11% volatility band or the 6% tracking-error budget, so its value depends entirely on being paired with something else. Most of the relative risk sits in one underweight (US large cap), so the portfolio's active outcome is largely a single bet on the S&P 500 against a bond-and-credit stack.",
+      "The real-asset sleeve (gold 4.0%, commodities 3.5%, REITs 3.3%, about 10.8% together) is too small to offset an inflation shock hitting the 74% duration and credit core."
+    ],
+    "technical_errors": [],
+    "score": 0.58,
+    "rationale": "I reviewed the premise, not the portfolio's distance from mine. The premise holds in part: not relying on noisy return forecasts is sensible when forecasts are weakest, and the proposal states it honestly. The claim to be \"view-free\" is too strong, though. Variance-ranked weighting assumes risk is the right budget, and it lets correlation stability carry the whole diversification case. A late-cycle regime is a poor place to lean on that. The portfolio therefore ends up with roughly three-quarters of capital in duration and credit, a drawdown near the IPS limit, and volatility below the floor. The reasons to trust the covariance structure (in-sample volatility agreement, a 1993+ panel) are weak against a stock-bond correlation break.\n\nI found no technical errors. The numbers are internally consistent: weights sum correctly, the benchmark gaps imply a 60/40 split, and the effective-N figure is plausible. The one arithmetic discrepancy is the CRO's 66% figure for the six duration and credit sleeves, which sum to 74.2%. That affects the CRO's report, not the proposal, but it means the concentration is understated.\n\nThe IPS breaches are small and well explained. They show that this is a low-risk bond and credit core, not a complete portfolio. Its use depends on a blend that adds equity risk, so it is a reasonable ensemble ingredient but a weak standalone recommendation. I score it moderately: sound method, honest case, but fragile on the premise the current regime most challenges."
+  }
+}

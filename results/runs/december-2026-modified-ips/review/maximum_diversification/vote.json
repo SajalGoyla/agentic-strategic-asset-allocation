@@ -1,0 +1,159 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "vote",
+    "agent": "vote-maximum-diversification",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:32:53.115158Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T221238Z",
+        "sha256": "5307332ec5a3a71853a6ca706e9da3eb7e6e0418d2361bc1cab46885138f3ef7"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T221238Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T221238Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T221238Z",
+        "sha256": "030ed81d742ffaa5782302b0ab31fd521fcd11aecacca08886e7b7b641706503"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 327,
+        "output_tokens": 1853,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.0505365,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "maximum_diversification",
+    "top_five": [
+      "risk_parity",
+      "tail_risk_parity",
+      "resampled_efficient_frontier",
+      "inverse_volatility",
+      "hierarchical_risk_parity"
+    ],
+    "bottom_flag": "market_cap_weight",
+    "rationale": "IPS standing: the governing IPS is ratified, so I treat the breach columns as binding. I weighted covariance-structure methods over return-forecast methods, in line with the late-cycle finding in §4.3. I also looked for IPS-clean portfolios that span families. 1) risk_parity: no hard breaches, effective N 14.3, backtest drawdown -20.3%, and it uses no CMAs. The intra-category reviewer (maximum_diversification) found the weights consistent with equal risk contribution. The main gap is a missing risk-contribution table, which is cosmetic. 2) tail_risk_parity: no breaches, effective N 14.4, and it equalises downside risk contributions on the actual covariance structure. Reviewers' main concerns are the semivariance-versus-tail naming and the regime fragility of 1993+ duration. Those are real but shared by every covariance-based method. 3) resampled_efficient_frontier: the only return-optimized candidate with real breadth (effective N 12.9). It is IPS-clean, and its figures reconciled in the intra-category review. Its Sharpe of 0.42 is the best of the compliant diversified books. It also adds a different family and view to the ensemble, though one reviewer flagged an internal inconsistency about covariance re-estimation. 4) inverse_volatility: no breaches, backtest drawdown -22.9%, simple and robust, and the reviews found execution clean. Its weaknesses are thin volatility headroom (8.02% vs the 8% floor) and the implicit equal-Sharpe assumption. 5) hierarchical_risk_parity: tree-based, with no matrix inversion and no return view, so CMA error cannot reach the weights. It does breach volatility and tracking error, and its cash exclusion is a manual fix, which is why it sits last. Why first beats fifth: risk_parity gets comparable no-forecast, risk-based diversification with no hard breaches and no manual universe edit. It also has a better backtest drawdown (-20.3% vs -21.3%) and a higher effective N (14.3 vs 11.5), so it is the safer base for the CIO. I left out pc_researcher and adversarial_diversifier, whose three hard breaches each make them sleeve ideas rather than anchors, but I did not flag them: their orthogonality has ensemble value. I also left out max_sharpe and black_litterman, which concentrate in 3-4 assets (effective N 3.0-3.6) and lean heavily on forecasts. Bottom flag: market_cap_weight breaches both volatility and drawdown, with a -40.9% backtest drawdown and the worst CRO risk (0.82). Reviewers also noted that ETF AUM is a degenerate proxy for market capitalisation and that overlapping US sleeves are double-counted. It is the portfolio I would least want the CIO to lean on."
+  }
+}

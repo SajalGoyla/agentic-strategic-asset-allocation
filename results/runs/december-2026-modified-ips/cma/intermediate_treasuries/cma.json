@@ -1,0 +1,76 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:23:18.503156Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/intermediate_treasuries/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/intermediate_treasuries/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/intermediate_treasuries/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3799,
+        "output_tokens": 2356,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.06513959999999999,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/intermediate_treasuries/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "intermediate_treasuries",
+    "horizon_years": 3,
+    "expected_return_pct": 5.06,
+    "volatility_pct": 6.457,
+    "method_range": [
+      4.2085,
+      6.7902
+    ],
+    "judgment": {
+      "selection": "single_method",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 1.0
+        }
+      ],
+      "expected_return_pct": 5.06,
+      "confidence": "medium_high",
+      "dispersion": "tight",
+      "regime_logic": "Stage 1 calls the regime late-cycle, but only at low confidence (0.40), with a 25-40% recession probability. For a 7-10 year Treasury the two plausible exits pull in opposite directions. A slide into recession would bring policy easing and lower yields, which means a price gain on a duration near 7.5 years. Persistent above-trend inflation with restrictive policy would keep yields high or push them higher, which means a price loss. With the regime call this uncertain, I do not take a directional view on the yield path. The carry-only building block is the neutral choice. The regime_adjusted candidate (6.79%) conditions on months labelled 'expansion', not the late-cycle state stage 1 reports. It also draws its forward 3-year windows from a 1990-2026 sample dominated by falling yields. I give it zero weight. Its regime premium (+2.58%) is barely different from the unconditional one (+2.34%), so it adds no regime information anyway.",
+      "valuation_context": "Valuation is the yield level. The mean of DGS7 and DGS10 is 4.85%, about 57bp above the 4.28% T-bill, and the yield_level signal (+0.72) places it in the upper part of its own history. Key consideration 1 governs: over a horizon near duration, the entry yield explains most of the realised return. The 3-year horizon is shorter than the roughly 7.5-year duration, so the path of yields matters (consideration 4). A 100bp move is about 7% of price, roughly 2.3pp a year spread over three years. That is a symmetric uncertainty and I have no well-supported view on its sign, so I leave it out of the point estimate. The historical_erp (6.72%) is a valuation trap for this asset. Its +2.44% excess return was earned while yields fell secularly from about 8% to about 2%. The capital gains from that decline cannot repeat from a 4.85% starting point, so it gets zero weight. Black-Litterman (4.37%) is close to the T-bill because Treasuries hedged the equity-heavy ETF market portfolio in the sample. That is a CAPM artefact, and consideration 2 notes the hedge broke in 2022. The SPF BOND10 survey (4.21%) is a 10-year view. It sits below the current yield and implicitly assumes yields drift lower, so I treat it as a cross-check rather than a building block.",
+      "signal_alignment": "The signals split cleanly by category. Valuation is clearly bullish (yield_level +0.72). The technicals are bearish: 12-1 momentum -0.41, relative momentum -0.44, trend -0.26, consistent with the -2.24% 1-year return. The macro alignment signals are all near zero, because measured correlations with the dimension scores are weak. The composite of +0.17 is a mild positive. Momentum in intermediate Treasuries is a short-horizon effect and says little about a 3-year carry-dominated return, while the high starting yield is exactly what the building block captures. The signals therefore confirm the building block's direction relative to the low-yield past decade (10y realised 1.00%). They do not justify moving above the starting yield.",
+      "rationale": "I select yield_building_block alone at 5.06%: the 4.85% starting yield, with no credit loss for Treasuries, plus a 0.21% variance add-back. It is the highest-confidence candidate (0.80) and the most defensible input in the fixed-income sleeve (consideration 1). It sits close to the 5.16% auto-blend, but I depart from the blend for two reasons. First, the blend assigns 24% combined weight to historical_erp and regime_adjusted, which embed a non-repeatable secular decline in yields; regime_adjusted also conditions on 'expansion' rather than the late-cycle regime. Second, it gives 18% to a Black-Litterman figure that is a CAPM hedge artefact. The survey's 4.21% would pull the estimate below carry on an implied rate-decline path that I do not adopt at this horizon, given the offsetting inflation risk. Because this sleeve is 30% of the IPS benchmark (consideration 3), I prefer the mechanical, auditable anchor over a blend whose extra weight rests on stale sample-period effects. The implied excess return over T-bills is about 0.8pp, a Sharpe of roughly 0.12 at 6.46% volatility. That modest term premium is consistent with consideration 2's warning that the equity hedge is not guaranteed. Per consideration 5, the 6.46% volatility should be read as a floor for an inflationary state, since the post-1993 sample contains only one real inflation shock (2022). Downstream risk work should stress it rather than take it as central. The estimate lies within the required range [4.21, 6.79]. Governing policy is config/ips.yaml, whose status is ratified."
+    }
+  }
+}

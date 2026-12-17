@@ -1,0 +1,196 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "pc_proposal",
+    "agent": "revise-risk-parity",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:33:47.363719Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T221238Z",
+        "sha256": "5307332ec5a3a71853a6ca706e9da3eb7e6e0418d2361bc1cab46885138f3ef7"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T221238Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T221238Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T221238Z",
+        "sha256": "030ed81d742ffaa5782302b0ab31fd521fcd11aecacca08886e7b7b641706503"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "vote_tally",
+        "path": "review/vote_tally.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/risk_parity/pc_proposal.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 5343,
+        "output_tokens": 2921,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.090552,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "risk_parity",
+    "method": "Risk parity (equal risk contribution)",
+    "category": "risk_structured",
+    "weights": {
+      "us_large_cap": 0.043677545850157984,
+      "us_small_cap": 0.035998373589154385,
+      "us_value": 0.04373917688000398,
+      "us_growth": 0.04130176075674859,
+      "intl_developed": 0.0378465779945656,
+      "emerging_markets": 0.02979763496856122,
+      "intermediate_treasuries": 0.16521766151703737,
+      "long_treasuries": 0.09267666072652064,
+      "ig_corporates": 0.08843334477244864,
+      "hy_corporates": 0.07455488823137184,
+      "intl_sovereigns": 0.07657624140482441,
+      "intl_corporates": 0.06741139808759543,
+      "usd_em_debt": 0.04682003418247388,
+      "reits": 0.03655153106459309,
+      "gold": 0.060327027025017146,
+      "commodities": 0.05907014294892587
+    },
+    "expected_return_pct": 6.523918040191182,
+    "expected_volatility_pct": 7.55811104843621,
+    "sharpe_ratio": 0.36436591398865115,
+    "effective_n": 14.28006833029521,
+    "ex_ante_tracking_error_pct": 5.058706934321872,
+    "ips_compliance": {
+      "compliant": true,
+      "violations": [],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "I do not revise. Neither reviewer found a technical error. Both confirm the ERC weights are correctly executed, the statistics reconcile, and the portfolio is compliant ex-ante and in the backtest: 7.56% volatility, 5.06% tracking error against a 6% budget, and a -20.3% maximum drawdown against the -25% limit. The criticisms are about the premise, not the execution: the implicit equal-Sharpe assumption, dependence on stock-bond correlation, and duration and credit factor concentration. Each lever would answer them by inserting a regime or return view, which defeats the proposal's purpose in the ensemble: a forecast-light, covariance-only core that return-tilted portfolios can be layered on.\n\nI correct the case where the reviewers showed it was overstated:\n- Effective N is 14.3 of 16 eligible assets, not of 18. It is weight-entropy breadth, not a count of independent factor bets.\n- The cash and short-Treasury screen (decision 61) largely determines the volatility level.\n- ERC carries an implicit equal-risk-adjusted-return view. It is not free of return assumptions.\n- The volatility agreement with the backtest is in-sample scaling evidence only.\n- The risk-contribution equality should be verified from the filed weights.\n\nThe key risk, as the CRO states, is a persistently positive stock-bond correlation in a late-cycle inflation or rate shock. Under that regime the roughly 61% bond allocation loses its hedging role and the 4.7 points of drawdown headroom would be consumed first. The CIO should size this component so that the blended portfolio does not stack additional duration and credit, and so that it uses the remaining tracking-error budget deliberately. Governing IPS status is ratified, and the IPS binds on the CIO's recommendation.",
+    "revision_of": "pc/risk_parity/pc_proposal.json",
+    "notes": "Revision: no change; one-way turnover 0.0%. Responses to reviews -- maximum_diversification: No technical error was found, so none needs correcting. I accept four presentation points and correct them here rather than through a lever.\n(1) Breadth: the right ceiling is 16 eligible assets, not 18. Effective N is 14.3 of 16. I withdraw the 'highest among risk-structured methods' claim, because I did not show the comparison.\n(2) Effective N is weight entropy, not a count of independent bets. The seven bond sleeves share duration and spread factors, and the equity, HY and REIT sleeves share a growth factor. The factor-level diversification is therefore much smaller than 14.3 suggests.\n(3) Universe screen: excluding cash and short Treasuries (decision 61) largely sets the 7.56% volatility. 'No parameter tuned toward the IPS band' should read 'no parameter beyond the stated universe screen'. The screen was set to avoid a degenerate collapse into the low-volatility assets, not to hit the band, but I accept that it does that work.\n(4) Risk contributions: the table was not shown. The optimiser solves for equal contributions. The CRO and CIO can confirm the max-minus-min spread from the filed weights and covariance, and I should have reported it.\n\nOn the implicit equal-Sharpe assumption and the stock-bond correlation regime, I agree they are the method's premise. That is why I do not use a lever to tilt them away. Excluding long Treasuries or capping the bond sleeves would insert a regime forecast into the one shortlisted proposal whose role is to carry none.\n\nOn tracking error, 5.06% against the 6% budget is thin but compliant. The IPS binds on the CIO's blend, which can add equity and so reduce tracking error relative to this component. resampled_efficient_frontier: No technical error was found. I accept that 'no CMAs' is not 'no return view'. ERC is mean-variance optimal only under roughly equal Sharpe ratios and correlation structure, so the 61% bond weight embeds that assumption. The 0.36 Sharpe is the cost of that implicit view, not only of using no return information. I withdraw the stronger framing.\n\nI also accept the following:\n- The ex-ante/backtest volatility agreement is largely in-sample. It confirms scaling, not out-of-sample covariance stability.\n- The 'does not rest on one estimate' claim confuses dispersed weights with estimation robustness, since every weight comes from one covariance matrix.\n- HY (7.5%) and commodities (5.9%) outweigh each individual equity sleeve, so the book carries real spread and commodity-cycle risk.\n- The sleeve taxonomy (six equity and seven bond sleeves) shapes the equal-budget result.\n- The Section 4.3 reference describes other agents' choices, not evidence for this portfolio.\n\nI considered the available levers against the core concern, a 2022-style positive stock-bond correlation:\n- Excluding long Treasuries would remove the sleeve with the most convexity in a deflationary or growth shock. That swaps one regime bet for another.\n- A weight cap would mainly trim intermediate Treasuries and redistribute toward riskier sleeves, without changing the shared duration factor.\n- Shrinking toward equal weight would raise equity and lower bonds, but it partly abandons the risk-budget definition for a gain the CIO can get more cleanly by blending.\n\nThis proposal is valuable to the ensemble only because it is the unconditioned covariance-driven core. The duration and credit bias you identify is real and disclosed, and the CIO should size it against return-tilted components. I leave the weights unchanged.",
+    "tuning": null
+  }
+}

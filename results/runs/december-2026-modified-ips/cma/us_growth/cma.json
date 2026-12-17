@@ -1,0 +1,92 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:23:18.497770Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/us_growth/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/us_growth/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/us_growth/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3926,
+        "output_tokens": 2641,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.103819,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/us_growth/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "us_growth",
+    "horizon_years": 3,
+    "expected_return_pct": 8.83,
+    "volatility_pct": 16.9452,
+    "method_range": [
+      8.0282,
+      13.944
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "inverse_gordon",
+          "weight": 0.3
+        },
+        {
+          "method": "implied_erp_cape",
+          "weight": 0.3
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.3
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.05
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.05
+        }
+      ],
+      "expected_return_pct": 8.83,
+      "confidence": "medium",
+      "dispersion": "moderate",
+      "regime_logic": "Stage 1 calls late cycle, but only at low confidence (0.40). The scores show restrictive monetary policy (-0.32), soft inflation (-0.17) and widening high-yield spreads, with a 25-40% recession probability. Exhibit 4 tilts late-cycle judgments toward valuation and regime-adjusted methods, but the regime_adjusted candidate here is mislabeled for this purpose. Its premium (+9.86%) and the regime_fit signal (+0.27) both condition on past 'expansion' months, not late-cycle ones. So 13.94% is the historical premium for the wrong regime, and I cut that method to 5%, well below its 0.40 confidence would imply. Restrictive real rates matter more for US Growth than for any other equity sleeve. It is the longest-duration equity in the universe, so it reprices through the discount-rate channel. That is a reason to lean toward valuation- and equilibrium-based anchors rather than backward-looking ones.",
+      "valuation_context": "The two valuation candidates agree closely. Inverse Gordon gives 8.03% and implied ERP gives 8.06%. That agreement holds although Gordon is built from net payout (0.73% dividends + 1.27% net buybacks) plus nominal growth, and implied ERP from IWF's 4.13% trailing earnings yield. Both sit at the bottom of the range, and the Gordon figure is generous rather than conservative: its valuation-change term is set to zero only because there is no long CAPE history for this sleeve to anchor a reversion. A drift term would push it lower still. The earnings yield is barely below the 4.28% T-bill, so the implied equity premium is close to zero. That is information about how expensive this sleeve is, not a data error (key consideration 4). I give the valuation methods 60% combined, matching the paper's Exhibit 8 judgment. I do not go further, because valuation mean reversion is slow over a 3-year horizon.",
+      "signal_alignment": "Signals point the same way as the valuation methods, not the historical ones. The composite is -0.12, trend is -0.56 (price below its 10-month average), 12-1 momentum is -0.35 and relative momentum is -0.11, and the trailing 1-year return was -6.23%. The macro-alignment signals are all near zero, so the bearish tilt comes mainly from price action. The one positive signal, regime_fit (+0.27), carries the same expansion-label problem as the regime_adjusted candidate and I discount it. No signal argues for moving toward the 13-14% historical and regime figures, so I do not hedge against the valuation-led direction.",
+      "rationale": "Final estimate: 8.83%. Weights are 30% inverse Gordon, 30% implied ERP, 30% Black-Litterman, 5% historical ERP and 5% regime-adjusted. This is 1.77pp below the 10.60% auto-blend.\n\nThe auto-blend weights by each method's own confidence, which puts 43% on two backward-looking estimates (13.33% and 13.94%). Those reflect a 1990-2026 sample of falling rates and multiple expansion that favoured long-duration growth stocks, and the regime candidate conditions on expansion rather than today's late-cycle label. Black-Litterman (8.79%) is a third, independent anchor that agrees with the valuation methods. Its weights are ETF AUM shares, an imperfect proxy for market size, so it does not get more than 30%.\n\nThe markdown is a little smaller than the paper's -2.0pp. The reason is mechanical: the valuation candidates sit at the range floor (8.03%), and their agreement with BL leaves little room below them. 8.83% is only 0.8pp above the minimum allowed value.\n\nThe implied Sharpe ratio is about 0.27 ((8.83-4.28)/16.95), modest for the most expensive equity sleeve.\n\nKey considerations:\n- Duration: this sleeve is the most exposed to the discount-rate channel under restrictive policy.\n- Concentration: the top ten mega-cap technology names can exceed half the index. Effective breadth is low, so 16.95% volatility probably understates single-name and factor risk.\n- Overlap: US Growth correlates above 0.9 with US Large Cap and should be treated as a tilt on large cap, not an independent diversifier. Portfolio-construction agents should not read the two CMAs as separate bets.\n\nNo flow or positioning view is claimed, because none is sourced. The governing IPS (config/ips.yaml) is ratified."
+    }
+  }
+}

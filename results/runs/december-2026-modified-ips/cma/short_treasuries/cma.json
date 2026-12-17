@@ -1,0 +1,80 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:23:18.501955Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/short_treasuries/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/short_treasuries/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/short_treasuries/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3754,
+        "output_tokens": 2336,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0645596,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/short_treasuries/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "short_treasuries",
+    "horizon_years": 3,
+    "expected_return_pct": 4.65,
+    "volatility_pct": 1.6909,
+    "method_range": [
+      4.2794,
+      5.1349
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.85
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.15
+        }
+      ],
+      "expected_return_pct": 4.65,
+      "confidence": "medium_high",
+      "dispersion": "tight",
+      "regime_logic": "Stage 1 calls late-cycle at low confidence (0.40): restrictive real rates, monetary_policy at -0.32, and a 25-40% recession probability. For a 1-3 year Treasury sleeve this matters through the expected short-rate path. In a late-cycle turn the Fed eases, which is Key consideration 5. Over a 3-year horizon longer than the sleeve's ~1.9-year duration, the early price gain from falling rates is partly given back as coupons and maturities roll into lower yields. That argues for shading slightly below the starting yield, not above it. The regime_adjusted candidate (5.04) conditions on months labelled 'expansion', not on today's late-cycle call. Its conditioning does not match the stage-1 regime, so I give it zero weight. Its premium (+0.79% vs +0.68% unconditional) is also too close to the unconditional figure to carry independent information.",
+      "valuation_context": "The yield level is the valuation lens here, and it is attractive. The yield_level signal is +0.71, with DGS2 high against its own history. Carry is the return (Key consideration 1). The mean of DGS1/2/3 is 4.70%, against a 4.28% T-bill, so the front end slopes upward. Roll-down is therefore positive rather than a drag (Key consideration 4), and the starting yield is a sound anchor with no credit loss to net out. historical_erp (5.13) is a 1990-2026 average earned during a secular fall in yields. It embeds capital gains that cannot repeat from today's starting point, so I give it zero weight. bl_equilibrium (4.28) is a CAPM artefact: a ~0 premium for a market-portfolio hedge at a 1.7% ETF weight. It is not a valuation view, but it is a useful floor that equals cash carry. I use it at a small weight to represent reinvestment risk, not as a co-equal estimate.",
+      "signal_alignment": "Composite +0.22, driven almost entirely by yield_level (+0.71). The macro alignment signals are all near zero, consistent with the asset's tiny factor exposures. mean_reversion is -0.49: the 36-month return of 3.79% follows a weak 2021-22 base and partly reflects the move into a high-carry regime. For a carry asset this is mostly noise, not a forecast of price loss. regime_fit is -0.22, but it is again keyed to 'expansion' months. Signals confirm that the yield anchor is sound. Nothing argues for going above the starting yield, and the small shading toward cash reflects the late-cycle reinvestment risk.",
+      "rationale": "Tight dispersion (0.86pp) is expected for a short Treasury sleeve. The decision is how far to trust the starting yield, and here it is the strongest candidate (confidence 0.80) at a horizon near duration. I weight yield_building_block 85% and bl_equilibrium 15%, giving 4.65%, slightly below the 4.73% auto-blend. Specific reason for departing from the pure yield figure: the 3-year horizon exceeds the ~1.9-year duration. With late-cycle conditions and a 25-40% recession probability, a falling short-rate path would lower reinvestment yields in years 2-3. The modest weight on the cash-carry anchor (4.28%) prices that in without over-forecasting cuts. I excluded historical_erp, which is inflated by the 1990-2026 secular yield decline, and regime_adjusted, which is conditioned on expansion months rather than the stage-1 late-cycle call. Flags for downstream portfolio construction: (1) With volatility of only 1.69%, even a small premium over T-bills gives this sleeve one of the highest ex-ante Sharpe ratios in the universe. Return-optimised PC methods will tend to crowd into it; treat that as an arithmetic artefact of low volatility, not as a strong return view. Shading to 4.65% trims, but does not remove, that tilt. (2) The sleeve is a near-substitute for cash and highly correlated with it; large weights in both amount to one position. Governing IPS (config/ips.yaml) status: ratified."
+    }
+  }
+}

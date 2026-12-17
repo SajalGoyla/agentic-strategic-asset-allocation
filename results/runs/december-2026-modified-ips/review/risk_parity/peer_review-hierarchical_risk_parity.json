@@ -1,0 +1,182 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-risk-parity",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:31:57.211051Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T221238Z",
+        "sha256": "5307332ec5a3a71853a6ca706e9da3eb7e6e0418d2361bc1cab46885138f3ef7"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T221238Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T221238Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T221238Z",
+        "sha256": "030ed81d742ffaa5782302b0ab31fd521fcd11aecacca08886e7b7b641706503"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/hierarchical_risk_parity/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/hierarchical_risk_parity/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4199,
+        "output_tokens": 3616,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0452388,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 3205216998
+  },
+  "body": {
+    "reviewer_agent_id": "risk_parity",
+    "reviewer_category": "risk_structured",
+    "reviewed_agent_id": "hierarchical_risk_parity",
+    "reviewed_category": "risk_structured",
+    "kind": "intra_category",
+    "strengths": [
+      "The HRP mechanics look correctly applied. The weights sum to about 100% and no short or negative weights appear. The tilt toward the large, low-variance bond branches is what inverse-variance splitting should produce. The effective-N of 11.5 (entropy-based) fits a tree-based allocation, not a degenerate one.",
+      "The claim of no CMA dependence holds: weights come from the correlation tree and diagonal variance splits, with no covariance inversion. The 6.07% return and 0.34 Sharpe are labelled as after-the-fact evaluation, not an objective. That is the right reading of the method.",
+      "The proposal is candid about the volatility-floor and tracking-error breaches. It correctly traces the tracking error to one gap, US large cap about 58 points under the 60% benchmark weight. It also correctly says the cash and short-Treasury exclusion (decision 61) is a universe choice, not a view.",
+      "Ex-ante volatility (6.78%) and backtest volatility (6.79%) agree. The drawdown (-21.3%) stays inside the limit. The invalidation conditions are concrete and testable: a sustained positive stock-bond correlation, and realised volatility well above ex-ante.",
+      "The ensemble role is well argued. It is a low-estimation-error bond and credit ballast that a higher-volatility proposal could be blended against."
+    ],
+    "weaknesses": [
+      "The universe exclusion drives the result. By its own account, HRP would put most of the portfolio in cash and short Treasuries if they were included. That is the inverse-variance step reacting to near-zero-variance inputs, and the fix is a manual universe edit. The outcome is therefore sensitive to which low-variance assets are admitted. The 'no parameter can move it into the band' claim is overstated, since universe, linkage and distance metric are all parameters.",
+      "The ex-ante versus backtest volatility match (6.78% vs 6.79%) is weak evidence. If the covariance is estimated on the same 402-month panel that is backtested, the agreement is largely in-sample and circular. It does not show the correlation structure is stable. The proposal and the CRO both lean on it more than it can bear.",
+      "Full-sample correlation distance may place HY (9.9%), IG (15.7%) and international corporates (10.0%) in the bond branches. Their tail dependence with equities is much higher than average correlation shows. In a credit event the 36% credit sleeve would act like equity beta, while only 11.3% is held in actual equity sleeves. HY alone is a larger position than any single equity sleeve, which is worth checking against the dendrogram.",
+      "Heavy rate and spread exposure: about 74% of the portfolio is in Treasuries, sovereigns and credit (Treasuries, intl sovereigns, IG, HY, intl corporates and long duration). The CRO's 'about 66%' is understated against the weights shown. Real-asset sleeves total 10.8% and cannot offset an inflation or term-premium shock. A 1970s-style episode is absent from the 1993+ panel, so the 21% drawdown is a lower bound.",
+      "The portfolio cannot stand alone under the IPS. It misses the volatility floor (6.78% vs 7.0%) and the tracking-error budget (6.14% vs 6.0%), and sits at 85% of the drawdown limit. The suggestion that a blend can fix this is plausible but untested here. The low-volatility, high-drawdown pattern means the variance-ranked core carries a fatter tail than its volatility suggests.",
+      "Minor: effective N is reported 'of 18' although only 16 assets were eligible. The Sharpe gap between ex-ante (0.34) and backtest (0.48) is not reconciled, and the risk-free rate used in each is not stated."
+    ],
+    "technical_errors": [],
+    "score": 0.62,
+    "rationale": "As an execution audit, I find HRP applied correctly. The weights, effective N and bond-heavy tilt are what the method produces without a degenerate input. The proposal is also honest about its limits and about the cash exclusion. I found no misapplied estimator or number that cannot follow from the method, so technical_errors is empty. The score is held down by three things. First, the result depends on a hand-chosen universe, since near-zero-variance assets would dominate otherwise. Second, the reassurance from matching ex-ante and backtest volatility is probably in-sample. Third, full-sample correlation likely understates how equity-like the 36% credit sleeve is in a sell-off. The portfolio also breaches the IPS volatility floor and tracking-error budget while using 85% of the drawdown limit. It is a sound, transparent ballast candidate for blending, not a standalone recommendation."
+  }
+}

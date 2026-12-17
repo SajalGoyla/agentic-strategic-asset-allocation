@@ -1,0 +1,182 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-inverse-variance",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:31:57.212321Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T221238Z",
+        "sha256": "5307332ec5a3a71853a6ca706e9da3eb7e6e0418d2361bc1cab46885138f3ef7"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T221238Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T221238Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T221238Z",
+        "sha256": "030ed81d742ffaa5782302b0ab31fd521fcd11aecacca08886e7b7b641706503"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/equal_weight/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/equal_weight/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3801,
+        "output_tokens": 4088,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0491628,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 3205216998
+  },
+  "body": {
+    "reviewer_agent_id": "inverse_variance",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "equal_weight",
+    "reviewed_category": "heuristic",
+    "kind": "intra_category",
+    "strengths": [
+      "The 1/N construction is executed exactly. All 18 assets are held at 1/18 (5.56%, shown as 5.6%), effective N is 18.0 of 18 and the Herfindahl is 0.056. The benchmark deltas are consistent with a 60/30/10 benchmark (-54.4, -24.4, -4.4), and the equity underweight of -26.7% and real-asset overweight of +16.7% follow from the weights. I found no arithmetic or implementation slip.",
+      "It is candid about its costs: dollar-weighted rather than risk-weighted allocation, 11% in cash and short Treasuries, and a tracking error that is an accident of 1/N rather than a view. It does not claim full IPS compliance, since it flags that the drawdown limit is a backtest check. It also states conditions under which it is wrong.",
+      "The ex-ante Sharpe of 0.37 comes from CMAs the method did not use, so it is not an optimiser-inflated figure. Ex-ante and backtest volatility agree at 8.40%, and the backtest Sharpe of 0.55 is higher than the ex-ante 0.37, so the stated return is not flattered by the realised path.",
+      "It has real ensemble value as a low-model-risk anchor. The hard limits bind on the CIO's final portfolio, and the ex-ante breach list is empty, so the only breach, a 1.65-point drawdown overshoot, is small and could be diluted by blending with other sleeves."
+    ],
+    "weaknesses": [
+      "Weight diversification is not risk diversification. Effective N of 18.0 is a weight statistic. The CRO's drawdown breach (-26.65% against -25%) and CVaR of about 1.6x VaR show that the equity, REIT, HY and EM block moves together in stress. The case claim that no single covariance or CMA error can dominate is therefore overstated for risk, because a correlation error inside that block dominates variance.",
+      "1/N is not assumption-free; it inherits the universe's taxonomy. The universe has four overlapping US equity slices (large, small, value, growth, 22% together), eight bond buckets including three Treasury tenors, and cash as a full asset. How the universe is cut decides the economic allocation, so the 'takes no view' claim is weaker than presented. The 54-point large-cap underweight is partly a product of that labelling.",
+      "The DeMiguel, Garlappi and Uppal argument is loosely applied. That result concerns optimisers fed sample moments from a finite window. This run uses judged CMAs and a shrunk covariance rather than a raw estimation window. Saying 18 assets puts this run in that situation is asserted, not shown. The claim that late-cycle CMAs carry the most estimation error is also unsupported by evidence.",
+      "The proposal's own invalidation condition is a sharp risk-asset sell-off causing the CRO's drawdown check to breach the IPS limit, and that has happened. Its stated reasons to prefer it are weakened by its own test.",
+      "Volatility of 8.40% clears the 8% floor by only 0.4 points and has no tuning behind it. A modest covariance revision or a change in the universe would push it out of the band. 'Inside the band without tuning' is luck, not a design property.",
+      "The proposal says CMAs and covariance are too noisy to use, yet it leans on the same CMAs and covariance for its ex-ante return, volatility, Sharpe and compliance claims. These ex-ante numbers are only as reliable as the inputs the method discards. The backtest is also optimistic on the tail because the sample omits the 1970s inflation episode, which matters for gold, commodities and long Treasuries at 5.6% each.",
+      "Cash and short Treasuries at 11.2% are a return drag if the CMAs carry any information. The 3.3% monthly VaR and the drawdown are borne by a risky base of about 89%."
+    ],
+    "technical_errors": [],
+    "score": 0.55,
+    "rationale": "As an execution of 1/N this is clean: weights, effective N, benchmark deltas and the group sums all reconcile, so I find no technical error. The score therefore reflects the merits of the proposal rather than its mechanics. In its favour, it is transparent, uses no estimated inputs, and passes every ex-ante limit with only a small backtest drawdown breach (-26.65% against -25%) that a blend could absorb. Against it, the drawdown breach shows that the diversification is nominal. The method's own invalidation condition is met. The 8.40% volatility sits close to the band floor. The 'no view' claim ignores that the universe taxonomy decides the allocation. The DeMiguel argument is applied to a setting with judged CMAs and a shrunk covariance rather than a sample-estimation window. I would rate it as a sound but unremarkable anchor. It is useful to the CIO as a low-model-risk reference, not as a stand-alone portfolio, and the drawdown breach should be read as an input to the final blend rather than a reason to dismiss it."
+  }
+}

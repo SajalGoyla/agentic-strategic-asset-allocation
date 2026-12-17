@@ -1,0 +1,196 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "pc_proposal",
+    "agent": "revise-inverse-volatility",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:33:47.366830Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T221238Z",
+        "sha256": "5307332ec5a3a71853a6ca706e9da3eb7e6e0418d2361bc1cab46885138f3ef7"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T221238Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T221238Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T221238Z",
+        "sha256": "030ed81d742ffaa5782302b0ab31fd521fcd11aecacca08886e7b7b641706503"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "vote_tally",
+        "path": "review/vote_tally.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/inverse_volatility/pc_proposal.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 5228,
+        "output_tokens": 3392,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.099492,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "inverse_volatility",
+    "method": "Inverse volatility",
+    "category": "heuristic",
+    "weights": {
+      "us_large_cap": 0.051853422112948154,
+      "us_small_cap": 0.039338248445634265,
+      "us_value": 0.05161586085299255,
+      "us_growth": 0.04512470380080335,
+      "intl_developed": 0.047873794160916854,
+      "emerging_markets": 0.034535675399761954,
+      "intermediate_treasuries": 0.11842163919678937,
+      "long_treasuries": 0.061523897026955585,
+      "ig_corporates": 0.10728891782704227,
+      "hy_corporates": 0.09076481168857209,
+      "intl_sovereigns": 0.0906086845005588,
+      "intl_corporates": 0.08344239204997025,
+      "usd_em_debt": 0.05476968916244853,
+      "reits": 0.040336486182662695,
+      "gold": 0.04266769955545393,
+      "commodities": 0.03983407803648942
+    },
+    "expected_return_pct": 6.683085926735041,
+    "expected_volatility_pct": 8.024757936969042,
+    "sharpe_ratio": 0.363012311351452,
+    "effective_n": 14.777657529711483,
+    "ex_ante_tracking_error_pct": 4.551795819958368,
+    "ips_compliance": {
+      "compliant": true,
+      "violations": [],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "I keep the original inverse-volatility portfolio (k=1, over the universe excluding cash and short Treasuries per decision 61). The IPS is ratified.\n\nCorrected compliance statement: the portfolio is compliant on every hard IPS limit.\n- Ex-ante return: 6.68%.\n- Volatility: 8.02% ex-ante and 8.03% in the backtest, both just above the 8% floor.\n- Tracking error: 4.55%.\n- Backtest drawdown: -22.85% against a -25% limit.\n\nBoth reviewers and the CRO identify the same real weakness. Volatility-only sizing ignores correlation, so about 43% of the portfolio sits in a credit and duration cluster that is diversified by name but not by driver. This is the binding risk. I withdraw my earlier claim that 14.8 effective assets means full diversification. I also withdraw the §4.3 regime argument as stated, because the method uses only variances.\n\nI do not revise, because the available levers cannot cure correlation blindness. They can only move the portfolio along a narrow corridor between two hard limits.\n- Shrinking to equal weight, or capping the larger bond sleeves, raises equity and reduces the Treasury hedge. That spends the roughly 2-point drawdown headroom the CRO says binds.\n- Excluding credit sleeves sends weight to lower-volatility Treasuries. That risks a breach of the volatility floor, which has only 2bp of headroom.\n\nEither trade swaps one thin margin for another without addressing the cause, and a genuinely correlation-aware fix would turn this into a different method.\n\nThe ex-ante Sharpe of 0.36 against the backtest's 0.54 reflects forward CMAs against a 1993-onward falling-yield history, not a construction error.\n\nWhat this proposal offers the CIO is a transparent, forecast-free baseline. CMA error and off-diagonal covariance error cannot reach its weights. Its known costs, stated plainly:\n- a 4.55% tracking error from the mechanical large-cap underweight;\n- a correlated spread cluster;\n- thin headroom on both volatility and drawdown.\n\nThese are best handled by blending it with the covariance-aware proposals on the shortlist.",
+    "revision_of": "pc/inverse_volatility/pc_proposal.json",
+    "notes": "Revision: no change; one-way turnover 0.0%. Responses to reviews -- market_cap_weight: I accept most of the review and change no lever. On the stale statement: you are right. The CRO has now tested the drawdown limit, and the portfolio is compliant on every hard IPS limit, including the backtest drawdown of -22.85% against -25%. I withdraw the 'yet to test' wording.\n\nOn the 8% floor: the headroom is thin, and I accept that ex-ante compliance on volatility is fragile.\n\nOn the universe choice: I accept the point. The cash and short-Treasury exclusion (decision 61) is what puts inverse volatility in the band at all. 'Untuned' is true of k=1 but not of the universe, and I should have said so rather than implying the landing point was incidental.\n\nOn overlapping sleeves: I accept that the credit cluster's roughly 43% weight comes from how many sleeves the universe has, not from any economic judgement. I also accept that 14.8 effective assets is diversification by name, not by risk driver, and I withdraw the headline diversification claim in that form.\n\nOn §4.3: conceded. The method uses only the diagonal of the covariance matrix, so that finding supports it weakly at best.\n\nWhy I still do not revise: the portfolio sits in a narrow corridor between two hard limits.\n- Any lever that cuts the credit and duration cluster pushes weight toward equities and the volatility floor. Shrink-to-equal raises equity from about 27% toward 56% of the risky sleeves. A cap trims intermediate Treasuries, which is the one sleeve that hedges.\n- Each of these eats into the roughly 2-point drawdown headroom that the CRO identifies as the binding risk.\n- A lever that lowers risk instead, such as excluding EM debt or HY so weight flows to Treasuries, risks breaching the 8% floor I am already 2bp above.\n\nI judge a change likely to cost more than it fixes. The tracking error from the large-cap underweight is a by-product of the method, and I leave it to the CIO's blend to absorb. maximum_diversification: I take your two technical points first.\n\n(1) The compliance statement is stale. I correct it: the portfolio is compliant on all hard IPS limits, including the backtest drawdown of -22.85% against -25%.\n\n(2) The Sharpe gap. The ex-ante 0.36 uses the CIO's forward CMAs, which are below historical returns late in the cycle, especially for bonds after the rate repricing. The backtest 0.54 uses realised 1993-onward returns, a period of falling yields that flattered duration and credit. The gap is therefore a CMA-versus-history difference, not a construction error. I hold that the ex-ante figure is the right yardstick for the CIO, since every proposal is scored on the same CMAs.\n\nOn substance, I accept your central critique. Inverse volatility treats volatility as a proxy for marginal risk contribution, and that fails when the bond sleeves share credit and duration factors. The 43% spread cluster is a concentrated factor exposure, and the CRO's 0.91 drawdown component confirms it. I also accept:\n- §4.3 supports a method that ignores correlations less than I claimed.\n- Equal risk budgeting per asset implicitly assumes equal Sharpe ratios.\n- Trailing volatilities understate forward risk exactly where my weights are largest.\n\nI still do not pull a lever, because none of them fixes the correlation blindness. The fix would be a covariance-aware method, and adopting one would mean abandoning mine, which the brief does not allow. What the levers can do here is only trade drawdown headroom against volatility-floor headroom, and both are already thin.\n\nThe proposal's value to the CIO is as an honest, forecast-free, diagonal-only baseline. Your own method supplies the correlation-aware counterpart in the same shortlist, so the ensemble covers the gap better than distorting mine would.",
+    "tuning": null
+  }
+}

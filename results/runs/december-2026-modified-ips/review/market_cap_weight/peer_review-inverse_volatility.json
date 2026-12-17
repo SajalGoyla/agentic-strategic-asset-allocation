@@ -1,0 +1,184 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-market-cap-weight",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:31:57.207868Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T221238Z",
+        "sha256": "5307332ec5a3a71853a6ca706e9da3eb7e6e0418d2361bc1cab46885138f3ef7"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T221238Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T221238Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T221238Z",
+        "sha256": "030ed81d742ffaa5782302b0ab31fd521fcd11aecacca08886e7b7b641706503"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/inverse_volatility/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/inverse_volatility/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3851,
+        "output_tokens": 4041,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.056622,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 3205216998
+  },
+  "body": {
+    "reviewer_agent_id": "market_cap_weight",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "inverse_volatility",
+    "reviewed_category": "heuristic",
+    "kind": "intra_category",
+    "strengths": [
+      "The execution matches the stated method. The weights are monotone in implied volatility: long Treasuries get about half the weight of intermediate Treasuries, EM equity and small cap get less than large cap, and gold and commodities sit near the equity weights. That is what k=1 inverse-volatility sizing looks like when the inputs are sane, not a degenerate input showing through.",
+      "The concentration statistics are internally consistent. The squared weights sum to about 0.073, so HHI is 0.073 and 1/HHI is about 13.7. The entropy-based effective number is 14.8, and it correctly sits above 1/HHI. The proposal avoids the 1/HHI mislabel.",
+      "The active weights reconcile with a 60/30/10 benchmark. They sum to zero, and the equity active weight is about -33%, as the CRO says. The 4.55% tracking error is traced to the right cause, the us_large_cap cut.",
+      "Ex-ante and backtest volatility agree (8.02% versus 8.03%), so the volatility-only sizing is not hiding a large mis-estimate of overall risk.",
+      "The case is candid about its limits. It names the correlated credit and duration cluster, the thin volatility headroom, and the fact that the tracking error is a by-product of the method and not a view. It also says the zero weight in cash and short Treasuries comes from the universe exclusion (decision 61), not from the method.",
+      "The portfolio is compliant on the ex-ante limits and on the backtest drawdown limit, and it needs no return forecast to be right."
+    ],
+    "weaknesses": [
+      "Volatility sits at 8.02% against an 8% floor, with only 2bp of headroom. The backtest volatility of 8.03% leaves essentially none. A small fall in realised volatility on the heavily weighted bond sleeves would push the portfolio under the IPS volatility floor, so ex-ante compliance is fragile.",
+      "The case says 'no parameter was tuned toward the band', but the cash and short-Treasury exclusion is a universe choice that decides whether inverse-volatility lands in the band at all. The case itself says that without the exclusion, most of the portfolio would sit in cash-like assets. The weights are therefore sensitive to a discretionary universe decision, and landing just above the floor looks less incidental than the case implies.",
+      "The universe has overlapping sleeves: us_large_cap, us_value and us_growth, and ig_corporates and intl_corporates, with hy_corporates and usd_em_debt adjacent. Inverse-volatility sizes each sleeve independently, so the number of sleeves in a risk cluster drives its total weight, not any economic judgement. Credit and spread assets reach about 43% and equities only about 27%. The method is working as designed, but this is a structural cost of applying it to a non-orthogonal universe.",
+      "Volatility-only sizing is blind to correlation, and that is what binds here. The backtest drawdown is -22.85% against a -25% limit, and the CRO's drawdown component is 0.91. 'Fully diversified' at 14.8 effective assets is diversification by name, not by risk driver. The case's headline diversification argument therefore overstates what has been diversified.",
+      "Low-volatility assets receive the most capital, so the portfolio is largest in the bonds that look calmest. In a late-cycle rate or credit repricing, volatilities estimated from past data will understate forward risk exactly where the weights are largest.",
+      "The 55-point us_large_cap cut gives a tracking error of 4.55% and a lag in equity rallies. That is a by-product of the method, not a view, but it is still the portfolio's second binding risk.",
+      "The write-up is stale in one place. It says the CRO 'has yet to test' the drawdown limit, but the CRO report shows backtest compliance. The claim that the late-cycle regime supports the method also leans on §4.3's preference for covariance-driven methods. Inverse-volatility uses variances only and none of the covariance structure, so that citation supports it less than the case suggests."
+    ],
+    "technical_errors": [],
+    "score": 0.6,
+    "rationale": "As an intra-family audit, the execution holds up. Inverse-volatility sizing is correctly applied, the weights are ordered sensibly by volatility, HHI and entropy-based effective N are consistent, and the active weights and tracking error reconcile with a 60/30/10 benchmark. I found no misapplied estimator or number that cannot follow from the method, so technical_errors is empty. The score is held down by what the portfolio actually carries. Backtest drawdown is within about 2 points of the limit, with a correlated credit and duration cluster of roughly 43% of the portfolio. The ex-ante volatility sits on the 8% floor with almost no headroom, and landing there depends on the cash-exclusion universe choice, which the case calls untuned. The tracking error comes entirely from the large-cap underweight. It is a transparent, compliant, diversified-by-name baseline, but its risk is concentrated in correlated spread and duration exposures that the method cannot see. The proposal is sound but not strong."
+  }
+}

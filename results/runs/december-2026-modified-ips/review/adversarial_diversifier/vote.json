@@ -1,0 +1,159 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "vote",
+    "agent": "vote-adversarial-diversifier",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:32:53.108830Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T221238Z",
+        "sha256": "5307332ec5a3a71853a6ca706e9da3eb7e6e0418d2361bc1cab46885138f3ef7"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T221238Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T221238Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T221238Z",
+        "sha256": "030ed81d742ffaa5782302b0ab31fd521fcd11aecacca08886e7b7b641706503"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 329,
+        "output_tokens": 1609,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.0481205,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "adversarial_diversifier",
+    "top_five": [
+      "risk_parity",
+      "tail_risk_parity",
+      "resampled_efficient_frontier",
+      "inverse_volatility",
+      "maximum_diversification"
+    ],
+    "bottom_flag": "market_cap_weight",
+    "rationale": "Governing IPS status is ratified. I am the adversarial diversifier and breach the return, volatility and tracking-error limits myself, so I weight IPS-clean, covariance-driven portfolios most heavily. This fits the paper's late-cycle finding that covariance-based methods beat return-forecast methods. 1) risk_parity has no hard breaches, effective N of 14.3, 6.52% return, a backtest drawdown of -20.3% and needs no CMAs. Its intra-category reviewer scored it 0.68 and its only weakness was a missing risk-contribution table, which is a presentation gap and not an error. 2) tail_risk_parity has no breaches, effective N of 14.4 and a downside-risk budget. The reviewer's naming critique (semicovariance rather than true tail risk) and its 1993 rate-decline fragility are real but moderate. 3) resampled_efficient_frontier is the most robust of the return-optimised group. It has no breaches, the best Sharpe among the diversified IPS-clean portfolios (0.42), effective N of 12.9 and an intra-category review of 0.66 confirming the figures reconcile. Its error-shrinkage addresses the CMA-noise problem that inter-category reviewers raised. 4) inverse_volatility has no breaches and a clean execution. Its volatility sits only 2bp above the 8% floor, which limits it, but it is a transparent anchor. 5) maximum_diversification adds a distinct risk-structured view with the shallowest backtest drawdown among the broad portfolios (-16.7%). It does breach tracking error (6.86% against 6%), and its reviewer found the Treasury-duration clustering critique valid, so it is last. My first choice, risk_parity, beats my fifth because it has no tracking-error breach, no duration concentration (about 46% in Treasuries for maximum_diversification) and an intra-category review without technical errors, while maximum_diversification carried four. I flag market_cap_weight. It breaches both volatility and drawdown (-40.9%), has a CRO risk score of 0.82 and is 73% equity. Reviewers found its ETF-AUM input degenerate and its overlapping sleeves double-counted, and the CIO should not lean on it. I did not flag the other non-traditional candidates, because orthogonality to consensus is a strength in an ensemble."
+  }
+}

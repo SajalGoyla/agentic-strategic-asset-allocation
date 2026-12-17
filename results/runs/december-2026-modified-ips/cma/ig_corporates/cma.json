@@ -1,0 +1,80 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:23:18.506098Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/ig_corporates/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/ig_corporates/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/ig_corporates/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3812,
+        "output_tokens": 2559,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.06925160000000001,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/ig_corporates/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "ig_corporates",
+    "horizon_years": 3,
+    "expected_return_pct": 5.94,
+    "volatility_pct": 7.127,
+    "method_range": [
+      5.2492,
+      6.9961
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.85
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.15
+        }
+      ],
+      "expected_return_pct": 5.94,
+      "confidence": "medium_high",
+      "dispersion": "tight",
+      "regime_logic": "Stage 1 calls late-cycle, at low confidence (0.40), with restrictive real rates, above-trend inflation, widening high-yield spreads and a 25-40% recession probability. For IG this cuts both ways. The Treasury leg, about eight years of duration and most of the return, gains if restrictive policy (monetary score -0.32) gives way to cuts in a slowdown. The spread leg loses if late-cycle widening spreads from high yield into BBB. The two partly offset, which argues for staying near the starting-yield anchor rather than tilting either way. Exhibit 4's late-cycle tilt favours valuation and regime methods. Here the valuation method is the yield building block, and the regime_adjusted candidate is conditioned on 'expansion' months, not today's late-cycle label. That mismatch makes it the wrong conditional, so I give it zero weight rather than its 0.25 stated confidence.",
+      "valuation_context": "The starting yield (5.91%) is the valuation, and at a 3-year horizon it is the dominant predictor of IG return. The yield_level (+0.48) and credit_spread (+0.67) signals both say entry is attractive against history. Decomposed, the larger share of the 5.91% is the Treasury leg; the credit spread is a minority kicker of roughly one percentage point. My view is therefore mainly about the Treasury leg holding near current levels, plus a spread that is wide enough to carry modest late-cycle widening. On credit loss, the candidate nets only 0.10%, which suits IG default rates, and I do not subtract it again. However, roughly half the index is now BBB, so downgrade migration and forced fallen-angel selling are a larger late-cycle risk than the long history shows. Because the horizon (3y) is shorter than duration (~8y), a back-up in yields would not be fully recovered through carry. I reflect both risks with a small weight on the lower Black-Litterman figure rather than by editing the yield. The historical candidate (7.00%) is excluded because it was earned during the 1990-2026 secular fall in yields, on a higher-quality index (consideration 3), so it flatters the forward return.",
+      "signal_alignment": "The composite is mildly positive (+0.10), but the components split cleanly. The valuation signals are clearly bullish: wide spread +0.67, high yield level +0.48. The technical signals are bearish: momentum -0.44, relative momentum -0.56, trend -0.34, after a -2.6% trailing year. For a bond held three years, starting yield and spread matter far more than 12-month price momentum. So the valuation signals confirm that the yield anchor is the right base, and they argue against shading far below it. The weak technicals and the late-cycle backdrop argue against shading above it. The macro alignment signals are near zero and add nothing directional. Net, I land marginally below the yield building block rather than at or above it.",
+      "rationale": "For investment-grade corporates at a horizon near duration, the starting yield less expected credit loss is the strongest single candidate (confidence 0.80). It gets 85% weight. Black-Litterman (5.25%) gets 15%. Its equilibrium input is a weak proxy (ETF AUM, a CAPM view), but it captures in a modest way the late-cycle downside that the yield alone omits. That downside has three parts: BBB-heavy downgrade risk, spread widening alongside high yield, and the 3-year horizon being shorter than the 8-year duration if yields rise. Two candidates get zero weight. The historical premium (7.00%) is biased upward by four decades of falling yields and a higher-quality historical index. The regime-adjusted candidate (6.90%) is conditioned on expansion months rather than the late-cycle regime. The result is 0.85 x 6.06 + 0.15 x 5.25 = 5.94%, inside the [5.25, 7.00] range and slightly below the 6.16% auto-blend. The difference from the auto-blend comes entirely from removing the two backward-looking candidates that the blend weights at 31%. At 7.13% volatility this implies an excess return of about 1.7pp over the 4.28% T-bill, consistent with a duration-plus-modest-credit asset. One caveat for the narrative: IG is not an equity-drawdown hedge (0.58 correlation with US large cap, higher in stress), so this return should not be credited with Treasury-like diversification. Governing policy is config/ips.yaml, which is ratified."
+    }
+  }
+}

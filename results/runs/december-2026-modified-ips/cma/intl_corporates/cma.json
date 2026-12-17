@@ -1,0 +1,84 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:23:18.509563Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/intl_corporates/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/intl_corporates/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/intl_corporates/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3781,
+        "output_tokens": 2233,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0626076,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/intl_corporates/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "intl_corporates",
+    "horizon_years": 3,
+    "expected_return_pct": 5.56,
+    "volatility_pct": 9.1637,
+    "method_range": [
+      4.687,
+      6.3405
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.6
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.25
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.15
+        }
+      ],
+      "expected_return_pct": 5.56,
+      "confidence": "medium",
+      "dispersion": "tight",
+      "regime_logic": "Stage 1 calls late-cycle at low confidence (0.40), with restrictive policy (monetary_policy -0.32), inflation still above trend and high-yield spreads widening. Exhibit 4 tilts late-cycle toward valuation and regime-adjusted methods. For a bond the valuation method is the starting yield, so yield_building_block is the anchor at 60%. The regime_adjusted candidate (4.69%) is conditioned on 'expansion' months, not today's late-cycle label, so its input does not match the stage-1 call. I still give it 15%: it is the only candidate carrying the late-cycle warning that forward excess returns for this asset have been near zero after benign periods. Low regime confidence argues against leaning on it harder. Late-cycle conditions also argue against historical_erp, which is set to zero (see rationale).",
+      "valuation_context": "Valuation is supportive. Both the German long yield and the US IG spread sit high against their own histories (yield_level +0.54, credit_spread +0.67). For a bond the starting yield is the best predictor of return over a horizon near duration. Three caveats shade the estimate below the 5.73% yield candidate.\n\n1. The yield is an equal mean of German and UK long yields. The index is mostly EUR-denominated issuance, so giving the UK an equal share likely overstates the true local yield.\n2. The 1.03% spread is the US IG spread (BAMLC0A0CM), a proxy. European credit cycles are correlated with US ones but not identical, and the estimate inherits that approximation.\n3. The 0.10% credit loss is netted once against that spread and not subtracted again.\n\nMost important, this is a local-currency yield on an unhedged USD holding. The dollar is the first driver of this asset's return, and no candidate forecasts it, so the yield anchor carries currency risk the number does not show.",
+      "signal_alignment": "The composite is +0.13, but it splits.\n\n- Valuation signals are clearly positive: wide spreads and high yields, consistent with a starting-yield anchor in the mid-5s.\n- Technical signals are uniformly negative: trend -0.45, relative momentum -0.33, momentum -0.27. These match the -4.1% one-year return and largely reflect currency and rate moves over the past year.\n- Macro alignments are all near zero, so they neither confirm nor contradict.\n\nI hedge the positive valuation read against the weak technicals by mixing the lower regime_adjusted candidate in alongside BL, rather than taking the yield candidate outright. Technicals over a 3-year horizon are weak predictors for bonds, so the hedge is modest. There is no sourced fund-flow or positioning view: the pipeline runs no web search, and no survey consensus exists for this asset.",
+      "rationale": "I chose a custom blend: yield_building_block 60%, bl_equilibrium 25%, regime_adjusted 15%, for 5.56% (5.5615%). That is slightly below the 5.66% auto-blend and the 5.73% yield anchor. Dispersion is tight at 1.65pp, so this is a modest adjustment, not a large departure.\n\nThe weights reflect the methods' fit to this asset:\n- **yield_building_block (60%).** The fixed-income anchor. It is shaded down because the equal UK/German weighting likely overstates yields for a mostly-EUR index, and the spread is a US IG proxy.\n- **historical_erp (0%).** Its 6.34% leans on 1990-2026, a secular fall in yields that will not repeat from here. That history is also dominated by currency outcomes, not carry.\n- **bl_equilibrium (25%).** It rests on a ~0.0% ETF market weight, a thin proxy for a thin index (PICB is the least liquid of the fixed-income sleeve). It is a reasonable cross-check, so it gets weight below its confidence-based share.\n- **regime_adjusted (15%).** Kept small. It is conditioned on expansion months rather than today's late-cycle label, but it captures the late-cycle downside.\n\nVolatility is 9.16%, driven mainly by the unhedged euro exposure and then by European credit. So this is largely a euro position with European corporate credit attached, not a diversified global bond. Its marginal value over holding intl_sovereigns (currency leg) and ig_corporates (credit leg) separately is small. Nothing here should be read as making it clearly preferable to either; the estimate is meant to sit close to their combination, not above it.\n\nThe governing IPS (config/ips.yaml) is ratified."
+    }
+  }
+}

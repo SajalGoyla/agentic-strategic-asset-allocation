@@ -1,0 +1,188 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-market-cap-weight",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:31:57.218557Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T221238Z",
+        "sha256": "5307332ec5a3a71853a6ca706e9da3eb7e6e0418d2361bc1cab46885138f3ef7"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T221238Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T221238Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T221238Z",
+        "sha256": "030ed81d742ffaa5782302b0ab31fd521fcd11aecacca08886e7b7b641706503"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/black_litterman/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/black_litterman/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3657,
+        "output_tokens": 4745,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0554448,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 3205216998
+  },
+  "body": {
+    "reviewer_agent_id": "market_cap_weight",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "black_litterman",
+    "reviewed_category": "return_optimized",
+    "kind": "inter_category",
+    "strengths": [
+      "The proposal is candid about its own limits: 7.00% volatility is below the 8% target, Sharpe fell from 0.61 to 0.39 when risk was raised, gamma was chosen to hit a volatility target, and 56% in one bond asset is concentrated.",
+      "The stated premise is clear and testable: the CMAs carry real relative-return information, and the covariance is stable enough for the optimiser's relative preferences to be signal. I can challenge that premise directly.",
+      "The numbers are internally consistent. Weights sum to 100%, the active weights match a 60/30/10 benchmark, active equity of -20.3% adds up, and 3.6 effective assets matches the entropy of the weights.",
+      "Ex-ante volatility (7.00%) and backtest volatility (6.95%) agree closely, so the shrunk covariance is not obviously mis-scaled for these weights.",
+      "The proposal names its own invalidating scenario: an inflationary resolution of the late-cycle regime, or rising rates. That is the scenario the CRO also flags as most dangerous.",
+      "The 'Preferred when' and 'Invalidated if' conditions are specific enough that a reader can judge whether they hold today.",
+      "The IPS check shows no hard violation under the ratified IPS, and the backtest-inclusive check is compliant."
+    ],
+    "weaknesses": [
+      "The proposal says the posterior anchors on market-cap equilibrium and tilts only in proportion to confidence, so the result is shrinkage rather than a bet. Yet 56% in intermediate Treasuries, +26% vs benchmark, is a very large departure from the prior. Either the views were given high confidence, or the optimiser is amplifying small differences in posterior means. In both cases the portfolio is a forecast bet on duration, and the 'less exposed to CMA error' claim is not shown.",
+      "Long-only optimisation on the posterior mean without position limits or a robustness check tends to magnify estimation error into corner solutions. Eight of the ten held assets sit at or below about 2%. The proposal offers no sensitivity of the weights to the view confidences or to the covariance estimate, so stability of the 56% bond position is asserted, not demonstrated.",
+      "The premise depends on a stable, negative stock-bond correlation, and the CRO notes that both ex-ante and backtest figures come from 1993-onward data dominated by falling yields. Late-cycle conditions are exactly when that correlation can flip. In an inflation shock both the 56% Treasury leg and the 40% equity leg can lose together, as in 2022. The 2.9% monthly VaR and -18.4% drawdown should be treated as floors.",
+      "The portfolio is a bond-heavy, equity-underweight portfolio (benchmark beta 0.70), but the proposal describes it as an 'equity-tilted barbell'. Only the value tilt within equity supports that label. Inflation hedges are thin (REITs 2.0%, gold 1.9%, short Treasuries and credit about 0.2% each), so little offsets the one scenario that hurts most.",
+      "Gamma of 5.325 was tuned to reach a volatility target and does not come from any investor preference. The direction of the move is also hard to verify from the text: raising risk aversion normally lowers risk, yet it is said to raise volatility from 2.17% to 7.00%. The proposal needs to show how gamma enters its objective, with and without a risk-free or cash asset. As written, the portfolio is the frontier point that hits a target, not the output of a principled objective.",
+      "Sharpe of 0.39 is below the 0.61 default, and the portfolio is still 1 point short of the 8% target. It pays an efficiency cost to move toward a band it does not reach.",
+      "The stated ex-ante compliance (True, no hard violation) conflicts with the proposal's own wording that 7.00% is 'below the 8% floor'. If the 8-12% band is a hard limit under the ratified IPS, the flag is wrong. If it is only a target, the text overstates the shortfall. The CRO has also left this open for the IPS owner.",
+      "The CRO's 0.41 composite probably understates risk, as the CRO says: Herfindahl treats the concentrated asset generically, while the position's worst regime is mostly outside the sample."
+    ],
+    "technical_errors": [
+      "The proposal says 7.00% is below an 8% floor, while the ex-ante IPS check reports compliance with no hard violation under the ratified IPS. These two statements cannot both be right. The proposal's own text, the compliance contract, or the label 'floor' needs correcting once the IPS owner confirms whether 8% is a hard limit."
+    ],
+    "score": 0.5,
+    "rationale": "The proposal is honest and well documented, and its arithmetic checks out. My concern is the premise. A portfolio that is 56% in one intermediate-Treasury position relies on the duration view being right and on the stock-bond hedge holding, and the late-cycle regime does not clearly support either. The 'shrinkage, not a bet' defence is not borne out by the weights, and no sensitivity analysis is shown. The backtest evidence comes from a mostly falling-yield sample and says little about an inflationary slowdown, the scenario the proposer names as fatal. Gamma is tuned to a target rather than derived, its direction is unclear, and the portfolio misses the volatility target while giving up Sharpe. There is also an unresolved conflict between the 'below the floor' wording and the 'compliant' flag. Still, the method behaves coherently, the risk figures agree with each other, and the candidate has no confirmed IPS breach. Because a breach would not be disqualifying anyway, I treat it as a moderate-quality, concentrated forecast-driven candidate. It could add a distinct duration tilt to an ensemble, but it should not carry that much weight in a final portfolio without diversification away from the Treasury concentration."
+  }
+}

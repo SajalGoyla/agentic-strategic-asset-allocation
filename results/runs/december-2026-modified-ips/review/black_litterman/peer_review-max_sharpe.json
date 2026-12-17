@@ -1,0 +1,185 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-black-litterman",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:31:57.214826Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T221238Z",
+        "sha256": "5307332ec5a3a71853a6ca706e9da3eb7e6e0418d2361bc1cab46885138f3ef7"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T221238Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T221238Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T221238Z",
+        "sha256": "030ed81d742ffaa5782302b0ab31fd521fcd11aecacca08886e7b7b641706503"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/max_sharpe/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/max_sharpe/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3450,
+        "output_tokens": 3425,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0418308,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 3205216998
+  },
+  "body": {
+    "reviewer_agent_id": "black_litterman",
+    "reviewer_category": "return_optimized",
+    "reviewed_agent_id": "max_sharpe",
+    "reviewed_category": "return_optimized",
+    "kind": "intra_category",
+    "strengths": [
+      "Honest disclosure: it says the default tangency portfolio is 1.92% vol / Sharpe 0.68, that the 7.00% vol comes from moving the risk-aversion dial, and that Sharpe falls to 0.49. It does not present the tuned point as an optimiser finding.",
+      "The numbers hang together. Implied risk-free is about 3.75% (7.18 - 0.49*7.00), consistent with the tangency point (about 5.06% return at 1.92% vol, Sharpe 0.68). Effective N of 3.0 matches exp(entropy) for weights of 45.1/37.2/15.6/2.0. Active weights equal weights because the proposal reports no benchmark holdings in these assets, and the CRO's equity -14.9% / fixed income +12.9% split is consistent with the weights.",
+      "Sparse corner solutions are what long-only mean-variance does when one asset has a large return advantage over a shrunk covariance. The 4-of-18 holdings look like the method working on a real forecast gap, not a singular-covariance artefact. Ex-ante vol (7.00%) and backtest vol (6.90%) agree, which argues against a degenerate covariance input.",
+      "It states its key assumption (the us_value CMA), its invalidation conditions and its main weakness (estimation error passed straight through). It is also explicit that drawdown is a backtest measure the CRO checks.",
+      "Ex-ante IPS checks pass and the backtest drawdown (-22.82%) is inside the -25% limit, so this candidate carries no hard-limit baggage into the ensemble."
+    ],
+    "weaknesses": [
+      "The portfolio is effectively a bet on one CMA: 45.1% in us_value with no resampling, return shrinkage, or position cap. If the value return forecast is overstated, the main return source disappears. This is the standard failure of unconstrained-by-views mean-variance, and nothing in the proposal mitigates it.",
+      "The 7.00% target is an arbitrary stopping point. The proposal says vol is still below the band floor and that it turned the dial 'toward, not into' the band, but gives no reason to stop at 7.00% rather than reach 8%. A reader cannot tell whether the target was chosen or merely landed on.",
+      "The proposal's text and the compliance result conflict. It says vol is below the band floor yet reports no hard violation. It should state whether the 8-12% band is a hard or soft constraint under the ratified IPS and what the ex-ante pass actually covers.",
+      "Drawdown headroom is thin (2.2 points to -25%) and the history starts in 1993, flattering long_treasuries. The barbell depends on stock-bond correlation staying negative, and a late-cycle inflation or rate shock would hit both legs. A 2.0% gold position is too small to hedge that.",
+      "The 4.29% tracking error is rationalised as the value and Treasury sleeves 'offsetting' the benchmark. In fact it comes from a persistent underweight of broad equity beta (benchmark beta about 0.69) and a single-style tilt. A growth-led rally would leave the portfolio behind.",
+      "The claim that it is the only proposal taking CMAs at face value, and the 'clearest test of whether the CMA judge added information', cannot be verified from what the proposal itself shows. The claim is not evidence."
+    ],
+    "technical_errors": [
+      "The proposal is labelled 'Maximum Sharpe ratio', but the delivered portfolio is not the maximum-Sharpe portfolio. It is a mean-variance point on the efficient frontier at a chosen gamma (max return for a given vol), and its Sharpe of 0.49 is below the tangency Sharpe of 0.68. Max Sharpe has no risk-aversion parameter, so 'same optimiser with a different risk appetite' mixes two objectives. The weights are valid for what they are, but the method label and objective are mis-specified.",
+      "The statement that at gamma 5.418 'the Sharpe-maximising mix with cash-like assets is already pulled toward safety' is wrong. At this gamma the optimiser is maximising mean-variance utility, not Sharpe. The pull toward short Treasuries and the vol cap comes from the gamma-tuned frontier point."
+    ],
+    "score": 0.55,
+    "rationale": "On execution, the arithmetic is sound and the concentration is the method behaving as designed, not a degenerate covariance (ex-ante and backtest vol agree, effective N reconciles). The mistakes lie in framing: a tuned mean-variance frontier point is presented as 'maximum Sharpe' with a self-contradictory account of the objective. The proposal is also silent on why vol was stopped at 7.00% and what the sub-band vol means under the ratified IPS. The substantive risk is concentration. 45% rests on a single un-shrunk CMA, with a barbell that needs stock-bond hedging and sits close to the drawdown limit. It is compliant on the stated checks and honestly argued, which keeps it from scoring low. The label and objective confusion, the arbitrary target and the single-forecast dependence keep it mid-range. It is useful to the ensemble as a return-seeking component but not as a standalone portfolio."
+  }
+}

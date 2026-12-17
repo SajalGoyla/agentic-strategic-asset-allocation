@@ -1,0 +1,92 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:23:18.496168Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/us_value/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/us_value/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/us_value/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3799,
+        "output_tokens": 2469,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.099871,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/us_value/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "us_value",
+    "horizon_years": 3,
+    "expected_return_pct": 9.78,
+    "volatility_pct": 14.8141,
+    "method_range": [
+      8.2321,
+      12.288
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "inverse_gordon",
+          "weight": 0.35
+        },
+        {
+          "method": "implied_erp_cape",
+          "weight": 0.2
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.15
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.2
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.1
+        }
+      ],
+      "expected_return_pct": 9.78,
+      "confidence": "medium",
+      "dispersion": "moderate",
+      "regime_logic": "Stage 1 calls late-cycle, but only at low confidence (0.40): restrictive real rates, above-trend inflation and widening high-yield spreads, with a 25-40% recession probability. Exhibit 4 tilts late-cycle judgment toward valuation methods and away from backward-looking averages, and I apply that tilt. There is a regime mismatch: the regime_adjusted candidate (11.97%) and the regime_fit signal both condition on past 'expansion' months, not late-cycle ones. That candidate is therefore answering a different question from the regime the macro agent identified, so I cut it to 10% weight. I do not zero it, because the regime call is low-confidence and expansion has not been ruled out. For value specifically, the late-cycle mix cuts both ways. Restrictive rates and steeper front-end yields support bank net interest margins and favour short-duration equity over growth. Widening HY spreads and a meaningful recession probability threaten the financials and industrials that dominate the index, through credit losses and earnings cyclicality.",
+      "valuation_context": "The valuation-based candidates cluster at 8.2-9.2%: inverse Gordon 9.20, the earnings-yield build 8.37 and BL 8.23. Per key consideration 4, the inverse-Gordon build is more reliable here than for growth, because cash payout is a large share of value's return: 1.79% dividends plus 1.72% net buybacks, with WRDS data rolled forward by IWD's price. I give it the largest weight. Its valuation-change term is zero for lack of a long valuation history; I neither impose de-rating nor add re-rating. The earnings-yield candidate uses trailing E/P (about 21x), not a cyclically adjusted figure. Late in the cycle, trailing earnings for banks and energy are likely near peak, so the 4.78% yield may flatter normalised earnings. I weight it 20%, not more. On key consideration 3, I take the reading that a wide book-based value-growth spread is partly a measurement artefact of intangible capital. No candidate here is book-based, and I add no spread-reversion premium on top of the cash-flow builds. A strong 3-year run (19.8% annualised) after starting from modest multiples means the cheapness argument is weaker now than it was in 2022.",
+      "signal_alignment": "The composite signal is mildly positive (+0.24), but it is driven almost entirely by technicals. Relative momentum is +0.89 and 12-1 momentum +0.44, consistent with value's 24% one-year return. The 36-month mean-reversion signal (-0.57) argues directly against extrapolating that run. Macro alignment scores are all near zero, so the measured dimension exposures give no directional push. The positive regime_fit (+0.16) again rests on expansion months, not the late-cycle regime. Momentum is a horizon-mismatched signal for a 3-year CMA, while the mean-reversion signal matches the horizon. On balance I hedge rather than follow the signals. The final estimate sits below the auto-blend (10.15%) but above the pure valuation cluster, leaving some room for the documented momentum and positive-rate sensitivity.",
+      "rationale": "Final estimate 9.78%, a custom blend: inverse Gordon 35%, earnings yield 20%, historical ERP 20%, BL 15%, regime-adjusted 10%. Range check: (8.23 + 12.29) bounds hold, and the weighted sum is 3.22 + 1.674 + 2.458 + 1.2345 + 1.197 = 9.78.\n\nWhy I depart from the auto-blend:\n- The historical ERP (12.29%) averages a 1990-2026 sample that ends after a strong multi-year run. In a late-cycle setting it overstates forward returns, so I keep it at 20%, as an anchor for value's long-run premium.\n- The regime-adjusted figure conditions on expansion, not the identified late-cycle regime, so I down-weight it.\n- The payout-based Gordon build deserves extra weight for a dividend- and buyback-heavy sleeve (key consideration 4).\n\nThe key considerations bear on the result as follows:\n- Short duration and positive rate sensitivity (consideration 1) mean restrictive policy is not by itself a reason to cut the estimate, unlike for US Growth.\n- Sector concentration (consideration 2) means the realised outcome will hinge on bank margins, credit losses and oil prices. Widening HY spreads are the main downside risk, so confidence is medium, not higher.\n- On book-value measurement (consideration 3), I read the wide book-based spread as partly artefact and add no reversion premium.\n- On style overlap (consideration 5), this estimate is not additive with us_growth. Portfolio construction should recognise the names Russell splits across both indices.\n\nImplied excess return is about 5.5% over the 4.28% T-bill at 14.81% volatility, a Sharpe near 0.37, which is plausible for a late-cycle equity sleeve. The governing IPS (config/ips.yaml) is ratified."
+    }
+  }
+}

@@ -1,0 +1,31 @@
+# CMA — usd_em_debt
+
+**Expected return:** 7.30% (3y, nominal, arithmetic)  
+**Volatility:** 13.96%  
+**Confidence:** medium  
+**Selection:** custom_blend — bl_equilibrium 15%, historical_erp 15%, yield_building_block 70%  
+**Candidate range:** 6.71% to 10.56% (moderate); -0.74pp vs. the auto-blend  
+**Regime:** late_cycle
+
+## Candidates
+
+| method | estimate % | confidence | components | rationale |
+|---|---|---|---|---|
+| `historical_erp` | 10.56 | 0.30 | risk_free_pct +4.28, excess_return_pct +6.28, months +402.00 | +6.28% mean excess return over T-bills across 402 months since 1993-06, plus the 4.28% T-bill yield. |
+| `regime_adjusted` | 9.99 | 0.25 | risk_free_pct +4.28, regime_excess_return_pct +5.46, unconditional_excess_return_pct +6.35, regime_months +155.00, credibility_weight +0.72 | After the 155 past months labelled expansion, excess returns over the next 3 years averaged +5.46% a year (all months +6.35%); credibility weight 0.72, plus 4.28% T-bill. |
+| `bl_equilibrium` | 6.77 | 0.40 | risk_free_pct +4.28, implied_excess_return_pct +2.49, market_weight_pct +0.84, risk_aversion +2.50 | Equilibrium excess return +2.49% at a 0.8% market weight and risk aversion 2.50, plus 4.28% T-bill. Weights are ETF sizes (fund snapshot AUM, 2026-12-17), a proxy for asset-class size. |
+| `inverse_gordon` | – | – | – | unavailable: not applicable to fixed_income |
+| `implied_erp_cape` | – | – | – | unavailable: not applicable to fixed_income |
+| `survey_consensus` | – | – | – | unavailable: no public consensus forecast for this asset; the judge may use the macro agent's view instead (the paper's alternative) |
+| `yield_building_block` | 6.71 | 0.56 | yield_pct +6.74, credit_loss_pct -1.00, variance_addback_pct +0.97 | 6.74% starting yield - 1.00% expected credit loss + 0.97% variance add-back (mean of BAMLEMCBPIEY; proxy yield). |
+| `auto_blend` | 8.04 | 0.41 | weight:historical_erp +0.20, weight:regime_adjusted +0.17, weight:bl_equilibrium +0.26, weight:yield_building_block +0.37 | Confidence-weighted average of 4 methods: historical_erp 20%, regime_adjusted 17%, bl_equilibrium 26%, yield_building_block 37%. |
+
+## Judgment
+
+**Regime logic.** Stage 1 calls late-cycle, at low confidence (0.40), with restrictive real rates (monetary_policy -0.32) and widening high-yield spreads. For EM sovereign credit this is the setting where the dollar-funding channel matters most. Tighter US policy and a firm dollar raise issuer refinancing stress, and that shows up in spreads rather than FX (consideration 1). Exhibit 4's late-cycle tilt favours regime-adjusted and valuation methods. Here, though, the regime_adjusted candidate conditions on 155 past months labelled 'expansion', not late-cycle, so it does not describe today's regime. It also rests on the shortest history in the universe (from June 1993, no pre-Brady data; consideration 4). I therefore give it zero weight. The late-cycle tilt is expressed instead through the valuation anchor, the starting yield. The 25-40% recession probability argues against leaning toward the backward-looking historical figure.
+
+**Valuation context.** Two legs, kept separate (consideration 3). The rate leg: US 10-year yields sit high against their own history (yield_level +0.72). At roughly 7-year duration over a 3-year horizon, the starting yield is the dominant predictor, though some duration-driven deviation from carry is possible. The spread leg: the yield_building_block uses the ICE EM corporate yield (BAMLEMCBPIEY, a proxy yield) of 6.74%, less a 1.00% expected credit loss, plus a 0.97% variance add-back. I relied on this EM series for the CMA. The signal layer's +0.67 credit_spread reading is the US IG proxy (BAMLC0A0CM), which says little directly about EM sovereign spreads (consideration 5). Two caveats apply. First, EMB holds sovereigns, so the corporate yield proxy may misstate sovereign carry modestly. Second, a corporate-style default-times-recovery loss transfers poorly to negotiated sovereign restructurings (consideration 2). I see no evidence that the 1% loss is clearly too high or too low, so I leave it in and do not adjust it further. The historical_erp figure of 10.56% is inflated by the post-1993 Brady-era spread compression and the secular fall in yields, which is not repeatable from here.
+
+**Signal alignment.** The composite is +0.19, but its parts conflict. Valuation signals are positive (yield level +0.72, US IG spread proxy +0.67). All four technicals are negative (trend -0.37, momentum -0.27, relative momentum -0.22, mean reversion -0.18), consistent with the -1.11% one-year return and a spread-widening, late-cycle tape. The macro alignment signals are near zero. Valuation supports building the estimate around carry. The weak technicals and dollar-funding risk argue against moving up toward the historical and regime figures. So the signals confirm a yield-anchored estimate close to the bottom of the range rather than the auto-blend's 8.04%.
+
+**Rationale.** Custom blend: 70% yield_building_block, 15% bl_equilibrium, 15% historical_erp, 0% regime_adjusted, giving 7.30%, inside the 6.71-10.56% range. Per the fixed-income guidance, the starting-yield candidate is the strongest anchor at a horizon near duration, and it gets the majority weight. bl_equilibrium (6.77%) independently corroborates the low end, though it depends on an ETF-size proxy weight of only 0.8%, so it gets limited weight. historical_erp keeps a 15% weight for two reasons: the proxy yield may understate sovereign carry, and high starting US yields offer some rate-leg upside. Its 1993-onward sample is flattered by Brady-era spread compression, so it is not trusted further. regime_adjusted is excluded because it conditions on expansion months while the current regime is late-cycle, and because it draws on the universe's thinnest history. The auto-blend (8.04%) is rejected because it gives 37% to backward-looking methods whose assumptions do not hold now. The result sits about 0.6pp above the YBB. That is a deliberate, small allowance for proxy and rate-leg uncertainty, not a view on spreads. Confidence is medium: the dominant input is a corporate-yield proxy for a sovereign index, and the regime call is low-confidence. Governing policy is config/ips.yaml, status ratified.

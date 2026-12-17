@@ -1,0 +1,159 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "vote",
+    "agent": "vote-inverse-variance",
+    "pipeline_run_id": "december-2026-modified-ips",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:32:53.113070Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T221238Z",
+        "sha256": "5307332ec5a3a71853a6ca706e9da3eb7e6e0418d2361bc1cab46885138f3ef7"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T221238Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T221238Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T221238Z",
+        "sha256": "030ed81d742ffaa5782302b0ab31fd521fcd11aecacca08886e7b7b641706503"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.3,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 325,
+        "output_tokens": 1633,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.0483225,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "inverse_variance",
+    "top_five": [
+      "risk_parity",
+      "resampled_efficient_frontier",
+      "tail_risk_parity",
+      "inverse_volatility",
+      "max_sharpe"
+    ],
+    "bottom_flag": "market_cap_weight",
+    "rationale": "IPS status: ratified, as stated in the prompt. The ballot favours portfolios that pass every hard IPS test and lean on covariance structure rather than return forecasts, which is the late-cycle reasoning in the paper's section 4.3. 1) risk_parity: no hard breaches, effective N of 14.3, and no CMA input to the weights. Its intra-category reviewer found the ERC weights correct. The only weakness raised was a missing risk-contribution table, which is a presentation gap and not an error. The inter-category point that it implies equal Sharpe across assets applies equally to my own method. 2) resampled_efficient_frontier: no breaches, the best Sharpe (0.42) among the spread-out portfolios, and effective N of 12.9. Resampling softens estimation error, which answers the main criticism of return-based methods. The reviewers' concerns (the same-Sigma inconsistency, tuning of gamma) are real but fixable. 3) tail_risk_parity: no breaches, effective N of 14.4, and a unique convex solution. The reviewer's point that semicovariance is not a true tail measure and that the sample is regime-fragile lowers it below the first two. 4) inverse_volatility: no breaches and broad. Its volatility of 8.02% leaves only 2bp of headroom above the floor, so it ranks fourth. It also keeps the heuristic family represented, so the top group spans all four families. 5) max_sharpe: no breaches, ex-ante Sharpe 0.49 and backtest Sharpe 0.66, and it gives the CIO a return-forecast view as a counterweight. Reviewers flagged 45% in one CMA (us_value) and the mislabelled gamma tuning. Risk_parity beats it on robustness: it holds about 16 positions and does not depend on any single forecast, whereas max_sharpe holds 4 assets and one view. The flag goes to market_cap_weight. It has two hard breaches (volatility 11.73% and a -40.9% max drawdown), the highest CRO risk score (0.82), and reviewers found the ETF-AUM proxy degenerate, with overlapping US sleeves double-counted and only about 12% in fixed income. I did not flag the adversarial diversifier, since its orthogonality is useful in an ensemble."
+  }
+}
