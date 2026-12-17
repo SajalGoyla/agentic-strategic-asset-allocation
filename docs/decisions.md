@@ -1614,3 +1614,23 @@ why nothing was offered.
 Rejected: re-running decision 72's figure check for the backfilled runs. Against a rebuilt prompt
 it marked 11 of claude3's 114 figures unsupported, every one of them the drift above rather than
 a figure the CIO invented. Those runs show no figure check rather than a false one.
+
+## 83. Two catalogs: the shared one lists public data, each machine keeps its own for the rest
+
+**2026-12-16.** Decision 81 committed `data/catalog.json`. Because `/data/` had been ignored, the
+first pull silently replaced the owner's catalog with the collaborator's: the WRDS extracts and the
+CRSP-spliced history were all still on disk, but no longer listed. The pipeline then failed on the
+missing history table, and `saa-data build-history` would have rebuilt it from the public
+fallbacks without a word, so the next paid run would have used weaker history.
+
+The lake now reads two catalogs and merges them. `data/catalog.json` is committed and lists only
+public datasets. `data/catalog.local.json` is git-ignored and lists everything else this machine
+has: the `wrds/` extracts and the spliced history and its links (`LOCAL_ONLY` in `lake.py`).
+`write_dataset` routes each dataset to its catalog. A dataset's latest version is now the newest
+one whose file is on this machine, so an entry another machine committed without its file cannot
+hide the copy that is here. The licensed and derived entries were removed from the committed
+catalog.
+
+`uv run saa-data catalog-recover` lists any curated file that neither catalog knows in the local
+one. On the owner's machine it found 122 versions, and `saa-data status` again shows the WRDS
+extracts and the CRSP-based history.

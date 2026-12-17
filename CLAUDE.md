@@ -29,6 +29,7 @@ uv run ruff format src tests && uv run ruff check src tests --fix
 
 uv run saa-data ingest                    # fetch every source, build history, validate
 uv run saa-data validate | status         # data-quality report | dataset versions
+uv run saa-data catalog-recover           # relist files on disk after a pull (decision 83)
 uv run saa-data wrds-login | wrds-check   # licensed CRSP access (optional)
 uv run saa-skill historical-analysis      # per-asset return/risk statistics
 uv run saa-skill covariance               # 18x18 covariance matrix (Ledoit-Wolf default)
@@ -96,6 +97,7 @@ results/backtests/ tracked: backtest, regime and sensitivity summaries (aggregat
 data/         mostly git-ignored: raw payloads, caches, ingestion logs. The public curated
               datasets ARE tracked (~21 MB) so a clone runs without a FRED key; WRDS extracts
               and the CRSP-spliced history never are. `saa-data build-history` rebuilds those.
+              catalog.json lists the public data; catalog.local.json (ignored) the rest.
 ```
 
 ## Rules
