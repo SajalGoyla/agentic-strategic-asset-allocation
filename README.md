@@ -1,37 +1,168 @@
 # Agentic Strategic Asset Allocation
 
-A scaled replication of Ang, Azimbayev & Kim (2026), *The Self-Driving Portfolio*: LLM agents
-classify the macro regime, build capital market assumptions (CMAs) for 18 asset classes,
-choose a covariance estimate, construct 15 candidate portfolios, risk-report, peer-review and
-vote on them, and a CIO agent blends them into one IPS-compliant allocation with a board memo.
-Phase 4 adds historical backtests, stress tests and a dashboard.
+A scaled replication of Ang, Azimbayev & Kim (2026), *The Self-Driving Portfolio*. LLM agents:
+1. classify the macro regime;
+2. build capital market assumptions (CMAs) for 18 asset classes;
+3. choose a covariance estimate;
+4. construct 15 candidate portfolios;
+5. risk-report, peer-review and vote on the candidates.
 
-**Status:** all four phases complete (`docs/status.md`). Results and the write-up:
-`docs/final_report.md`; the stress-test memo: `docs/stress_test_memo.md`; the presentation:
-https://claude.ai/artifact/3u5rshFcMe1rt3bZU9P6Ni (source in `docs/presentation/professor-deck/`). The project is complete
-(`docs/status.md`).
+A CIO agent then blends them into one allocation that meets the investment policy (IPS), and
+writes a board memo. Stress tests, evaluations after the as-of date, and an interactive
+dashboard complete it.
 
-## Quickstart
+**The dashboard:** https://agentic-strategic-asset-allocation.github.io/agentic-strategic-asset-allocation/
+
+**The write-up:**
+- `docs/final_report.md`: the results.
+- `docs/stress_test_memo.md`: the stress tests.
+- `docs/presentation/professor-deck/`: the slides.
+- `docs/status.md`: what is done.
+- `docs/decisions.md`: why each choice was made, decision by decision.
+
+**Authors:** Sajal Kumar Goyla and Shambhawi Bhure.
+
+## Handover: running it yourself
+
+This section is for anyone taking the project over. It goes from a fresh computer to a new run
+on the website. For a shorter, non-technical guide to publishing runs only, see
+`docs/publishing.md`.
+
+### 1. One-time setup
+
+You need [uv](https://docs.astral.sh/uv/) (it installs Python too), Git, the
+[GitHub CLI](https://cli.github.com) signed in with `gh auth login`, and write access to this
+repository.
 
 ```bash
-uv sync                                # Python >= 3.11; runtime and dev dependencies
-cp .env.example .env                   # FRED_API_KEY (free); ANTHROPIC_API_KEY for paid runs
-uv run saa-data ingest                 # fetch every public source, build history, validate
-uv run pytest -n 8 --dist loadfile     # the full test suite (~5 min)
-
-# the whole pipeline, free: rule-based macro call, auto-blend CMAs, deterministic vote and CIO
-uv run saa-run --as-of 2026-10-01 --run-id demo --run-dir data/demo --no-llm
-
-# the same with the LLM agents (about $5-6 on Claude; --cap-usd bounds the whole run)
-uv run saa-run --as-of 2026-10-01 --run-id claude5 --cap-usd 8
-
-uv run saa-showcase                    # the dashboard: every stage, the policy, and a what-if
+gh repo clone agentic-strategic-asset-allocation/agentic-strategic-asset-allocation
+cd agentic-strategic-asset-allocation
+uv sync                          # Python >= 3.11 and the locked dependencies (uv.lock)
+cp .env.example .env             # then fill in the keys below
+uv run saa-data build-history    # the 18 asset histories, from the public data in the repo
 ```
 
-`saa-run` chains every stage below and writes `results/runs/<run-id>/` (tracked) unless
-`--run-dir` says otherwise. It resumes with `--from <stage>` and stops early with `--to`.
+**Keys in `.env`:**
+- `ANTHROPIC_API_KEY`: needed to make a run, since the agents are Claude models. The default
+  models are set in `saa.llm.AGENT_TIERS`.
+- `FRED_API_KEY`: needed only to fetch newer data (see step 2). It is free from FRED.
+- `WRDS_USERNAME`: optional. See [WRDS](#wrds-licensed-optional).
+
+The public data the pipeline needs is committed in `data/`. A fresh copy can therefore run
+straight away, using data up to the last date someone committed.
+
+### 2. Fresh data (for a run at a recent date)
+
+```bash
+uv run saa-data ingest      # fetch every public source, rebuild the history, validate
+uv run saa-data status      # the dataset versions now on this computer
+```
+
+Ingesting writes new data versions on your computer only. Committing them is optional: commit
+them if others should run from the same data.
+
+**With WRDS access:** the history also uses licensed CRSP data, which stays on your computer
+and is never committed (see [Data](#data)).
+
+**After pulling:** if `saa-data status` stops showing data you know you have, run
+`uv run saa-data catalog-recover` once.
+
+### 3. Make a run
+
+```bash
+uv run saa-run --as-of 2027-03-31 --run-id march-2027
+```
+
+`--as-of` is the date the agents look from; they only see data public by then. `--run-id`
+names the folder, `results/runs/<run-id>/`: use letters, digits and hyphens. A run takes
+about 15–25 minutes.
+
+**If a run stops part way** (a network error, say), resume it from the stage that failed. The
+stage names are listed in `saa-run --help`:
+
+```bash
+uv run saa-run --as-of 2027-03-31 --run-id march-2027 --from cio
+```
+
+**The finished run** holds every agent's output as JSON, plus readable reports in
+`results/runs/<run-id>/reports/`, including `board_memo.md`.
+
+### 4. Look at it, and choose what the website shows
+
+Open the dashboard on your computer:
+- double-click **Open Showcase.bat** (Windows) or **Open Showcase.command** (Mac), or
+- run `uv run saa-showcase`.
+
+It shows every run on this computer, including ones not on the website, and picks up a new
+run by itself.
+
+**Then publish:**
+1. Click **Runs on the website** at the top right.
+2. Switch each run on (shown on the website) or off, and rename it if you like.
+3. Press **Publish to the website**.
+
+The panel shows each step. It then opens a pull request on GitHub with the switched-on runs
+and the names, which merges itself once the site's checks pass. The website updates a few
+minutes later.
+
+**Runs that cannot be switched on:** unfinished runs, runs made without the agents, and run
+folders holding anything other than JSON and Markdown. The panel says why.
+
+**By hand, without the panel:** names and switches live in `config/run_names.yaml`:
+
+```yaml
+march-2027:
+  name: March 2027
+  publish: true
+```
+
+Commit that file and the run folder on a branch, and open a pull request into `main`.
+
+### 5. How the website is built
+
+`.github/workflows/site.yml` runs on every pull request and every push to `main`:
+1. It installs the project.
+2. It rebuilds the history from the committed public data.
+3. It runs the dashboard, publishing and data tests.
+4. It exports the site (`uv run saa-showcase export`).
+5. It checks that the site carries no licensed data and no unpublished run
+   (`.github/check_site.py`).
+
+A push to `main` then deploys the site to GitHub Pages.
+
+**Never published:** licensed CRSP data. The asset charts on the website are built from public
+data only, while the agents' statistics on it are computed from the full data, which the
+licence allows (decision 84). Each run's eight CIO blends come from the run folder itself
+(decision 82), so the build needs no private data.
+
+**Repository settings this relies on** (owner only):
+- *Settings → Pages → Source: GitHub Actions*.
+- *Settings → General → Allow auto-merge* and *Automatically delete head branches*.
+- An **active** ruleset on the default branch requiring a pull request and the **check**
+  status.
+
+Without the ruleset, publishes wait for the owner to merge them rather than merging before
+their checks (decision 86).
+
+### 6. Before changing code
+
+```bash
+uv run pytest -n 8 --dist loadfile                 # all tests (~5 min); no API key or network
+uv run ruff format src tests && uv run ruff check src tests --fix
+```
+
+**Ground rules:**
+- Work on a branch, and open a pull request into `main`.
+- `CLAUDE.md` holds the rules: data access, licensing, output contracts, and every command.
+- `DESIGN.md` explains the architecture.
+- If you change an agent's output format, run `uv run saa-contracts` and bump `SCHEMA_VERSION`
+  in `src/saa/contracts/base.py`.
+- Record the choice in `docs/decisions.md`.
 
 ## The pipeline, stage by stage
+
+`saa-run` chains every stage below. Each stage can also be run alone with the command shown,
+which takes `--run-id` and `--as-of`. `CLAUDE.md` lists them all.
 
 | Stage | Command | What it writes |
 |---|---|---|
@@ -40,74 +171,63 @@ uv run saa-showcase                    # the dashboard: every stage, the policy,
 | 3. Covariance | `saa-agent covariance` | `pc/covariance.json`, with the estimator's out-of-sample record |
 | 4. Portfolio construction | `saa-agent pc` | `pc/<agent>/pc_proposal.json` (15 candidates) |
 | 5. Review | `saa-agent cro`, `peer-review`, `vote`, `revise` | `review/...`, revised proposals |
-| 6. CIO | `saa-agent cio` | `cio/cio_decision.json`, `reports/board_memo.md` |
-| Phase 4 | `saa-skill stress`, `saa-skill evaluate` | `evaluation/stress.json`, `evaluation/evaluation.json` |
+| 6. CIO | `saa-agent cio` | `cio/cio_decision.json`, `cio/cio_ensembles.json`, `reports/board_memo.md` |
+| After the run | `saa-skill stress`, `saa-skill evaluate` | `evaluation/stress.json`, `evaluation/evaluation.json` |
 
-Every agent command takes `--run-id`, `--as-of`, `--run-dir` and `--no-llm` (no API key, no
-spend). `CLAUDE.md` lists every command; `DESIGN.md` explains the architecture.
-
-## Backtests, stress tests and sensitivity
-
-```bash
-# free pipeline runs every 6 months, each evaluated on what happened afterwards
-uv run saa-backtest run --name semiannual-free --start 2001-06-30 --end 2025-06-30 --every 6
-# aggregate paid runs (or any runs) the same way
-uv run saa-backtest summarize --name paid --runs results/runs/claude-2008-06 results/runs/claude-2020-01
-# one date under each forced macro regime
-uv run saa-backtest regimes --name regimes-2026-10 --as-of 2026-10-01
-```
-
-Runs go to `data/backtests/` (git-ignored); summaries to `results/backtests/` (tracked).
+Each run's own policy is frozen in `results/runs/<run-id>/policy.json`, so editing
+`config/ips.yaml` later never re-judges an old run (decision 81).
 
 ## Reproducing and validating
 
-1. **Environment.** `uv sync` installs the locked versions in `uv.lock`.
-2. **Data.** `uv run saa-data ingest`, then `uv run saa-data validate` (expect every check to
-   pass, with one warning: USD EM debt history starts 1993-06). Without WRDS credentials the
-   licensed links fall back to public proxies; the pipeline runs either way.
-3. **Tests.** `uv run pytest -n 8 --dist loadfile`. No API key and no network: LLM calls are
-   faked. Integration tests skip without a data lake.
-4. **A free end-to-end run.** `uv run saa-run --as-of 2026-10-01 --run-id check --run-dir
-   data/check --no-llm`, then read `data/check/reports/board_memo.md` and
-   `data/check/reports/stress.md`.
-5. **The backtest.** `uv run saa-backtest run --name check --start 2016-06-30 --end
-   2022-06-30 --every 12` (about 10 minutes), then compare `results/backtests/check/summary.md`
-   with `results/backtests/semiannual-free/summary.md` for the overlapping dates.
-6. **The paid runs.** Every tracked run under `results/runs/` records its data versions
-   (`header.provenance`) and every model call with its cost (`header.model_calls`).
-   `DataStore(run_ids=...)` reloads the exact data versions a run used.
+1. **Data.** Run `uv run saa-data validate`; every check should pass, with one warning: USD EM
+   debt history starts in 1993-06. Without WRDS the licensed links fall back to public
+   proxies, and the pipeline runs either way.
+2. **Tests.** `uv run pytest -n 8 --dist loadfile`. LLM calls are faked, and the integration
+   tests skip without a data lake.
+3. **A tracked run.** Every run under `results/runs/` records the exact data versions it used
+   (`header.provenance` in each file). `DataStore(run_ids=...)` reloads them.
+4. **The dashboard export.** `uv run saa-showcase export --out data/site` writes the same site
+   the workflow deploys, and `uv run python .github/check_site.py data/site` checks it.
 
-`docs/final_report.md` §"How to validate" walks through each check and what to expect.
+`docs/final_report.md`, section "How to validate", walks through each check.
 
 ## Layout
 
 ```
-config/          universe (18 assets), macro series, IPS, scoring, stress scenarios ...
+config/          universe (18 assets), macro series, IPS, scoring, stress scenarios,
+                 run_names.yaml (run names, and which runs the website shows)
 src/saa/
-  orchestrate.py `saa-run`: the whole pipeline
-  backtest.py    `saa-backtest`: historical backtests and the regime stress test
+  orchestrate.py `saa-run`: the whole pipeline, resumable
   agents/        LLM agents (macro, cma_judge, covariance, pc, pc_researcher, cro,
                  peer_review, vote, revision, cio): AGENT.md + agent.py each
-  skills/        deterministic skills (no LLM): SKILL.md + Python each, including
-                 evaluation/ and stress/ (Phase 4)
+  skills/        deterministic skills (no LLM): SKILL.md + Python each
   contracts/     one model per JSON file the pipeline writes; registry.py is the index
   data/          connectors, versioned parquet lake, DataStore (point-in-time reads)
-  viz/           the dashboard: loaders, Plotly figures, Streamlit app
+  explorer/      `saa-showcase`: the dashboard (bundle.py, server.py, web/), and
+                 publish.py (the Runs panel)
 results/runs/    tracked pipeline runs (agent outputs, reports, board memos)
 results/backtests/  tracked backtest and stress summaries (aggregates only)
-docs/            status, decisions, IPS, contracts, data sources, final report, memo, deck
+docs/            status, decisions, IPS, contracts, data sources, final report, publishing
 schemas/         generated JSON Schemas (`uv run saa-contracts`)
-data/            git-ignored: raw payloads, curated parquet, throwaway runs
+data/            public curated data (tracked); everything else here is git-ignored
+.github/         the website's build and deploy workflow, and its final check
+Open Showcase.*  double-click launchers for the dashboard
 ```
 
 ## Data
 
-Public sources (FRED, Yahoo Finance, Ken French, Treasury, Shiller, the Philadelphia Fed's SPF,
-World Bank) plus optional licensed WRDS/CRSP data. WRDS data stays in the git-ignored `data/`
-folder and is never committed; results computed from it may be published (owner's ruling,
-2026-10-01). Agents read data only through `DataStore`, which filters on each row's
-`available_from` date, so a run as of a past date sees only what was public then. See
-`docs/data_sources.md` and `docs/asset_data_map.md`.
+Public sources: FRED, Yahoo Finance, Ken French, the US Treasury, Shiller, the Philadelphia
+Fed's SPF and the World Bank. Licensed WRDS/CRSP data is optional.
+
+**WRDS rule:** WRDS data, and anything built from it row by row, stays in git-ignored files on
+your computer. It is listed in `data/catalog.local.json`, which is not committed (decision 83).
+Results computed from it, such as estimates and statistics, may be published (owner's ruling,
+2026-10-01).
+
+**Point-in-time reads:** agents read data only through `DataStore`, which filters on each row's
+`available_from` date. A run as of a past date therefore sees only what was public then.
+
+See `docs/data_sources.md` and `docs/asset_data_map.md`.
 
 ### WRDS (licensed, optional)
 
@@ -115,4 +235,5 @@ folder and is never committed; results computed from it may be published (owner'
 # add WRDS_USERNAME to .env, then in your own terminal:
 uv run saa-data wrds-login     # prompts for the password, saves it to the PostgreSQL password file
 uv run saa-data wrds-check     # which WRDS tables your subscription can read
+uv run saa-data ingest         # fetches the WRDS extracts with everything else
 ```

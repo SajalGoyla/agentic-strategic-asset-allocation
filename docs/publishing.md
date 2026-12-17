@@ -83,10 +83,10 @@ Switching runs on or off only changes this computer until you press Publish.
 
 Publishing refuses, before anything is sent:
 - a run that did not finish;
-- a run made without the AI agents (`--no-llm`);
+- a run made without the AI agents;
 - any file in a run folder that is not one of the run's own JSON or Markdown files.
 
-The website never shows costs. Its market history charts are built from public data only:
+The website's market history charts are built from public data only:
 licensed CRSP data may not be published, even though the agents use it (decision 84).
 
 ## For the repository owner
