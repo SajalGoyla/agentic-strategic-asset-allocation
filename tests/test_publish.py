@@ -230,3 +230,16 @@ def test_only_the_page_itself_may_post(tmp_path):
         assert listed and {"id", "name", "publish", "problems"} <= set(listed[0])
     finally:
         server.shutdown()
+
+
+def test_the_launchers_update_command_exists(monkeypatch, capsys):
+    """Both launchers run `saa-showcase update` first; an unknown command would print a usage
+    error and serve the old code without a word (it did, until this test)."""
+    from saa.explorer import server
+
+    monkeypatch.setattr(pub, "update_checkout", lambda repo=None: "up to date")
+    assert server.main(["update"]) == 0
+    assert "up to date" in capsys.readouterr().out
+    for launcher in ("Open Showcase.bat", "Open Showcase.command"):
+        text = (Path(__file__).parents[1] / launcher).read_text(encoding="utf-8")
+        assert "saa-showcase update" in text

@@ -241,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
     utf8_output()
     parser = argparse.ArgumentParser(prog="saa-showcase", description="The SAA Showcase")
     parser.add_argument(
-        "command", nargs="?", default="serve", choices=["serve", "export", "backfill"]
+        "command", nargs="?", default="serve", choices=["serve", "export", "backfill", "update"]
     )
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true")
