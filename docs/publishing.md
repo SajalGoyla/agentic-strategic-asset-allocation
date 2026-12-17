@@ -1,6 +1,7 @@
 # Publishing runs to the website
 
-The website shows the Showcase for the runs you switch on. It updates itself from GitHub, so
+The website (https://agentic-strategic-asset-allocation.github.io/agentic-strategic-asset-allocation/)
+shows the Showcase for the runs you switch on. It updates itself from GitHub, so
 there is nothing to upload by hand. This page has two parts: a one-time setup, and what to do each
 time you have a new run.
 
@@ -37,7 +38,7 @@ open it from Applications → Utilities → Terminal. Copy each line into it and
 4. **Download the project** into your home folder:
 
    ```bash
-   gh repo clone <owner>/agentic-strategic-asset-allocation ~/agentic-saa
+   gh repo clone agentic-strategic-asset-allocation/agentic-strategic-asset-allocation ~/agentic-saa
    cd ~/agentic-saa && uv run saa-data build-history
    ```
 
