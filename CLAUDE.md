@@ -59,6 +59,8 @@ uv run saa-backtest regimes|sensitivity ...  # regime stress test | policy-setti
 uv run saa-backtest compare --name <n> --runs <run> <run>  # run-to-run variation (decision 72)
 uv run saa-showcase [export]              # the one demonstration surface (decisions 78, 80)
 uv run saa-showcase backfill               # save the CIO's blends for runs made before decision 82
+# the website is GitHub Pages, built by .github/workflows/site.yml; publish from the Showcase's
+# "Runs on the website" panel (decision 85, docs/publishing.md)
 # it hides --no-llm runs unless --all-runs; names: config/run_names.yaml (decision 79)
 uv run saa-contracts                      # regenerate schemas/ after changing a contract
 ```

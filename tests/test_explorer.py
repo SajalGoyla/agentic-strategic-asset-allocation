@@ -195,3 +195,51 @@ def test_a_recorded_figure_check_is_shown_as_recorded():
         i["text"][s["start"] : s["end"]] for i in items for s in i["spans"] if not s["supported"]
     ]
     assert [m.split()[0] for m in missed] == ["1.5"]
+
+
+def test_the_published_history_never_reads_or_carries_licensed_data(monkeypatch):
+    """Decision 84: the page's asset histories are the public build, on any machine."""
+    import pandas as pd
+
+    from saa.config import load_config
+    from saa.data import history
+    from saa.explorer.bundle import public_asset_returns
+
+    class Lake:
+        read = []
+
+        def load_catalog(self):
+            return {"datasets": {}}
+
+        def has_dataset(self, name):
+            return True
+
+        def read_dataset(self, name):
+            self.read.append(name)
+            return pd.DataFrame()
+
+    seen = {}
+
+    def fake_asset(asset, inputs, config, cutoff, notes):
+        seen.update(inputs)
+        frame = pd.DataFrame(
+            {"date": [pd.Timestamp("2020-01-31")], "asset_id": [asset.id], "ret": [0.01]}
+        )
+        return frame.assign(source="SPY"), []
+
+    monkeypatch.setattr(history, "_asset_history", fake_asset)
+    monkeypatch.setattr("saa.explorer.bundle._PUBLIC_HISTORY", {})
+    store = type("S", (), {"lake": Lake()})()
+    wide = public_asset_returns(load_config(), store)
+    assert len(wide.columns) == 18
+    assert not any(n.startswith("wrds/") for n in Lake.read)
+    assert all(seen[n] is None for n in seen if n.startswith("wrds/"))
+
+    def licensed(asset, inputs, config, cutoff, notes):
+        frame, links = fake_asset(asset, inputs, config, cutoff, notes)
+        return frame.assign(source="crsp:mcti[b2ret]"), links
+
+    monkeypatch.setattr(history, "_asset_history", licensed)
+    monkeypatch.setattr("saa.explorer.bundle._PUBLIC_HISTORY", {})
+    with pytest.raises(RuntimeError, match="licensed"):
+        public_asset_returns(load_config(), store)

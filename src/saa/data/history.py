@@ -253,11 +253,27 @@ def _asset_history(
 
 
 def build_history(
-    config: Config, lake: DataLake, today: pd.Timestamp | None = None
+    config: Config,
+    lake: DataLake,
+    today: pd.Timestamp | None = None,
+    *,
+    public_only: bool = False,
 ) -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
-    """Return (monthly returns, link diagnostics, notes) for every asset in the universe."""
+    """Return (monthly returns, link diagnostics, notes) for every asset in the universe.
+
+    ``public_only`` leaves out the licensed inputs even where this machine has them, so the
+    result is the history a clone without WRDS builds: the version that may be published
+    (decision 84). The pipeline itself always uses everything it has.
+    """
+    from saa.data.lake import local_only
+
     cutoff = last_complete_month_end(today)
-    inputs = {name: lake.read_dataset(name) if lake.has_dataset(name) else None for name in _INPUTS}
+    inputs = {
+        name: lake.read_dataset(name)
+        if lake.has_dataset(name) and not (public_only and local_only(name))
+        else None
+        for name in _INPUTS
+    }
     notes: list[str] = []
     returns, links = [], []
     for asset in config.universe.assets:
