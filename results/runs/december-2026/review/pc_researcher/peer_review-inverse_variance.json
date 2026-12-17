@@ -1,0 +1,189 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-pc-researcher",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:08:48.202378Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/inverse_variance/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/inverse_variance/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3938,
+        "output_tokens": 5148,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0600368,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 604956627
+  },
+  "body": {
+    "reviewer_agent_id": "pc_researcher",
+    "reviewer_category": "pc_researcher",
+    "reviewed_agent_id": "inverse_variance",
+    "reviewed_category": "heuristic",
+    "kind": "inter_category",
+    "strengths": [
+      "The proposal is candid about what the method is. It states the 1/σ² rule, says the concentration in Treasuries and credit follows from low volatility and is not a view, and does not defend the portfolio as an alpha source.",
+      "The weights follow from the stated method. I checked the arithmetic: the implied benchmark is 60/30/10, the active equity (-43%) and fixed-income (+36%) figures reconcile, credit is about 41%, and the Herfindahl of 0.107 matches the weights.",
+      "Return forecasts never enter the weights, so CMA error cannot reach them. That is a real, if narrow, form of robustness, and the weights are reproducible and auditable.",
+      "The proposal discloses the decision-61 universe restriction (no cash or short Treasuries) and says the zero weights there are not a view on cash. This stops a reader from mistaking a design choice for a market view.",
+      "The IPS volatility breach is reported plainly, and the proposal does not pretend a tuning parameter can fix it. It also offers a usable role for the portfolio: a low-risk anchor that can be blended up toward the band.",
+      "Ex-ante volatility (6.94%) and backtest volatility (6.96%) agree closely, so the covariance used for reporting is not obviously misstated."
+    ],
+    "weaknesses": [
+      "The premise is stronger than the proposal admits. Inverse-variance weights are the minimum-variance solution only if assets are uncorrelated and expected returns are equal. That means intermediate Treasuries and EM debt must be expected to return the same as US equities. The method contains no view on expected returns, but that is not the same as assuming returns are unknowable. The portfolio effectively holds an equal-return view that the regime does not support.",
+      "Ignoring correlations is the central structural problem. Credit (HY, IG, international corporates, USD EM debt) is about 41% of the book and behaves as one spread factor, and rates add a second. Sixteen holdings and 11.8 effective assets overstate diversification. The method also depends on how the universe is cut: splitting a cluster into more lines raises that cluster's total weight.",
+      "The late-cycle argument cuts against the method. Late cycle often brings compressed spreads and low realised volatility in credit, and 1/σ² then assigns those sleeves their largest weights just before spread-widening. Weights based on trailing volatility are procyclical, and low volatility is not the same as low risk.",
+      "The portfolio is not truly view-free. Left unconstrained, the method puts 76–98% in cash and short Treasuries, which shows its output is highly sensitive to what the universe contains. Removing cash by decision is a discretionary override that determines the final shape, so the 'by construction' robustness claim is weaker than stated.",
+      "Headroom is thin on the limits that matter. The backtest drawdown of -21.68% is about 3.3 points from the -25% limit, which is large for a 6.9%-volatility portfolio (roughly 3x volatility) and points to credit and duration moving together in stress. Tracking error of 5.41% is only about 0.6 points from the 6% budget. Because of this, blending toward the volatility band may breach those limits.",
+      "The volatility floor breach means the portfolio sits below the mandated risk level. With only about 17% in equity, realised return is likely to fall short of what the IPS band implies. Blending up is not trivial: the blend partner determines whether the drawdown and tracking-error limits survive.",
+      "The volatility agreement (6.94% vs 6.96%) is partly mechanical if the covariance was estimated on the same 1993–2026 sample used for the backtest. It confirms internal consistency, not out-of-sample stability, and both figures are tied to a falling-rate, negative stock-bond-correlation era.",
+      "Unhedged currency exposure in intl_sovereigns and intl_corporates (about 20% together) is not addressed, and it adds FX volatility that a diagonal-variance rule treats as ordinary asset variance."
+    ],
+    "technical_errors": [
+      "The stated key assumption is mis-specified. The notes say the method assumes 'returns per unit of variance are roughly similar across assets'. If μᵢ/σᵢ² were constant, the diagonal max-Sharpe weights (∝ μᵢ/σᵢ²) would be equal weights, not inverse variance. Inverse variance is optimal under equal expected returns (and zero correlations), a different and stronger assumption. The risk of misstating it is that it hides how implausible the implied belief is.",
+      "Equity is described as 'about 18%' of the portfolio. The table sums to 16.9% (the CRO's figure of about 17% is right). This is minor, but it understates the gap to the 60% benchmark equity weight and does not match the weights shown.",
+      "The statement that the method has 'no genuine parameter to tune' sits uneasily with citing an exponent k=0.106 that reaches 8% volatility. This is a presentation inconsistency, not a calculation error: the method has a tuning dimension, but using it would change the method into something else."
+    ],
+    "score": 0.5,
+    "rationale": "I judged the proposal on its own premise. The execution looks sound and the self-description is honest: the weights reconcile with the stated rule, the concentration is explained, and the proposal does not claim more than it delivers. As a CMA-free anchor it is useful, and a ratified-IPS volatility breach does not disqualify it, because the CIO can blend it up to the band. The score is held at the midpoint for three reasons. First, the premise is implausible: the implied equal expected returns and zero correlations are not a neutral stance, and the method's treatment of cash shows it is sensitive to universe design. Second, the regime argues against it, because late-cycle compressed spreads and low volatility lead a volatility-based rule to overweight credit. Third, the headroom on the drawdown and tracking-error limits is thin, so blending up may not fix the portfolio without breaching those limits. The one outright error is the mis-stated assumption (equal returns, not equal return per unit of variance), together with the equity-share discrepancy. A reader should treat this as a rates-and-credit book with an equity sleeve of about 17% and a concentrated spread-and-duration factor profile, not as a diversified 16-asset portfolio."
+  }
+}

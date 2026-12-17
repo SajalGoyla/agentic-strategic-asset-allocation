@@ -1,0 +1,159 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "vote",
+    "agent": "vote-volatility-targeting",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:09:45.690303Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 326,
+        "output_tokens": 1596,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.049922,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "volatility_targeting",
+    "top_five": [
+      "cvar_minimization",
+      "risk_parity",
+      "black_litterman",
+      "inverse_volatility",
+      "tail_risk_parity"
+    ],
+    "bottom_flag": "market_cap_weight",
+    "rationale": "IPS status: ratified, per the instruction header. Ranking is driven by ratified-IPS fit, drawdown, and the late-cycle preference for covariance-based methods over return forecasts. 1) cvar_minimization has no hard breaches, the second-best backtest Sharpe among compliant names (0.72), a -19.6% drawdown and CRO risk of 0.41. It reads no CMAs. Its main weakness is its reliance on a stable stock-bond and gold hedge, plus about 20 tail observations. Both are real but are reviewer-identified fragilities, not errors. 2) risk_parity is covariance-driven with equal risk contributions. Its only breach is volatility, at 7.56% against an 8% floor, and that is a mild miss. Its -20.3% drawdown and 0.41 CRO risk are among the best. The review's point that it implies equal Sharpe ratios across sleeves is fair, but it is less exposed than a forecast-driven method. 3) black_litterman has no breaches and the highest return among compliant names, but its -23.2% drawdown is close to the limit and it depends on the CMAs. I rank it third as the return-optimised family representative, which also helps meet the family-spread requirement. 4) inverse_volatility has no breaches, a clean execution check, and 14.8 effective N. Reviewers noted that its 61% duration-and-spread cluster is a risk concentration, so I place it below the covariance-aware names. 5) tail_risk_parity is a drawdown-aware, covariance-style method (-20.9% drawdown, 0.42 CRO). Its only breach is a small volatility shortfall. A reviewer found its prose understates bonds (57% against 62.4%), which is a minor error. Versus my fifth pick, my first choice has no breach, a higher backtest Sharpe (0.72 against 0.54) and a lower drawdown. That is why cvar_minimization beats tail_risk_parity. Flag: market_cap_weight has a -40.9% backtest drawdown against a -25% limit, a CRO risk of 0.79 (the worst in the field), and about 66% in US equity. Reviewers also found a double-counting proxy flaw and an overstated 'no forecast' claim. The CIO should not lean on it. I did not flag the adversarial diversifier. Its three hard breaches make it a poor core holding, but it is not as dangerous as market_cap_weight and it may still be useful as an ensemble diversifier."
+  }
+}

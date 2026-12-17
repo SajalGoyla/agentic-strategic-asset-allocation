@@ -1,0 +1,31 @@
+# CMA — short_treasuries
+
+**Expected return:** 4.65% (3y, nominal, arithmetic)  
+**Volatility:** 1.69%  
+**Confidence:** medium_high  
+**Selection:** custom_blend — bl_equilibrium 15%, yield_building_block 85%  
+**Candidate range:** 4.28% to 5.13% (tight); -0.08pp vs. the auto-blend  
+**Regime:** late_cycle
+
+## Candidates
+
+| method | estimate % | confidence | components | rationale |
+|---|---|---|---|---|
+| `historical_erp` | 5.13 | 0.30 | risk_free_pct +4.28, excess_return_pct +0.85, months +443.00 | +0.85% mean excess return over T-bills across 443 months since 1990-01, plus the 4.28% T-bill yield. |
+| `regime_adjusted` | 5.04 | 0.25 | risk_free_pct +4.28, regime_excess_return_pct +0.79, unconditional_excess_return_pct +0.68, regime_months +155.00, credibility_weight +0.72 | After the 155 past months labelled expansion, excess returns over the next 3 years averaged +0.79% a year (all months +0.68%); credibility weight 0.72, plus 4.28% T-bill. |
+| `bl_equilibrium` | 4.28 | 0.40 | risk_free_pct +4.28, implied_excess_return_pct -0.00, market_weight_pct +1.70, risk_aversion +2.50 | Equilibrium excess return -0.00% at a 1.7% market weight and risk aversion 2.50, plus 4.28% T-bill. Weights are ETF sizes (fund snapshot AUM, 2026-12-17), a proxy for asset-class size. |
+| `inverse_gordon` | – | – | – | unavailable: not applicable to fixed_income |
+| `implied_erp_cape` | – | – | – | unavailable: not applicable to fixed_income |
+| `survey_consensus` | – | – | – | unavailable: no public consensus forecast for this asset; the judge may use the macro agent's view instead (the paper's alternative) |
+| `yield_building_block` | 4.71 | 0.80 | yield_pct +4.70, credit_loss_pct -0.00, variance_addback_pct +0.01 | 4.70% starting yield - 0.00% expected credit loss + 0.01% variance add-back (mean of DGS1, DGS2, DGS3). |
+| `auto_blend` | 4.73 | 0.54 | weight:historical_erp +0.17, weight:regime_adjusted +0.14, weight:bl_equilibrium +0.23, weight:yield_building_block +0.46 | Confidence-weighted average of 4 methods: historical_erp 17%, regime_adjusted 14%, bl_equilibrium 23%, yield_building_block 46%. |
+
+## Judgment
+
+**Regime logic.** Stage 1 reads late-cycle with restrictive policy (monetary_policy -0.32) and a 25-35% recession probability. For a 1-3 year Treasury sleeve, the risk in that regime is reinvestment, not price (Key consideration 5). If the Fed cuts within the 3-year horizon, maturing paper rolls into lower yields. The short-duration price gain only partly offsets this, because duration (~1.9y) is shorter than the horizon. That argues for shading slightly below the starting yield, not above it. The regime_adjusted candidate (5.04) conditions on past 'expansion' months, while stage 1 calls today late-cycle. Its label does not match the macro view, so I gave it zero weight. Its 0.79% regime excess also comes mostly from 1990-2021 easing cycles. Exhibit 4's late-cycle tilt toward valuation methods maps, for a bond, onto the yield building block.
+
+**Valuation context.** The valuation lens for this asset is the yield level, and carry is almost the whole return (Key consideration 1). The 4.70% mean of DGS1/DGS2/DGS3 sits well above the 4.28% T-bill, so the front of the curve slopes upward from bills. Roll-down is therefore modestly positive rather than negative (Key consideration 4). That roll is not large enough to justify going above the yield given the reinvestment risk. historical_erp (5.13) carries a 0.85% excess return earned during the 1990-2026 secular fall in yields. That capital gain cannot repeat from a starting point where yields are in the upper part of their recent range, so I gave it zero weight. bl_equilibrium (4.28) shows ~0 implied excess. That is a CAPM artifact: the asset hedges an equity-heavy ETF market portfolio. It is not a valuation view, but as a floor it captures the reinvestment and cash-substitute argument, so it gets a small weight.
+
+**Signal alignment.** The signals broadly confirm a carry-dominated estimate near the starting yield. yield_level (+0.71) is the strongest signal and the one that matters most for bonds: starting yields are high against their own history. mean_reversion (-0.49) reflects the strong 3-year run (3.79% a year against 1.77% over 10 years) as yields stabilised. It warns against extrapolating price gains, which supports excluding historical_erp rather than lowering the estimate below the yield. Momentum and trend are near zero, and the macro alignment signals are all within ±0.03, consistent with a low-beta asset. regime_fit (-0.22) uses the expansion label, so I discount it for the same reason as regime_adjusted. The composite of +0.22 is consistent with a return close to, and slightly below, the 4.71% yield-based figure.
+
+**Rationale.** For a fixed-income asset at a horizon near its duration, yield_building_block is the strongest single candidate (confidence 0.80), and I anchor on it at 85% weight. The remaining 15% goes to bl_equilibrium (4.28%, the T-bill rate). That is a deliberate, small hedge for the reinvestment risk created by a restrictive, late-cycle Fed that may cut within the horizon. The weighted result is 4.65% (0.85 x 4.71 + 0.15 x 4.28 = 4.6455), inside [4.28, 5.13] and 8bp below the auto-blend. I excluded historical_erp and regime_adjusted. The first embeds a non-repeatable 1990-2026 yield decline; the second conditions on an 'expansion' label that conflicts with stage 1's late-cycle call. No credit loss applies to Treasuries, so the zero credit-loss component is correct. Flags for downstream agents follow. (1) Sharpe: at 4.65% against a 4.28% bill and 1.69% volatility, the ex-ante Sharpe is about 0.22. The asset file cites about 0.52 on its own inputs, the highest in the universe. Either way, a tiny premium divided by very low volatility ranks high, and return-optimised PC methods will crowd into this sleeve. That is arithmetic, not a high-conviction view. (2) This is a near-substitute for cash, with high correlation and little independent diversification. Large weights in both are effectively one position. The governing IPS (config/ips.yaml) is ratified. Confidence is medium-high: carry makes this one of the most reliable CMAs in the universe, and the main uncertainty is the path of short rates.

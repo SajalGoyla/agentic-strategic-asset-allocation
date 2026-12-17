@@ -1,0 +1,185 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-volatility-targeting",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:08:48.185888Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/inverse_variance/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/inverse_variance/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3931,
+        "output_tokens": 4901,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0575528,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 604956627
+  },
+  "body": {
+    "reviewer_agent_id": "volatility_targeting",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "inverse_variance",
+    "reviewed_category": "heuristic",
+    "kind": "intra_category",
+    "strengths": [
+      "The estimator is applied correctly. The weights sum to 100.0%, the stated Herfindahl of 0.107 reproduces from the table (sum of squares about 0.1069), and the weight ratios imply plausible volatility ratios. Intermediate vs long Treasuries implies a volatility ratio of about 1.9, and IG credit vs US large cap about 2. Nothing indicates a degenerate or mis-scaled volatility input.",
+      "The concentration in Treasuries and credit is what 1/σ² should do with a low-volatility bond block. The proposal identifies it as the rule rather than a view. Because only the diagonal enters, the weights are reproducible and auditable, and the CMAs cannot leak in.",
+      "The treatment of cash and short Treasuries is disclosed (decision 61). Renormalising 1/σ² over a restricted universe leaves relative weights unchanged, so the exclusion is internally consistent. The proposal warns readers not to infer a view on cash from the zero weight.",
+      "Ex-ante volatility of 6.94% and backtest volatility of 6.96% agree almost exactly, so the covariance diagonal is credible. The active weights reconcile with a 60/40 benchmark: equity -43.1, fixed income +36.2.",
+      "The IPS breach is reported plainly. The proposal states that volatility is a level problem the method cannot fix from within, and says how the CIO might use it as a blend component. It does not hide the breach or tune the method to disguise it."
+    ],
+    "weaknesses": [
+      "The diversification claim is overstated. Effective N of 11.8 is a weight-space measure, but the risk is concentrated in two factors, rates and credit spread. About 40.6% sits in HY, IG, international corporates and EM debt, which are highly correlated. Intermediate Treasuries is also the largest single position at 19.2%. Ignoring correlations is what lets four correlated credit lines each take a large weight. The effect bites in a late-cycle credit sell-off or a rates-up inflation shock.",
+      "The block-level allocation depends on how the universe is sliced. Credit has four lines, government bonds three and equity six, and the diagonal-only rule counts each line separately. Splitting or merging sleeves would change aggregate exposures, and the proposal does not acknowledge this.",
+      "The 'low-risk anchor' framing sits uneasily with the CRO's numbers. A maximum drawdown of -21.68% from about 7% volatility uses most of the -25% limit, and the tracking error of 5.41% sits against a 6% budget. The portfolio is low in volatility but not low in tail risk, and the CRO notes the drawdown is probably a floor given the falling-rate sample. Blending it up toward the 8% band would add equity-like risk on top of a book that already carries equity-like credit risk.",
+      "The volatility breach is a hard-limit miss on the floor (6.94% vs 8%). The argument that the CIO can blend it up to the band is plausible but unverified. The proposal offers no evidence of what blend partners or weights would reach 8% while staying inside the drawdown and tracking-error limits.",
+      "The case rests on the assumption that μ/σ² is roughly constant across assets. Nothing in the proposal tests this. The 0.36 Sharpe sits well below what the weights imply for the high-weight sleeves if CMAs are informative, and the proposal admits it is invalidated in that case."
+    ],
+    "technical_errors": [
+      "The note on the exponent k is directionally wrong. Inverse variance is k=2 in weights ∝ 1/σ^k, and moving toward equal weight, and therefore toward 8% volatility, means lowering k to about 0.106, not raising it. The conclusion that the method becomes near equal weight is fine, but the stated direction is wrong.",
+      "The denominators are inconsistent. The method was run on 16 investable assets after cash and short Treasuries were excluded, yet the header says 'effective number 11.8 of 18' and '16 of 18 held'. All 16 investable assets are held. The right comparison is 11.8 of 16, and the 18 overstates how much of the universe was left unheld.",
+      "The notes say equity is 'about 18%', but the weight table gives 16.9% for the six equity lines (about 19% with REITs). The CRO's 17% is the correct figure. This is a minor numeric inconsistency."
+    ],
+    "score": 0.6,
+    "rationale": "As an execution of inverse variance, this is sound. The weights sum correctly, the Herfindahl reproduces, the volatility ordering of the weights is plausible, and the backtest volatility agrees with the ex-ante figure, so I find no degenerate input. The concentration in Treasuries and credit is the 1/σ² rule working on a low-volatility bond block. Its quality is held back by the framing around the execution. The diversification claim relies on weight-space effective N, which hides the rates-and-credit factor concentration. The block-level weights depend on how many lines each asset class has. The 'low-risk anchor' label is at odds with a -21.7% drawdown and 5.41% tracking error against a 6% budget. The proposal's own plan of blending up to the band is untested. There are also small errors: the direction of the k adjustment, the 18-vs-16 denominators, and the equity share. The hard volatility breach is a level problem rather than a flaw in the method, and it does not disqualify the candidate. Taken together I rate it as a competently executed, transparent but limited proposal whose main value is as a CMA-free blend component, not a standalone recommendation."
+  }
+}

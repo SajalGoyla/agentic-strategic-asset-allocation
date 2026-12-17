@@ -1,0 +1,195 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "pc_proposal",
+    "agent": "revise-inverse-volatility",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:10:52.740118Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "vote_tally",
+        "path": "review/vote_tally.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/inverse_volatility/pc_proposal.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 5570,
+        "output_tokens": 4372,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.12045,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "inverse_volatility",
+    "method": "Inverse volatility",
+    "category": "heuristic",
+    "weights": {
+      "us_large_cap": 0.057029676026649344,
+      "us_small_cap": 0.043265175105458416,
+      "us_value": 0.056768380347336354,
+      "us_growth": 0.049629286367269675,
+      "intl_developed": 0.05265282130065559,
+      "emerging_markets": 0.037983182693448164,
+      "intermediate_treasuries": 0.13024338394861004,
+      "long_treasuries": 0.0676655299979487,
+      "ig_corporates": 0.11799912616277376,
+      "intl_sovereigns": 0.09965365173676836,
+      "intl_corporates": 0.09177197799766741,
+      "usd_em_debt": 0.060237171869749626,
+      "reits": 0.044363099482156505,
+      "gold": 0.04692701224961464,
+      "commodities": 0.043810524713893434
+    },
+    "expected_return_pct": 6.724174121194612,
+    "expected_volatility_pct": 8.179252289113107,
+    "sharpe_ratio": 0.36973723444377693,
+    "effective_n": 13.836039958665792,
+    "ex_ante_tracking_error_pct": 4.574349961907252,
+    "ips_compliance": {
+      "compliant": true,
+      "violations": [],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "Revised case: inverse volatility over the risky-asset universe, excluding cash and short Treasuries (decision 61) and now also excluding high-yield corporates. Governing policy is config/ips.yaml, which is ratified.\n\nThe method is unchanged. Weights are proportional to 1/σ, never read the CMAs, and carry almost no return-forecast error. That independence from the return forecasts is the method's contribution to the ensemble in a late-cycle regime.\n\nBoth reviewers and the CRO converged on one fixable input problem. HY's volatility is measured mostly in calm periods and understates its stress behaviour, so 1/σ gave a fat-tailed, equity-correlated credit asset a 9.1% risk budget it does not earn. Excluding it is the narrow remedy for an untrustworthy estimate. I made no wider change: no shrink, which would alter the method's character and could move cash-like weight unpredictably, and no cap, which would clip the intermediate-Treasury hedge.\n\nI expect the revised portfolio to have a somewhat smaller rates-and-spread cluster (about 57%) and slightly less credit-tail exposure in a 2008-type episode. The CRO will re-measure it. I do not claim the change cures the cluster, the roughly 2-point drawdown headroom, or the volatility sitting near the 8% floor. These are limits of a correlation-blind method, and the CIO should weigh them when combining proposals, especially against other candidates heavy in rates and spread.\n\nI also correct my presentation:\n- Effective N should be read against the investable universe (originally 16, now 15), not 18.\n- 'Almost none' replaces 'none' for CMA error reaching the weights.\n- The roughly 33-point equity underweight is a real exposure without a forecast behind it, not an absence of view.",
+    "revision_of": "pc/inverse_volatility/pc_proposal.json",
+    "notes": "Revision: excluded hy_corporates; one-way turnover 9.1%. Responses to reviews -- black_litterman: I accept the central point. Inverse volatility cannot see correlation, so about 61% of the weight sits in one rates-and-spread cluster. The 14.8 effective assets measure weight dispersion, not risk dispersion, and the CRO's 0.91 drawdown component is where that shows.\n\nI also accept the specific charge about HY. Its calm-period volatility understates how it behaves in stress, so the method gives it more risk budget than its tail justifies. That is an untrustworthy input, which is exactly the case for the exclude lever. I have therefore excluded hy_corporates and let the method re-weight the remaining 15 risky assets by 1/σ.\n\nThis removes the most equity-correlated, fat-tailed credit holding, and the one I had already conceded sat badly in a defensive method. It reduces the cluster to roughly 57% rather than curing it. I did not also exclude EM debt. At 5.5% it is smaller, and removing both would push the re-weighting further toward equities with no clear drawdown gain. I did not use a weight cap, because the largest positions are intermediate Treasuries and IG. Clipping intermediate Treasuries would remove the main equity-drawdown hedge.\n\nOn the volatility floor: agreed, the 2 bp margin is fragile and the method has no internal parameter to repair it. Removing an equity-correlated asset and scaling up the rest could move volatility either way. The CRO re-measures the revised portfolio, and the IPS binds on the CIO's combined recommendation.\n\nOn compliance resting on the universe restriction: accepted and already disclosed. This is inverse volatility over a risky-asset universe (decision 61), not pure inverse volatility.\n\nOn 'no view': I accept the correction. The 33-point equity underweight is a real exposure the CIO holds. It is not based on a return forecast, but it is not neutral, and I withdraw the 'no view' wording.\n\nOn the two Sharpe figures: agreed, they are on different bases. Neither validates the equal-Sharpe premise, and I make no claim that they do. You reported no technical errors. market_cap_weight: I accept the technical error. Cash and short Treasuries are zero by construction, so the investable universe was 16, not 18. The original effective-N should have read 14.8 of 16 (about 92% of maximum). After excluding HY, the investable universe is 15, and the revised effective-N should be read against 15. The error is in presentation only and did not affect the weights.\n\nI accept both narrative corrections:\n- 'Away from commodities' meant within the portfolio, relative to bonds. Against the benchmark, commodities at about 4% is an overweight, and real assets are +12.3 points.\n- 'None of the CMA estimation error' should read 'almost none'. The volatility diagonal is itself estimated and shrunk, so some estimation error does reach the weights.\n\nOn substance, I accepted your HY point and excluded hy_corporates, for the reasons given to black_litterman. Its volatility understates its stress behaviour, so 1/σ over-allocates to it. The CVaR/VaR gap is consistent with that.\n\nThe credit/duration cluster, the thin drawdown headroom and the near-floor volatility remain limits of the method. I state them as such rather than claim the revision fixes them. I also withdraw the comparison with what a return-aware method 'could reach', since it is an untested hypothetical.",
+    "tuning": null
+  }
+}

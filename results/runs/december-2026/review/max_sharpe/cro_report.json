@@ -1,0 +1,204 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cro_report",
+    "agent": "cro",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:04:40.979907Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 2290,
+        "output_tokens": 1872,
+        "cache_read_tokens": 4116,
+        "cost_usd": 0.0241232,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "portfolio_agent_id": "max_sharpe",
+    "method": "Maximum Sharpe ratio",
+    "category": "return_optimized",
+    "ex_ante_volatility_pct": 8.000632422049966,
+    "backtest_volatility_pct": 7.8950583381391,
+    "var_95_pct": 3.178164527100829,
+    "cvar_95_pct": 4.860317372488318,
+    "max_drawdown_pct": -26.627465105493076,
+    "backtest_sharpe": 0.6528691621239535,
+    "ex_ante_tracking_error_pct": 4.055672108928513,
+    "backtest_months": 402,
+    "effective_n": 3.067077343865353,
+    "concentration_hhi": 0.3728848097879892,
+    "factor_tilts": {
+      "active_cash": 0.0,
+      "active_equity": -0.0834837824426915,
+      "active_fixed_income": 0.04710770822076149,
+      "active_real_assets": 0.03637607422193011,
+      "benchmark_beta": 0.7913367581664197
+    },
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.max_drawdown",
+          "severity": "hard",
+          "message": "maximum drawdown -26.63% breaches the -25.0% limit",
+          "observed": -26.627465105493076,
+          "limit": -25.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": []
+    },
+    "risk_score": 0.48550473081300627,
+    "risk_score_components": {
+      "volatility": 0.00015810551249151317,
+      "concentration": 0.33599568095198856,
+      "drawdown": 1.0,
+      "tail": 0.5577742952883182,
+      "tracking_error": 0.6759453514880854
+    },
+    "judgment": {
+      "key_risks": [
+        "us_value at 51.7% is the dominant exposure. Its drawdown (2000-02 growth-to-value rotation aside, 2008 and 2020 hit value hard) is what produces the -26.63% maximum drawdown. Everything else in the book is ballast for this one sleeve.",
+        "Equity/duration correlation regime: long_treasuries (17.4%) is the main hedge for us_value in deflationary shocks, but in an inflation-driven selloff stocks and long bonds fall together. The panel from 1993 has little of that, so the hedge is credited more than it may deserve.",
+        "Estimation error in the us_value CMA: the position size depends on a small judged return gap to other equity assets, so a modest error moves the portfolio a long way.",
+        "Tracking error: 4.06% from a 4-asset book against a diversified benchmark, with -8.3% active equity and no growth, international or credit exposure. Benchmark-relative risk comes from the style and sleeve choice, not from the overall equity level.",
+        "Duration risk: 17.4% in long_treasuries adds rate sensitivity, and gold at 3.6% is too small to hedge anything."
+      ],
+      "concentration_assessment": "This is the method working as designed, and it is also its known weakness. A return-seeking optimiser on 18 assets will pile into the asset with the best judged return per unit of risk and fill the rest with low-variance ballast (short_treasuries, long_treasuries). It is not a near-singular covariance artefact: the structure is one equity sleeve plus two Treasury sleeves, which is economically legible. But an effective N of 3.1 means the result rests on a few CMA differences, chiefly us_value against other equity. Concentration is therefore a statement about forecast fragility rather than diversification failure. Tuning risk aversion only scales along the same frontier, so it does not diversify the bet. The portfolio carries the full estimation error of its inputs.",
+      "tail_risk_assessment": "The tail is the binding feature. The backtest drawdown of -26.63% is past the IPS limit, and the CVaR is materially worse than the VaR, which indicates a fat left tail from the equity sleeve. The backtest covers 2000-02, 2008 and 2020, so equity crash episodes are represented. Two things are understated. First, the 1993 start omits 1970s-style inflation, when long_treasuries lost heavily in real terms and stocks fell alongside them. This portfolio holds 17.4% in long_treasuries as its equity offset, so the offset is credited with a diversification benefit the full history may not support. Second, gold at 3.6% looks like a tail hedge but is too small to matter. Value equity's 2008 behaviour, with financials heavy, drives the drawdown, and the 1993-2026 window includes a long bond bull market that flatters the Treasury ballast. I would treat the stated tail as a floor, not a central estimate.",
+      "ips_assessment": "One hard violation: objectives.max_drawdown, with -26.63% against the -25.0% limit, a breach of about 1.6 points. The IPS is ratified, so this is a binding policy limit on the CIO's final portfolio, though it does not disqualify this proposal. For this candidate it means the volatility band is met while the loss-path limit is not. The portfolio passes ex-ante volatility (8.00%, right at the floor), tracking error and return tests, but its realised worst episode is worse than the board tolerates. The proposer said the drawdown check was left to the CRO, and it fails. The breach is modest, so a small shift of equity into ballast or diversifiers would likely cure it, but that is a point about the size of the gap, not a recommendation. Also, 8.00% volatility sits right on the floor, so any change that lowers risk could move the portfolio out of the band on the other side.",
+      "commentary": "The binding risk is drawdown, not volatility. Volatility scores 0 because the portfolio sits at the IPS floor, yet the drawdown component is at its maximum of 1.00 because the realised path breached the limit. A reader looking only at 8% volatility would see a low-risk book. The drawdown shows that most of the risk is in one equity sleeve, and that volatility measured over the whole history understates the loss in the bad episodes. The next largest contributors to the score are tracking error (0.68) and tail (0.56), which come from the same source: a 51.7% value-equity position against a diversified benchmark.\n\nEx-ante and backtest volatility agree closely (8.00% against 7.90%), so the covariance estimate is not contradicted by the realised path, and there is no sign of a poorly estimated matrix. For the average month I would trust either figure. For the tail I would trust the backtest drawdown and CVaR over the volatility figures, since the volatility is a symmetric measure and the risk here is a left-tail one. Even the backtest is probably a best case, given that the panel omits an inflationary regime in which both the equity sleeve and the long-Treasury hedge could fall together. That matters more in a late-cycle regime.\n\nThe proposer's own caveat is right: the Sharpe of 0.65 in the backtest and the 0.48 in the proposal come from the same CMAs that set the weights, so they should be read as optimistic. The concentration risk is real, but it is the cost of using return forecasts, not a flaw in the covariance matrix. The composite score of 0.49 reflects moderate overall risk made up of one extreme component (drawdown) and one zero (volatility). I would not read it as a middle-of-the-road portfolio. IPS standing: ratified, so the drawdown limit is a binding policy for the final portfolio."
+    }
+  }
+}

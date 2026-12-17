@@ -1,0 +1,159 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "vote",
+    "agent": "vote-market-cap-weight",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:09:45.685391Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 326,
+        "output_tokens": 1639,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.050352,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "market_cap_weight",
+    "top_five": [
+      "cvar_minimization",
+      "risk_parity",
+      "inverse_volatility",
+      "tail_risk_parity",
+      "black_litterman"
+    ],
+    "bottom_flag": "max_sharpe",
+    "rationale": "IPS status: ratified, as given in the prompt. My own portfolio (market-cap weight) breaches the drawdown limit at -40.9%, so I rank on risk structure and compliance, not on closeness to my method. First, cvar_minimization: no hard IPS breach, backtest drawdown of -19.6%, the best backtest Sharpe in the field at 0.72, and it reads no CMAs. That fits the late-cycle finding that covariance-based methods beat return-forecast methods. Its reviewers' main weakness is a thin tail sample (~20 observations) and reliance on the stock-bond hedge, but that is a manageable caveat. Second, risk_parity: the ERC execution checks out (HHI 0.079, effective N 14.3) and drawdown is -20.3%. Its only breach is volatility, at 7.56% against the 8% floor. That is a soft miss the CIO can fix by scaling, and the 'equal Sharpe' assumption it implies is disclosed. Third, inverse_volatility: no breaches, effective N of 14.8, -22.9% drawdown, and a candid proposal. Its weakness is that about 61% of the weight sits in one duration-and-spread cluster. Fourth, tail_risk_parity: it applies its method as designed and has a -20.9% drawdown. It carries a volatility breach and a self-misstatement (57% vs 62% in bonds), but it adds a downside-aware view different from variance-based ones. Fifth, black_litterman: no breach and it adds the only return-informed view that complies. Its -23.2% drawdown, 48% Treasury bet and dependence on judged CMAs make it weaker than the first choice. First beats fifth because cvar_minimization gets a better drawdown (-19.6% vs -23.2%) and better backtest Sharpe (0.72 vs 0.68) with no forecast dependence. Black-Litterman's whole result rests on a duration view that a late-cycle inflation shock could break. Bottom flag is max_sharpe: it is 51.7% in a single sleeve (us_value) with an effective N of 3.1, and it breaches the drawdown limit (-26.6%). By its own invalidation list the case fails. Black-Litterman and the maximum-diversification reviewers also note that it is mislabelled, as a utility solution at a forced gamma, not the true tangency portfolio. The CIO should not lean on it. I did not flag adversarial_diversifier, since its orthogonality has ensemble value even with its IPS breaches."
+  }
+}

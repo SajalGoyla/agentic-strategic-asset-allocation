@@ -1,0 +1,92 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:00:52.587541Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/reits/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/reits/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/reits/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3937,
+        "output_tokens": 2519,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0689516,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/reits/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "reits",
+    "horizon_years": 3,
+    "expected_return_pct": 9.1,
+    "volatility_pct": 18.9567,
+    "method_range": [
+      7.7438,
+      12.3051
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "historical_erp",
+          "weight": 0.15
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.15
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.3
+        },
+        {
+          "method": "inverse_gordon",
+          "weight": 0.4
+        },
+        {
+          "method": "implied_erp_cape",
+          "weight": 0.0
+        }
+      ],
+      "expected_return_pct": 9.1,
+      "confidence": "medium",
+      "dispersion": "moderate",
+      "regime_logic": "Stage 1 calls late-cycle with restrictive policy (monetary_policy -0.32), stagflation risk and a 25-35% recession probability, at only medium confidence (0.40). Exhibit 4 tilts late-cycle judgments toward valuation and regime-adjusted methods. For REITs, restrictive policy matters more than for most equities: leverage plus long-duration property cash flows make the Rates (--) exposure the dominant macro risk. A recession would add equity-beta drawdown risk, given the 0.65 correlation with US large cap. The regime_adjusted candidate (11.65%) conditions on past 'expansion' months, not on today's late-cycle label, so it does not capture the regime stage 1 actually identified. I therefore give it only 15%, despite the Exhibit 4 tilt. I put the valuation-based inverse_gordon at 40% and the equilibrium anchor at 30%.",
+      "valuation_context": "Per key consideration 2, GAAP earnings are depressed by depreciation on long-lived property, which makes P/E- and CAPE-style measures uninformative for REITs. I set implied_erp_cape (7.74%, built on VNQ's GAAP earnings yield) to zero weight; its own rationale admits it understates. It still sets the floor of the allowed range. The right build is dividend yield plus NOI growth, which inverse_gordon approximates. It combines a 3.50% dividend yield with nominal growth of about 4.6% and the variance add-back. It then subtracts 2.12% for net issuance. That deduction is real per-share dilution: the distribution requirement forces REITs to fund growth with external equity. The deduction is therefore kept, not netted away, making 7.77% a conservative but coherent per-share figure. On the cap-rate lens (consideration 3), real 10-year yields remain well above the near-zero or negative levels of much of the 2010s. The cap-rate spread over DFII10 is thinner than history, which argues against extrapolating the 1990-2026 premium. That premium was earned during a secular fall in real yields and on a property mix (office, regional malls) the index no longer resembles (consideration 4). For both reasons historical_erp gets only 15%. No NAV discount or premium data is available in the candidates, so I take no view on the public-private gap (consideration 5).",
+      "signal_alignment": "The composite signal is roughly neutral (+0.06). Each macro alignment signal sits within ±0.02, so the macro dimensions give no directional push. Trend and mean reversion are mildly negative (-0.05, -0.06), and 12-1 momentum is flat. The only notable positive is relative momentum (+0.33), meaning REITs have outperformed peers recently without being stretched on their own history. The 3-year realised return of 9.41% sits close to my estimate. The signals do not justify leaning toward the top of the range, which the historical and regime methods occupy. They also do not justify the floor, so I hedge toward the middle of the range, slightly below the auto-blend.",
+      "rationale": "The final estimate is 9.10%. It is a custom blend: inverse_gordon 40%, bl_equilibrium 30%, historical_erp 15%, regime_adjusted 15%, and implied_erp_cape excluded. The estimate sits 0.69pp below the 9.79% auto-blend, in line with this pipeline's earlier REIT markdown of -0.68%. That markdown is driven by excluding the CAPE method and by down-weighting the backward-looking methods. The CAPE method is structurally inapplicable because GAAP earnings understate REIT cash earnings (key consideration 2); excluding it, which on its own would lift the blend, is offset by down-weighting historical_erp and regime_adjusted. Those two methods embed a falling-real-yield era, a superseded property mix, and an 'expansion' conditioning that does not match today's late-cycle call. The dividend-plus-growth build carries the most weight because it is the asset's primary valuation lens. The BL equilibrium, 8.00% at a 4.4% market weight, provides a CAPM anchor consistent with REITs' equity beta (consideration 1). The implied excess return of about 4.8pp over the 4.28% T-bill, at 18.96% volatility, gives a Sharpe near 0.25, plausible for a levered real-asset equity in a restrictive-rate regime. Confidence is medium: dispersion is moderate at 4.6pp, the regime call itself is medium confidence, and no flow or positioning data was sourced. The governing IPS (config/ips.yaml) is ratified."
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:00:52.574718Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/intl_developed/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/intl_developed/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/intl_developed/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3928,
+        "output_tokens": 2621,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.07095560000000001,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/intl_developed/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "intl_developed",
+    "horizon_years": 3,
+    "expected_return_pct": 8.44,
+    "volatility_pct": 15.9721,
+    "method_range": [
+      7.9324,
+      9.7445
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "historical_erp",
+          "weight": 0.25
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.25
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.25
+        },
+        {
+          "method": "inverse_gordon",
+          "weight": 0.15
+        },
+        {
+          "method": "implied_erp_cape",
+          "weight": 0.1
+        }
+      ],
+      "expected_return_pct": 8.44,
+      "confidence": "medium",
+      "dispersion": "tight",
+      "regime_logic": "Stage 1 calls late-cycle with restrictive policy and stagflationary risk, at only medium confidence (0.40) and a 25-35% recession probability. Exhibit 4 tilts late-cycle toward regime-adjusted and valuation methods. I raise regime_adjusted to an equal 25% weight. It is the lowest candidate (7.93%), and its 3.34% conditional excess return is below the 4.45% unconditional figure, which suits a late-cycle caution on a cyclical, financials- and industrials-heavy index. One caveat: the candidate conditions on past months labelled 'expansion', not 'late_cycle', so its input does not exactly match today's label. That is why it gets an equal weight, not an overweight. EAFE's measured macro alignments are near zero on every dimension, so the regime matters through the cyclical and dollar channel more than through any scored sensitivity. With Europe about 60% and Japan about a fifth, the index aggregates two different cycles. Restrictive policy and European energy-cost pressure weigh on one, and Japanese governance reform supports the other. That is another reason not to lean hard on any single regime-conditioned number.",
+      "valuation_context": "EAFE screens cheap against the US: EFA's trailing earnings yield is 5.98%, which drives the highest candidate, implied_erp_cape at 9.74%. Key consideration 4 warns that a valuation-tilted method will always favour this index. A large part of the discount is structural rather than mean-reverting: less technology, more financials, industrials and staples, and weaker historical governance and payout discipline. The earnings-yield method treats the full trailing E/P as a real return and applies no haircut for that persistent gap. I therefore cut its weight from the blend's 18% to 10% instead of letting cheapness pull the estimate up. inverse_gordon (8.80%) is dividends only, because Compustat Global has no buyback data, and it borrows US SPF growth. The missing buybacks, which are rising in Japan, understate it, while the US growth assumption probably flatters Europe. Those errors roughly offset, so it keeps about its blend weight (15%). Valuation change is set to zero in both build-ups because no long EAFE CAPE history exists to anchor reversion, and over 3 years I would not assume the gap closes. Key consideration 5 notes local long yields (Bund, JGB, Gilt) as the discount-rate lens. No yield build-up applies to equity here, and the excess-return methods are anchored to the 4.28% US T-bill. The local-yield lens is therefore narrative context only, not a direct input.",
+      "signal_alignment": "The composite signal is a mild +0.08 and does not argue for leaving the centre of the range. Technicals conflict: relative momentum is strong (+0.56) and 12-1 momentum positive (+0.18), but price sits below its 10-month average (trend -0.25). Mean reversion is clearly negative (-0.51) after a 15.1% annualised 3-year run that is well above the 8.8% long-run figure. The strong recent run is partly a weaker-dollar effect, which argues against extrapolating it. Macro alignment signals are all within ±0.02 of zero, and regime_fit (+0.17) is again measured on expansion months. Taken together, the signals do not justify a tilt beyond the modest markdown from the auto-blend, which sits slightly below the 8.58% blend toward the regime and equilibrium anchors.",
+      "rationale": "Dispersion is tight (1.81pp, 7.93-9.74%), so the choice moves the estimate only modestly. I use a custom blend: historical_erp 25%, regime_adjusted 25%, bl_equilibrium 25%, inverse_gordon 15% and implied_erp_cape 10%, giving 8.44%. That is 0.14pp below the 8.58% auto-blend, in the spirit of the paper's small -0.3% markdown. The main judgment is to down-weight the earnings-yield method. EAFE's CAPE and E/P discount to the US is largely structural (sector mix, governance), so it is not a reliable source of mean-reversion return over a 3-year horizon. The weight goes to regime_adjusted, which suits late-cycle, and to the equilibrium and historical anchors, which are less exposed to that bias. On currency (consideration 1), the fund is unhedged in USD. The historical and Black-Litterman candidates embed whatever FX drift occurred since 1990, which was small on net. The build-up methods are local-currency cash-flow yields that assume no FX drift. My estimate therefore assumes a zero expected currency contribution, not a positive dollar-weakness tailwind, even though recent outperformance was flattered by the dollar. Currency remains a large source of the 15.97% volatility. Confidence is medium: the dispersion is tight, but the international inputs are proxies (dividend-only payout, US growth, ETF-share equilibrium weights) and the regime call is itself only medium confidence. The governing IPS (config/ips.yaml) is ratified, so this estimate is set under approved policy."
+    }
+  }
+}

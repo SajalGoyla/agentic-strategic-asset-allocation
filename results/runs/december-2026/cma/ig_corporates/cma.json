@@ -1,0 +1,80 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:00:52.580636Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/ig_corporates/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/ig_corporates/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/ig_corporates/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3818,
+        "output_tokens": 2142,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0609356,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/ig_corporates/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "ig_corporates",
+    "horizon_years": 3,
+    "expected_return_pct": 5.94,
+    "volatility_pct": 7.127,
+    "method_range": [
+      5.2492,
+      6.9961
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.85
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.15
+        }
+      ],
+      "expected_return_pct": 5.94,
+      "confidence": "medium_high",
+      "dispersion": "tight",
+      "regime_logic": "The stage-1 regime is late-cycle with restrictive policy and stagflationary risk, at only medium confidence (0.40), and a 25-35% recession probability. Two points follow for IG. First, the regime_adjusted candidate conditions on past 'expansion' months, not late-cycle ones. It answers a different question from today's environment, so I give it no weight. Second, late-cycle risk for IG is mostly about the spread leg rather than default. Downgrades of the large BBB cohort into high yield, and spread widening in a slowdown, hurt mark-to-market returns over a 3-year horizon that is shorter than the roughly 8-year duration. Restrictive policy (monetary_policy -0.32) cuts the other way for the Treasury leg. If the cycle turns, rate cuts would support the duration position that dominates this asset's return. These forces roughly offset. That argues for staying close to the starting yield, with a small haircut for spread and downgrade risk rather than a directional call.",
+      "valuation_context": "The starting yield is 5.91% on the ICE IG effective yield, and both valuation signals are favourable. The yield level ranks high against its own history, and the credit spread scores as wide (+0.67), which per consideration 4 is where forward return lives and limits asymmetric downside from tight spreads. Decomposition (consideration 1): the large majority of the 5.91% is the Treasury leg, so this estimate is mainly a view that rates are fairly priced at the 3-year horizon. The spread leg is the smaller kicker, and expected credit loss nets only 0.10% off it (consideration 2: IG losses are small, and the spread mainly pays for illiquidity and mark-to-market risk). That 0.10% loss is already inside the yield candidate; I do not subtract it again. The historical_erp candidate (7.00%) is excluded for two reasons. It was earned during the 1990-2026 secular fall in yields, which delivered capital gains that cannot repeat from here. It was also earned on a higher-quality index than today's roughly half-BBB composition (consideration 3), so the long-run average flatters the current asset.",
+      "signal_alignment": "Valuation and technicals point in opposite directions. Valuation is constructive: yield level +0.48 and credit spread +0.67. Technicals are weak: 12-1 momentum -0.44, relative momentum -0.56 and trend -0.34, after a 1-year return of -2.61%. The macro alignment signals are near zero, because IG's measured sensitivity to the dimension scores is small. For a bond at a horizon near duration, the starting yield is the dominant predictor, and momentum over a 3-year horizon carries little information. I therefore anchor on the yield-based candidate. I take the negative trend as a modest reason to shade below it rather than above it. The composite of +0.10 is consistent with an estimate near the yield, not with the 6.9-7.0% backward-looking candidates.",
+      "rationale": "Under the ratified IPS (config/ips.yaml), I set 5.94% by weighting yield_building_block 85% and bl_equilibrium 15%. The yield building block (6.06%, confidence 0.80) is the strongest candidate for an IG bond near its duration horizon, so it carries the estimate. I depart from it by about 0.1pp for one specific reason. A late-cycle regime with meaningful recession probability and a lower-quality, BBB-heavy index raises downgrade and spread-widening risk that a 0.10% expected-loss deduction does not fully capture over 3 years. The BL equilibrium (5.25%) supplies that modest haircut. Its CAPM logic also reflects that IG does not hedge equity drawdowns: correlation with US large cap is 0.58 and rises in stress (consideration 5), so it earns little diversification credit. Excluded candidates: historical_erp, because the yield tailwind of 1990-2026 does not repeat and index quality has drifted down; regime_adjusted, because it is conditioned on expansion, not the current late-cycle regime; and the auto-blend, which gives about 31% to those two backward-looking methods by their stated confidence alone. Dispersion is tight (1.75pp), so the choice matters at the margin, and I hold medium-high confidence. The final 5.94% is within [5.25, 7.00] and implies roughly a 1.7pp premium over the 4.28% T-bill at 7.13% volatility."
+    }
+  }
+}

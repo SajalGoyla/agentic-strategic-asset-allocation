@@ -1,0 +1,419 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cio_decision",
+    "agent": "cio",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:11:53.115034Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "vote_tally",
+        "path": "review/vote_tally.json",
+        "sha256": null
+      },
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 17952,
+        "output_tokens": 6262,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.213503,
+        "attempts": 1
+      }
+    ],
+    "report_path": "reports/board_memo.md",
+    "seed": null
+  },
+  "body": {
+    "ensemble_method": "composite_score",
+    "ensemble_weights": {
+      "black_litterman": 0.1116563771451718,
+      "cvar_minimization": 0.1726462059694181,
+      "equal_weight": 0.07224865140244241,
+      "hierarchical_risk_parity": 0.0068853506868418925,
+      "inverse_variance": 0.025571865181643574,
+      "inverse_volatility": 0.1346437525314452,
+      "market_cap_weight": 0.025075076259714973,
+      "max_sharpe": 0.044097216848005334,
+      "maximum_diversification": 0.03832494351607865,
+      "resampled_efficient_frontier": 0.07236296756789277,
+      "risk_parity": 0.14186859173356367,
+      "tail_risk_parity": 0.08159615107288994,
+      "volatility_targeting": 0.07302285008489168
+    },
+    "final_weights": {
+      "us_large_cap": 0.12800589330459516,
+      "us_small_cap": 0.03891936677377299,
+      "us_value": 0.0824364807285568,
+      "us_growth": 0.040696719811602944,
+      "intl_developed": 0.03294474104377933,
+      "emerging_markets": 0.032895493800402034,
+      "short_treasuries": 0.03334833934512527,
+      "intermediate_treasuries": 0.17201773913159815,
+      "long_treasuries": 0.07609095125651419,
+      "ig_corporates": 0.05452063576337149,
+      "hy_corporates": 0.03422805769596021,
+      "intl_sovereigns": 0.04500176248523137,
+      "intl_corporates": 0.043729384512399404,
+      "usd_em_debt": 0.03545521465699753,
+      "reits": 0.040254168423347315,
+      "gold": 0.06206366536840853,
+      "commodities": 0.04113764294710622,
+      "cash": 0.00625374295123107
+    },
+    "method_scores": [
+      {
+        "agent_id": "equal_weight",
+        "backtest_sharpe": 0.69179,
+        "ips_compliance": 0.667264,
+        "diversification": 1.0,
+        "regime_fit": 0.693275,
+        "estimation_robustness": 1.0,
+        "cma_utilization": 0.25,
+        "composite": 0.736692
+      },
+      {
+        "agent_id": "resampled_efficient_frontier",
+        "backtest_sharpe": 0.756612,
+        "ips_compliance": 0.742213,
+        "diversification": 0.746305,
+        "regime_fit": 0.755504,
+        "estimation_robustness": 0.55,
+        "cma_utilization": 0.853457,
+        "composite": 0.731377
+      },
+      {
+        "agent_id": "black_litterman",
+        "backtest_sharpe": 0.84858,
+        "ips_compliance": 1.0,
+        "diversification": 0.296618,
+        "regime_fit": 0.791984,
+        "estimation_robustness": 0.6,
+        "cma_utilization": 0.755237,
+        "composite": 0.730558
+      },
+      {
+        "agent_id": "inverse_volatility",
+        "backtest_sharpe": 0.675974,
+        "ips_compliance": 1.0,
+        "diversification": 0.820981,
+        "regime_fit": 0.567593,
+        "estimation_robustness": 0.9,
+        "cma_utilization": 0.248451,
+        "composite": 0.715504
+      },
+      {
+        "agent_id": "volatility_targeting",
+        "backtest_sharpe": 0.69183,
+        "ips_compliance": 0.592987,
+        "diversification": 0.944444,
+        "regime_fit": 0.694237,
+        "estimation_robustness": 0.9,
+        "cma_utilization": 0.34934,
+        "composite": 0.712354
+      },
+      {
+        "agent_id": "cvar_minimization",
+        "backtest_sharpe": 0.905056,
+        "ips_compliance": 1.0,
+        "diversification": 0.147348,
+        "regime_fit": 1.0,
+        "estimation_robustness": 0.55,
+        "cma_utilization": 0.186064,
+        "composite": 0.699473
+      },
+      {
+        "agent_id": "market_cap_weight",
+        "backtest_sharpe": 0.772589,
+        "ips_compliance": 0.5,
+        "diversification": 0.395065,
+        "regime_fit": 0.914394,
+        "estimation_robustness": 0.95,
+        "cma_utilization": 0.300826,
+        "composite": 0.682868
+      },
+      {
+        "agent_id": "risk_parity",
+        "backtest_sharpe": 0.696305,
+        "ips_compliance": 0.680954,
+        "diversification": 0.793337,
+        "regime_fit": 0.598785,
+        "estimation_robustness": 0.75,
+        "cma_utilization": 0.1865,
+        "composite": 0.646127
+      },
+      {
+        "agent_id": "max_sharpe",
+        "backtest_sharpe": 0.816086,
+        "ips_compliance": 0.668627,
+        "diversification": 0.170393,
+        "regime_fit": 0.952486,
+        "estimation_robustness": 0.2,
+        "cma_utilization": 0.806678,
+        "composite": 0.631039
+      },
+      {
+        "agent_id": "tail_risk_parity",
+        "backtest_sharpe": 0.680831,
+        "ips_compliance": 0.697137,
+        "diversification": 0.801883,
+        "regime_fit": 0.56631,
+        "estimation_robustness": 0.65,
+        "cma_utilization": 0.195276,
+        "composite": 0.62535
+      },
+      {
+        "agent_id": "pc_researcher",
+        "backtest_sharpe": 0.860776,
+        "ips_compliance": 0.0,
+        "diversification": 0.355677,
+        "regime_fit": 0.745256,
+        "estimation_robustness": 0.6,
+        "cma_utilization": 0.814757,
+        "composite": 0.589072
+      },
+      {
+        "agent_id": "inverse_variance",
+        "backtest_sharpe": 0.633827,
+        "ips_compliance": 0.583845,
+        "diversification": 0.653562,
+        "regime_fit": 0.391478,
+        "estimation_robustness": 0.85,
+        "cma_utilization": 0.248451,
+        "composite": 0.574708
+      },
+      {
+        "agent_id": "maximum_diversification",
+        "backtest_sharpe": 0.73722,
+        "ips_compliance": 0.302226,
+        "diversification": 0.35649,
+        "regime_fit": 0.812207,
+        "estimation_robustness": 0.6,
+        "cma_utilization": 0.190189,
+        "composite": 0.554573
+      },
+      {
+        "agent_id": "hierarchical_risk_parity",
+        "backtest_sharpe": 0.605332,
+        "ips_compliance": 0.279926,
+        "diversification": 0.638241,
+        "regime_fit": 0.352999,
+        "estimation_robustness": 0.8,
+        "cma_utilization": 0.191662,
+        "composite": 0.498824
+      },
+      {
+        "agent_id": "adversarial_diversifier",
+        "backtest_sharpe": 0.556774,
+        "ips_compliance": 0.0,
+        "diversification": 0.091401,
+        "regime_fit": 0.0,
+        "estimation_robustness": 0.3,
+        "cma_utilization": 0.758031,
+        "composite": 0.273707
+      }
+    ],
+    "expected_return_pct": 6.79537198594676,
+    "expected_volatility_pct": 8.0,
+    "sharpe_ratio": 0.386921498243345,
+    "effective_n": 14.823617848497973,
+    "ex_ante_tracking_error_pct": 3.8221717119330743,
+    "ips_compliance": {
+      "compliant": true,
+      "violations": [],
+      "not_evaluated": []
+    },
+    "dissenting_views": [
+      "Meta-optimisation has the best Sharpe and needed no repair. I set it aside because 48% of it rests on maximum diversification. That candidate breaches the volatility floor and the tracking-error limit on its own, ranked 9th in the vote, and its reviewers flagged that it depends on a single stock-bond correlation regime and on hidden return assumptions. An effective 2.8 candidates is too narrow a base when regime confidence is only 0.40.",
+      "The single CVaR-minimisation method won the vote decisively (69 points) and has the best backtest Sharpe (0.69). Reviewers noted that its 95% CVaR rests on roughly 20 tail observations with no robustness check. They also noted that its gold and Treasury hedge assumes the falling-rate sample continues. Its revised backtest drawdown was not re-checked. I hold it as the largest single ingredient, about 17%, rather than as the whole portfolio.",
+      "The regime-conditional ensemble has the highest composite score (0.760) and the lowest tracking error among the blends (3.76%). I did not choose it because it leans on a regime call held with only 0.40 confidence, and its IPS repair moved nearly three times as much of the portfolio (9.2% against 3.2%).",
+      "Several reviewers raised a common critique of risk parity, inverse volatility and tail-risk parity, the 2nd, 3rd and 5th ranked methods. About 61-62% of each sits in duration and credit sleeves that share one factor, so their diversification counts overstate risk diversification. The blend inherits this. It is the main reason the stock-bond correlation appears among the invalidation conditions.",
+      "Reviewers found the same technical error in tail-risk parity's case: it stated 57% in bonds when its weights sum to 62.4%. Its revised portfolio also breaches the volatility floor on its own, at 7.84%. Its weight in the blend is modest, and the ensemble as a whole complies.",
+      "Market-cap weight was bottom-flagged on 14 of 15 ballots, with a -40.9% backtest drawdown. Its very low composite score (0.106) gives it little weight in this ensemble, consistent with the dissent.",
+      "Black-Litterman's reviewers noted it is pinned to the 8% volatility floor with zero margin. The whole ensemble shares that feature after repair, so small covariance or CMA shifts could push it below the floor."
+    ],
+    "invalidation_conditions": [
+      "Re-estimated ex-ante volatility at a quarterly rebalance falls below the 8.0% IPS floor, or rises above 12%. The portfolio sits exactly at 8.00% today, so this must be checked every quarter.",
+      "Realised peak-to-trough drawdown exceeds -20%, or a re-run backtest shows a drawdown worse than -24%, inside 1 point of the -25% hard limit (current backtest: -23.3%).",
+      "The rolling 12-month correlation between US large cap and intermediate Treasuries turns positive above +0.3, or both fall more than 5% in the same quarter. This indicates a joint rates-and-inflation shock against the duration and credit cluster the blend inherits.",
+      "The macro agent moves the regime away from late cycle (to recession or stagflation), or its regime confidence falls below the 0.40 escalation threshold.",
+      "Ex-ante tracking error to the 60/30/10 benchmark rises above 5% (current 3.82%; limit 6%).",
+      "The expected return falls by more than 0.5 percentage points from 6.80% at the next CMA refresh, or the expected real return comes within 0.25pp of the CPI + 3% objective.",
+      "The IPS repair needed at the next rebalance moves more than 10% of the portfolio (3.2% today). That would mean the blend no longer sits naturally inside the IPS."
+    ],
+    "rationale": "I recommend the composite-score ensemble. It weights each of the 15 candidates by its combined vote-and-metric score, with the five shortlisted agents' revised proposals in place of their originals.\n\nWhy this ensemble suits the regime. The regime is late cycle, but the macro agent's confidence is only 0.40. Returns are uncertain and the regime call itself is soft. Like the paper's own CIO in §4.4, I prefer breadth across methods to a bet on one optimiser. This ensemble still leans toward the methods the peer reviewers rated best. It holds 12 candidates at 1% or more, with about 10.5 effective candidates, and its largest single share is CVaR minimisation at 17%.\n\nI chose it over the regime-conditional ensemble, which scores highest (0.760 against 0.753). That ensemble's weighting depends on the 0.40-confidence regime call, and it needed a larger repair: 9.2% of the portfolio moved, against 3.2% here. A composite gap of 0.007 is within noise. I would rather not compound regime uncertainty in the weights.\n\nThe repair. Unrepaired, the blend sat at 7.69% volatility, below the 8% IPS floor, with a -22.1% drawdown. The repair moved 9.3% of ensemble weight, the smallest of any averaging ensemble. Gainers were CVaR minimisation (+2pp) and inverse volatility (+1pp). Losers were the PC researcher (-4pp) and hierarchical risk parity (-2pp). I would defend that shift. Both losers breach the IPS on their own: the PC researcher fails return, volatility and tracking error, and hierarchical risk parity fails volatility and tracking error. Reviewers also found method-description errors in both. Both gainers were peer-approved, ranked 1st and 3rd in the vote.\n\nThe repair is a real cost. This is the ensemble adjusted, not the ensemble as built, and it lands exactly on the 8.00% floor with no margin.\n\nWhat I traded away. The meta-optimisation has a better ex-ante Sharpe (0.42 against 0.39) and backtest Sharpe (0.67 against 0.61), and it needed no repair. But it rests 48% on maximum diversification, which ranked 9th in the vote and breaches the volatility and tracking-error limits on its own. Its effective number of candidates is 2.8. The single CVaR-minimisation method has the best backtest Sharpe (0.69) and the top vote. But it is effectively a three-asset portfolio built on about 20 tail observations. Its revised backtest drawdown was not re-checked, and its diversification score is 0.34. Here it already contributes the largest share, about 17%.\n\nAssumptions this rests on:\n- The stock-bond hedge holds well enough. The risk-parity-family ingredients carry about 61-62% fixed income in one rates-and-spread cluster, and the blend inherits that.\n- The judged CMAs are roughly right; expected return is 6.80%.\n- Volatility stays inside the band. It sits exactly at the 8% floor.\n- The -23.3% backtest drawdown is a fair guide. It leaves only 1.7 points to the -25% limit.",
+    "board_memo": {
+      "recommendation": "Adopt the composite-score ensemble. This blends the 15 candidate portfolios our method agents produced, giving more weight to the methods our peer reviewers and quantitative scores rated best. CVaR minimisation, risk parity and inverse volatility lead. No single method dominates: about 12 contribute meaningfully and the largest accounts for about 17%. A small adjustment (about 3% of the portfolio) was needed to lift volatility to the policy floor of 8%. That shifted weight away from two low-rated methods toward two highly rated ones.",
+      "expected_performance_vs_benchmark": "Expected annual return is about 6.8% with volatility of 8.0%, a Sharpe ratio of about 0.39. Expected tracking error against the 60% US large cap / 30% intermediate Treasury / 10% investment-grade corporate benchmark is about 3.8% a year, well inside the 6% policy limit.\n\nThe portfolio holds considerably less US large-cap equity than the benchmark and is spread across more asset classes, including Treasuries of various maturities, value equities and real assets. We therefore expect it to lag the benchmark in strong equity rallies and to hold up better in broad equity sell-offs.\n\nIn a quarterly-rebalanced historical test, the blend had a Sharpe ratio of about 0.61 and a worst peak-to-trough loss of about 23.3%, against the policy limit of 25%.",
+      "macro_rationale": "Our macro agent judges the economy to be late cycle: growth is mature, and future returns are less certain than usual. Its confidence in that call is modest (0.40). Given that uncertainty, we chose a broad blend of methods rather than any single optimiser's best guess. The blend still tilts toward methods built to limit losses in bad markets, which suits a late-cycle environment.",
+      "largest_positions": "The largest holdings are intermediate-term US Treasuries (about 17%), US large-cap equities (about 13%) and US value equities (about 8%). The rest is spread across long Treasuries, corporate and international bonds, other equity sleeves and real assets such as gold. The portfolio is equivalent to holding roughly 15 equally sized positions.",
+      "changes_since_last_review": "No prior recommended allocation was supplied to this review, so this is the first recommendation under IPS v0.2. Relative to the 60/30/10 benchmark, the main differences are:\n- substantially less US large-cap equity\n- more spread across bond types\n- the addition of value equities and real assets\n\nFrom the next quarter, changes will be reported against this allocation.",
+      "key_risks": [
+        "Stocks and bonds falling together. Much of the portfolio's diversification depends on bonds rising when stocks fall. An inflation or interest-rate shock, as in 2022, could make both lose money at once.",
+        "Little room on the loss limit. The historical worst loss of about 23.3% sits only about 1.7 points inside the 25% policy limit.",
+        "Volatility at the policy floor. The portfolio sits exactly at the 8% minimum volatility, so modest changes in market behaviour could take it out of the band and require adjustment.",
+        "Uncertain economic outlook. The late-cycle view is held with only 0.40 confidence, and a change in regime could favour a different mix.",
+        "Bond and credit concentration. Several of the leading methods hold around 60% in bonds that share sensitivity to interest rates and credit spreads, so the blend's apparent breadth overstates its true diversification."
+      ],
+      "rebalancing_plan": "Each quarter, as the IPS requires:\n1. Refresh the capital market assumptions and recompute the ensemble.\n2. Re-check every IPS limit: return objective, the 8-12% volatility band, the 25% drawdown limit, the 6% tracking-error limit, and long-only with no leverage.\n3. Trade back to target weights.\n\nIf volatility falls below the floor again, the same minimal shift toward the highest-rated methods will be applied and disclosed. If that shift would move more than 10% of the portfolio, or any limit cannot be met, the matter comes back to the board. Each quarterly report will also check the invalidation conditions: the stock-bond correlation, drawdown, the regime call and changes in the market assumptions.",
+      "ips_compliance_statement": "The recommended portfolio complies with every hard limit of IPS v0.2:\n- expected real return of at least CPI + 3%\n- ex-ante volatility of 8.00%, within the 8% floor and 12% ceiling\n- historical maximum drawdown of -23.3%, inside the -25% limit\n- tracking error of 3.82%, inside the 6% limit\n- long-only, with no leverage or derivatives\n\nCompliance required a disclosed adjustment. Before it, the blend's volatility of 7.69% was below the floor, so about 3.2% of the portfolio was shifted toward higher-rated methods.\n\nThe governing IPS (config/ips.yaml, v0.2) is ratified; it is not a draft or awaiting faculty sign-off.\n\nNo IPS escalation rule was triggered in this run:\n- At least one candidate clears every hard limit.\n- The chosen ensemble's composite score (0.753) is well above the 0.3 threshold.\n- The macro agent's regime confidence of 0.40 sits exactly at the 0.4 threshold but not below it, so the low-confidence flag did not fire. The board should still treat the regime call as uncertain."
+    },
+    "escalations": [],
+    "policy_repair": {
+      "kind": "reweighted",
+      "breached": [
+        "objectives.volatility"
+      ],
+      "recipe_weights": {
+        "black_litterman": 0.10484973235659871,
+        "cvar_minimization": 0.15562020018671313,
+        "equal_weight": 0.0633624763282223,
+        "hierarchical_risk_parity": 0.030808753511764347,
+        "inverse_variance": 0.04119391195102446,
+        "inverse_volatility": 0.11972017620564028,
+        "market_cap_weight": 0.016491383854186362,
+        "max_sharpe": 0.04608131995808837,
+        "maximum_diversification": 0.04690361709587496,
+        "pc_researcher": 0.04315970631978301,
+        "resampled_efficient_frontier": 0.06686766571722783,
+        "risk_parity": 0.12856702896605474,
+        "tail_risk_parity": 0.07634244598539566,
+        "volatility_targeting": 0.0600315815634259
+      },
+      "ensemble_weight_moved_pct": 9.326793260396567,
+      "asset_turnover_pct": 3.233704022510879,
+      "unrepaired_volatility_pct": 7.686307059096187,
+      "unrepaired_max_drawdown_pct": -22.106733869112716
+    },
+    "grounding": {
+      "checked": 121,
+      "unsupported": []
+    },
+    "rule_choice": "regime_conditional"
+  }
+}

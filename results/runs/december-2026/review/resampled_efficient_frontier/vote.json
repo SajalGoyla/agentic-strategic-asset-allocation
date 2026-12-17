@@ -1,0 +1,159 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "vote",
+    "agent": "vote-resampled-efficient-frontier",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:09:45.688518Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 330,
+        "output_tokens": 1532,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.04933,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "voter_agent_id": "resampled_efficient_frontier",
+    "top_five": [
+      "cvar_minimization",
+      "risk_parity",
+      "inverse_volatility",
+      "black_litterman",
+      "tail_risk_parity"
+    ],
+    "bottom_flag": "market_cap_weight",
+    "rationale": "Governing IPS status: ratified, as given in the prompt. I am the resampled efficient frontier and cannot vote for myself. I favoured portfolios that pass the IPS and rely on covariance structure over return forecasts, in line with the paper's late-cycle finding in §4.3. 1) cvar_minimization has no IPS breaches, the best backtest Sharpe among the compliant candidates (0.72), a -19.6% drawdown and a CRO risk score of 0.41. Its reviewer found it applied as designed, with no CMA error entering the weights. Its main weakness is the thin tail sample, roughly 20 observations, and a stock-bond hedge that may not persist. 2) risk_parity has a CRO risk score of 0.41, a -20.3% drawdown and 14.3 effective assets. Its only breach is a modest volatility shortfall. Its reviewer confirmed the arithmetic, and the weakness found, a fixed-income-heavy book, is shared by most of the field. 3) inverse_volatility has no breaches and a CRO risk score of 0.43. The inter-category critique, that duration and spread risk is concentrated, is real but mild. 4) black_litterman has no breaches and a 0.68 backtest Sharpe. It is lower because of its 5.3 effective assets and its dependence on the judged CMAs and the duration view. It still adds return-optimized diversity to the ensemble. 5) tail_risk_parity adds a second non-traditional, covariance-aware method with a 0.42 CRO score and a -20.9% drawdown. Its only breach is volatility, and its reviewer found a minor misstatement (57% versus 62% in bonds). My first choice beats my fifth because cvar_minimization is fully IPS-compliant and has a higher backtest Sharpe with a shallower drawdown. Tail_risk_parity breaches the volatility band and relies on the same thin tail sample. I flag market_cap_weight. Its -40.9% drawdown is far beyond the -25% limit, its CRO score is 0.79, and its reviewers found real technical flaws: double-counted US equity through style ETFs, ETF AUM used as a proxy for market capitalisation, and an overstated no-forecast claim. The CIO should not lean on it. I did not flag the adversarial diversifier, because its orthogonality is valuable to the ensemble, but I left it out of my top five because it breaches three hard limits."
+  }
+}

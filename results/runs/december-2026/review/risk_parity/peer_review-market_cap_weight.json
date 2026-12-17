@@ -1,0 +1,186 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-risk-parity",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:08:48.195178Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/market_cap_weight/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/market_cap_weight/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3695,
+        "output_tokens": 3605,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0441208,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 604956627
+  },
+  "body": {
+    "reviewer_agent_id": "risk_parity",
+    "reviewer_category": "risk_structured",
+    "reviewed_agent_id": "market_cap_weight",
+    "reviewed_category": "heuristic",
+    "kind": "inter_category",
+    "strengths": [
+      "The premise is stated openly. It uses no expected returns and no covariance matrix, so it cannot be hurt by a wrong forecast at a late-cycle turning point. That is a real property, and the proposal does not oversell it as a Sharpe claim.",
+      "The proposal is candid about its limits. It says the 0.33 Sharpe comes from CMAs the method never used, that compliance is ex-ante only, and that US large-cap concentration is its main weakness. The CRO's numbers (66% US equity, -40.85% drawdown) confirm what it named.",
+      "The arithmetic is internally consistent. The weights sum to 100%, the Herfindahl of 0.266 matches, the 7.1 effective assets is plausible, and active equity of +12.8% and fixed income of -28.2% against the benchmark reconcile with the table.",
+      "It passes the ex-ante IPS tests (volatility 11.73%, tracking error 3.55%). The ex-ante and backtest volatilities (11.73% vs 11.77%) agree, so the covariance estimate describes it well.",
+      "It is low-turnover and transparent. It is a useful neutral reference showing what an unmanaged equity-heavy allocation does to drawdown in this regime."
+    ],
+    "weaknesses": [
+      "The premise is that prices aggregate information, so cap weights approximate the market-clearing portfolio. That holds only if the market portfolio is efficient and the weights really are market weights. Here the weights are ETF market values, which are not asset-class capitalisation. Bonds are about 12% of the portfolio, far below their share of global investable assets, so the portfolio is an ETF-popularity portfolio and the equilibrium argument does not carry over.",
+      "It is pro-cyclical and cannot adapt to the regime. Late-cycle valuation risk in US large cap is carried at full weight with no hedge. The method has no way to respond to the one regime condition the proposal itself highlights.",
+      "About 66% US equity and only about 8% in cash and short/intermediate Treasuries leave almost no ballast. The backtest drawdown is -40.85% against a -25% limit, a wide breach. The CRO composite is 0.79, with drawdown saturated at 1.00. For the ensemble, the breach says this portfolio contributes equity beta, not diversification, so any blend weight on it moves the final portfolio toward the drawdown limit.",
+      "The effective-N figure of 7.1 and the low concentration score (0.22) overstate diversification. Most holdings share one equity factor, and REITs add equity-like crisis behaviour, so the portfolio is closer to one equity bet.",
+      "Tracking error of 3.55% against the benchmark comes mostly from the equity/bond split, not from a considered view. It uses much of the 6% budget with no return rationale.",
+      "The 'forecast-free' framing is partly an illusion. Choosing ETF proxies and universe membership is itself a judgment. Holding gold at 7.6% and cash at 3.3% reflects ETF AUM, not a market-clearing weight for those assets."
+    ],
+    "technical_errors": [
+      "The portfolio is labelled market-cap weighted, but the style ETFs (us_growth, us_value) are subsets of the large-cap and broad US market. They are counted alongside us_large_cap, so US equity is double counted in the ETF-value proxy. Gold, commodities and cash have no meaningful market-cap equivalent in ETF AUM, so those weights are not cap weights.",
+      "The statement that bonds are held at 'about 10% in total' is inexact. The table gives about 11.8% (short 1.7, intermediate 2.9, long 3.1, IG 2.1, HY 1.1, intl sovereigns 0.1, EM debt 0.8).",
+      "The claim that it is 'the only proposal that requires no forecast' is made without sight of the other candidates and cannot be supported from this proposal. The claim that it 'inherits none of the estimation error' is also overstated. It swaps forecast error for proxy-measurement error in the ETF-based sizes."
+    ],
+    "score": 0.4,
+    "rationale": "I judge the method by its own premise. The portfolio makes sense only if market prices are efficient aggregators, so cap weights are an acceptable stand-in for the market portfolio, and if no covariance or return information can improve on them. The second belief is defensible near a turning point when CMA confidence is low, and the proposal argues it well. The first belief fails in this implementation, because ETF market values are a poor proxy for true asset-class capitalisation. They double count US equity through the style ETFs, give bonds a far smaller weight than the real market does, and assign arbitrary weights to gold and cash. The result is a concentrated US-equity portfolio (66%) with a -40.85% backtest drawdown against a -25% limit and a composite risk score of 0.79. A late-cycle regime is when that exposure is most dangerous. The proposal's honesty about its weaknesses, its internally consistent numbers and its value as a transparent anchor earn partial credit. The breach is evidence of what the portfolio contributes (equity beta, little protection), not grounds to dismiss it, but it limits how much weight the ensemble should give it. It is a respectable reference portfolio but a mediocre proposal for a late-cycle regime."
+  }
+}

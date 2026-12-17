@@ -1,0 +1,80 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:00:52.590504Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/cash/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/cash/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/cash/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3892,
+        "output_tokens": 2296,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0643116,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/cash/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "cash",
+    "horizon_years": 3,
+    "expected_return_pct": 3.7,
+    "volatility_pct": 0.6195,
+    "method_range": [
+      3.0019,
+      4.2841
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.55
+        },
+        {
+          "method": "survey_consensus",
+          "weight": 0.45
+        }
+      ],
+      "expected_return_pct": 3.7,
+      "confidence": "medium_high",
+      "dispersion": "tight",
+      "regime_logic": "Late-cycle with restrictive policy (monetary_policy -0.32) and a 25-35% recession probability means the 4.28% bill yield is a starting point, not a 3-year average. Restrictive policy is what late cycles end by easing: either a soft-landing glide toward neutral or faster recession cuts. Both pull the 3-year average overnight rate below today's bill. Key consideration 2 requires averaging the expected path, so the spot yield alone overstates the horizon return. The regime_adjusted candidate is also built on months labelled 'expansion', not the stage-1 late_cycle call. That label mismatch, plus the fact that it is just spot T-bill plus a ~0 premium, means it adds no regime information. I gave it zero weight.",
+      "valuation_context": "Cash has no valuation in the equity sense. Its lens is the policy path. yield_building_block (4.28%, the DTB3 mean) is today's rate and is the right anchor for the first part of the horizon. survey_consensus (SPF BILL10, 3.00%) is a 10-year average and sits near a neutral terminal rate. A 3-year path from a restrictive 4.28% toward roughly 3% averages somewhere between them, nearer the start than the end. historical_erp, regime_adjusted and bl_equilibrium are each 4.28% T-bill plus an excess return of about zero, since cash has no premium over itself. Weighting them would triple-count the spot yield, as the auto-blend does: that is why it puts ~67% effective weight on the spot rate. I excluded them. The 1.28pp dispersion is not a data problem. It is a horizon mismatch between a spot rate and a decade-long average, and the blend resolves it explicitly.",
+      "signal_alignment": "yield_level (+0.62) and monetary_policy_alignment (+0.20) confirm that bills currently pay a high yield, because policy is restrictive. That supports keeping substantial weight on the starting yield. mean_reversion (-0.71) flags that the 3-year realised return (4.37%) is stretched against cash's own history. For a T-bill that can only mean rate normalisation, which is consistent with averaging below spot. Momentum and trend (+0.50/+0.52) say only that the accrual is smooth; they carry no forecasting information for a bill. On balance the signals hedge rather than contradict a path-averaged estimate a little below today's yield.",
+      "rationale": "Final 3.70% = 0.55 x yield_building_block 4.28% + 0.45 x survey_consensus 3.00%. This approximates the average overnight rate along a path that starts restrictive and drifts toward neutral over three years, as key consideration 2 requires. There is no risk premium to estimate. I set the three 'T-bill + ~0 excess' methods to zero weight because they duplicate the spot yield rather than add independent views. This places the estimate 27bp below the 3.97% auto-blend. That is deliberate and consequential. Under decision 38 this number is the pipeline's risk-free rate, so lowering it raises every other asset's Sharpe ratio, by about 0.27pp divided by that asset's volatility. It also keeps cash from being treated as strictly dominated by return-optimisers. Volatility stays at 0.62%, the universe floor. That is why variance-minimising PC methods without IPS floors pile into cash (62-92% in four candidates); the CMA is not the cause, but reviewers should read those allocations with this in mind. Against the ratified IPS, cash at 3.70% nominal cannot clear CPI + 3% in any ordinary inflation state. It fails the return objective by construction. Its role is as the funding and liquidity account: optionality and meeting obligations without forced selling, which no expected-return figure captures. Confidence is medium-high: the first year is nearly mechanical, while the pace of easing in years 2-3 is the main uncertainty."
+    }
+  }
+}

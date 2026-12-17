@@ -1,0 +1,179 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "pc_proposal",
+    "agent": "pc-cvar-minimization",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:02:41.053465Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 1052,
+        "output_tokens": 1375,
+        "cache_read_tokens": 7814,
+        "cost_usd": 0.0174168,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "cvar_minimization",
+    "method": "CVaR minimisation",
+    "category": "non_traditional",
+    "weights": {
+      "us_large_cap": 0.4736871492578364,
+      "intermediate_treasuries": 0.40540567322663645,
+      "gold": 0.12090717751552724
+    },
+    "expected_return_pct": 6.304584483337456,
+    "expected_volatility_pct": 8.00019178559917,
+    "sharpe_ratio": 0.3255652555762306,
+    "effective_n": 2.652267216336845,
+    "ex_ante_tracking_error_pct": 2.974327628338898,
+    "ips_compliance": {
+      "compliant": true,
+      "violations": [],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "This is CVaR minimisation at a non-default setting. Its default, the unconstrained minimum-CVaR portfolio, is a cash-like fund with 0.62% volatility and a Sharpe of 0.05, and it cannot be held under an 8-12% volatility mandate. Following decision 49, the minimum-expected-return parameter in Rockafellar and Uryasev's mean-CVaR problem was raised to 8.122% so that volatility reached the 8.00% band edge. The portfolio is therefore a point further along the same mean-CVaR frontier, not a different method. The setting did the work of reaching the band, and the method then chose the composition. It reads no CMAs. The 8.122% target is a historical scenario mean, not a forecast, so the 6.30% expected return shown is the judged-CMA evaluation of weights chosen without them.\n\nThe case rests on what the method optimises: the 95% monthly expected shortfall over every month since 1993-06, so fat tails and asymmetry count, not just variance. Late-cycle regimes are where downside asymmetry matters most, and §4.3 found the agents favoured covariance- and risk-structured methods over return-forecast methods in that regime. Given a required return, the method found that the cheapest tail risk came from pairing large-cap equity with intermediate Treasuries, with a gold sleeve. Treasuries and gold diversify the equity tail in the historical scenarios. That is a structural claim about co-movement in drawdowns, not about forecast returns. Ex-ante tracking error of 2.97% against the benchmark and compliance on return, volatility and tracking error make it usable in a compliant ensemble.\n\nIt is also strongly concentrated: 2.7 effective assets of 18. The method is working as designed, since a linear programme over a few hundred scenarios puts weight where the sample tail says hedging is cheapest. That is also a warning that it fits a particular history. Its contribution to an ensemble is a tail-aware, forecast-free sleeve that differs from the variance-based and return-based proposals. It should not be read as a well-diversified standalone portfolio. The ex-ante compliance result does not cover the drawdown limit, which the CRO checks via backtest; I do not claim full IPS compliance. The IPS is ratified.",
+    "revision_of": null,
+    "notes": "Key assumption: The tail behaviour in the monthly returns since 1993, especially the equity sell-offs in which Treasuries and gold held up, is representative of the tails the portfolio will face, so the co-movements that make this mix cheap in CVaR will recur. Main weakness: Heavy concentration (2.7 effective assets, three holdings) resting on a limited number of historical tail months. The bond and gold hedges may owe their performance to specific episodes: falling-rate regimes for Treasuries and the gold bull markets. If stock-bond correlation turns positive, as in an inflation-driven sell-off, the hedge fails and the sample CVaR understates the real tail. The 8.122% return target is also an in-sample historical mean, and the Sharpe of 0.33 is well below that of the return-optimised methods, so it gives up risk-adjusted return for the tail protection. Preferred when: When the regime emphasises downside and drawdown risk over return forecasts (late cycle), when the CMAs are judged unreliable, and when the CIO wants a tail-aware, forecast-free component in a compliant ensemble. It is preferable to variance-based methods when return distributions are clearly skewed or fat-tailed and the historical sample includes the stress episodes relevant to now. Invalidated if: It is the wrong choice if the stock-bond correlation regime has shifted so that Treasuries no longer hedge equity drawdowns, if the gold allocation is sustained by past episodes that will not repeat, or if the CRO's drawdown backtest shows the limit breached. It is also wrong if the CIO finds that a lower-concentration portfolio gives similar tail protection, which would suggest the three-asset solution is sample overfitting, or if the vote shows reviewers weigh forecast-based Sharpe above tail control.",
+    "tuning": {
+      "parameter": "minimum_return_pct",
+      "value": 8.121760003381533,
+      "untuned_volatility_pct": 0.6220470309839512,
+      "reached_band": true,
+      "untuned_sharpe": 0.04602895031438564
+    }
+  }
+}

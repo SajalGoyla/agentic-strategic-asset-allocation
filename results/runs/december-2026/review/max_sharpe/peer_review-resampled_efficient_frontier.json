@@ -1,0 +1,183 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-max-sharpe",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:08:48.188392Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/resampled_efficient_frontier/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/resampled_efficient_frontier/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4157,
+        "output_tokens": 3989,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.048884800000000006,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 604956627
+  },
+  "body": {
+    "reviewer_agent_id": "max_sharpe",
+    "reviewer_category": "return_optimized",
+    "reviewed_agent_id": "resampled_efficient_frontier",
+    "reviewed_category": "return_optimized",
+    "kind": "intra_category",
+    "strengths": [
+      "The arithmetic is internally consistent. Weights sum to 100%, and the active weights imply a 60/30/10 benchmark. Active equity of -29.0% reproduces from the weights. The stated HHI of 0.086 matches the weights, and 13.4 effective assets (exp-entropy) is correctly higher than 1/HHI of about 11.6. The proposer cites exp-entropy rather than 1/HHI and does not conflate them.",
+      "The output looks like resampling working as intended rather than a degenerate input. All 18 assets are held, the largest position is 15.5%, and there is none of the corner-solution concentration a plain tangency solve would give on these CMAs. Averaging across draws has spread weight across correlated assets as designed.",
+      "The method is applied honestly. The proposer states that the untuned default (2.59% vol, Sharpe 0.59) sat far below the 8-12% IPS band and that gamma was tuned to reach it. They say the 0.42 Sharpe is the price of extra risk and not a point of optimality, and they do not claim full IPS compliance because of the drawdown limit.",
+      "The ex-ante figures hold up in the CRO's backtest. Ex-ante vol of 8.00% against backtest vol of 7.97% shows the shrunk covariance describes this portfolio's realised path well. Ex-ante return, volatility and tracking error comply with the ratified IPS.",
+      "The proposal names its own failure modes accurately: bias is not diversified away, Sigma is not resampled, duration and real-asset overweights are correlated, and the target is tuned. The CRO's independent risk list matches these, so the self-assessment is credible."
+    ],
+    "weaknesses": [
+      "Resampling reduces weight variance, not bias. The tilts to value (11.6%), REITs (8.6%), long Treasuries (12.6%), commodities (6.0%) and gold (5.6%) are the CMA views passed through an averaging filter. If those views are wrong, all 18 positions inherit the error. The 13.4 effective assets measure weight dispersion, not independent bets. At the factor level this is mostly one real-asset/duration/value late-cycle view.",
+      "Sigma is held fixed across draws, so covariance error is never resampled. The sample length T that sets draw dispersion is not stated, and it controls how much shrinkage the averaging delivers. The result depends on an unreported parameter. The 8% volatility target also rests on a matrix whose correlations come from a sample with a mostly negative stock-bond correlation. If that correlation turns positive in an inflationary shock, long Treasuries (12.6%) stop hedging while REITs, commodities and value fall together. Realised volatility and drawdown would then exceed the figures shown.",
+      "The drawdown is -25.16% against the -25.0% limit, so there is essentially no cushion. The CRO attributes the trough to 2008 equity/REIT/commodity/HY stress. A sample that favours long duration probably understates the true tail. The breach is marginal, so as an ensemble input it is easily fixable by trimming risk-sleeve exposure. It is not structural, but it does mean the proposal could not be adopted as the final portfolio unchanged.",
+      "The us_large_cap weight of 0.2% (-59.8% active) is partly an overlap artifact. us_value (11.6%) plus us_growth (7.1%) is 18.7%, and these assets together span much of large-cap. The optimiser is swapping near-collinear exposures, so the headline benchmark deviation and some of the 4.39% tracking error reflect relabeling of US equity exposure rather than a pure active bet. The real active-equity bet is the -29.0% total underweight, plus the value/growth split.",
+      "The gamma-tuned objective departs from standard Michaud practice. Michaud typically averages rank-associated frontier portfolios, and here the proposal averages fixed-gamma utility solutions. The proposer calls this 'Michaud's own way of choosing a point on the frontier'. The claim is overstated: averaging fixed-gamma solutions does not guarantee that the averaged portfolio lies on the resampled frontier at a known rank, and the 8.00% volatility is a result to verify, not something guaranteed by construction. It also makes the method 'the same method at a different setting' only loosely, since the tangency default has no gamma.",
+      "The 15.5% short Treasury and 12.6% long Treasury weights form a barbell. This is a consequence of the CMAs and the vol target, but the proposal gives no explanation of why the short end is the largest position. A reader cannot tell whether this reflects the CMA return signal or the cash-like volatility budget.",
+      "The ex-ante Sharpe of 0.42 and the backtest Sharpe of 0.61 differ because they are built on different return inputs: forward-looking CMAs versus a 1993+ history favourable to bonds. The backtest Sharpe should not be read as confirmation of the CMAs."
+    ],
+    "technical_errors": [],
+    "score": 0.62,
+    "rationale": "I found no clear technical errors. The weights, active weights, HHI, effective-N and ex-ante vs backtest volatility are all mutually consistent, and the diversified output with no corner solutions is what a working resampled optimiser should produce. The Sharpe drop from 0.59 to 0.42 is a correctly described consequence of gamma tuning and not a flaw. What holds the score down is the premise and the margins. First, the diversification is at the weight level: the tilts are one correlated late-cycle real-asset, duration and value view, and resampling cannot correct biased CMAs or an unresampled Sigma. Second, the drawdown sits right at the limit with a sample that probably flatters long duration. Third, the method description (fixed-gamma averaging presented as Michaud's own, no stated T) leaves the dispersion of draws undocumented. The drawdown breach is marginal and is evidence for the ensemble, not grounds for dismissal. The portfolio would contribute a return-aware, non-concentrated component but would need a lower risk-sleeve or duration weight to clear the -25% limit with a margin. I rate it as a competent, honestly argued proposal with real but disclosed vulnerabilities."
+  }
+}

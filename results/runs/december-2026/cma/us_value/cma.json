@@ -1,0 +1,92 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:00:52.572224Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/us_value/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/us_value/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/us_value/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3805,
+        "output_tokens": 2412,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.098755,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/us_value/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "us_value",
+    "horizon_years": 3,
+    "expected_return_pct": 9.83,
+    "volatility_pct": 14.8142,
+    "method_range": [
+      8.2321,
+      12.288
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "inverse_gordon",
+          "weight": 0.4
+        },
+        {
+          "method": "implied_erp_cape",
+          "weight": 0.2
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.2
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.1
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.1
+        }
+      ],
+      "expected_return_pct": 9.83,
+      "confidence": "medium",
+      "dispersion": "moderate",
+      "regime_logic": "Stage 1 calls late-cycle at only medium confidence (0.40), with restrictive policy, stagflation risk and a 25-35% recession probability. Exhibit 4 tilts late-cycle toward valuation and regime-adjusted methods. The regime_adjusted candidate (11.97%) and the regime_fit signal, however, both condition on months labelled 'expansion', not late_cycle. That is a regime mismatch, so the candidate does not answer the question Exhibit 4 asks of it. I therefore cut it to 10% instead of the 19% the auto-blend gives it. The weight released goes to the cash-flow methods, which is where the late-cycle tilt properly lands. For Value specifically, late-cycle is mixed. Restrictive policy and a steeper front end support bank net interest margins, and inflation risk supports energy earnings. Both fit Value's short-duration, Rates(+) and Inflation(+) profile. But a recession would hit credit-sensitive financials and cyclical industrials hard, and the 25-35% probability argues against the high backward-looking figures.",
+      "valuation_context": "Dividend yield carries more of Value's total return than for the other equity sleeves (key consideration 4), so I treat the inverse-Gordon build (9.20%) as the anchor, at 40%. Its 1.79% dividends plus 1.72% WRDS net buybacks give a 3.5% cash yield that is directly observed, not a proxy. The weakness is the zero valuation-change term: there is no long valuation history outside US Large Cap. I keep that zero rather than adding a speculative value-reversion uplift. On key consideration 3, I read the wide book-based value spread as at least partly a measurement artefact, since intangible-heavy firms look expensive on book. A cheap-on-book spread therefore does not justify tilting toward the historical method. The implied ERP from IWD's trailing earnings yield (8.37%) is a second, independent valuation read and gets 20%. Its lower confidence reflects that it uses the ETF's trailing E/P instead of a cyclically adjusted figure, and trailing earnings at a late-cycle peak flatter the yield, which offsets the conservatism. The two valuation methods agree near 8.4-9.2%, well below history's 12.3%. That gap is the main decision, and I lean toward the valuation reading without discarding history entirely, given the 3-year horizon.",
+      "signal_alignment": "The composite signal is +0.24. It is driven by technicals: relative momentum +0.89, 12-1 momentum +0.44, trend +0.20. Value has just returned 24.2% over one year and 19.8% a year over three, against 10.1% since 1990. The 36-month mean-reversion signal (-0.57) flags that stretch. The macro alignment signals are essentially zero (all within ±0.02). The rate-alignment correlation is small but positive (+0.07), consistent with key consideration 1 that Value, unlike Growth, should not suffer from higher rates. Nothing in the estimate implies a negative rates sign. Strong momentum argues against going all the way to the valuation floor near 8.3%, so I keep 20% on historical_erp. The mean-reversion signal and the elevated three-year run argue against following momentum up toward the 10-12% candidates. The final 9.83% sits slightly below the auto-blend (10.15%), a modest hedge against the momentum signal, not a contrarian bet.",
+      "rationale": "Custom blend: inverse_gordon 40%, implied_erp_cape 20%, historical_erp 20%, bl_equilibrium 10%, regime_adjusted 10%, giving 9.83%. This is inside the [8.23, 12.29] range and 0.3pp below the auto-blend. Dispersion is moderate (4.06pp) and reflects a real split: backward-looking methods sit at 12-12.3% and cash-flow and equilibrium methods at 8.2-9.2%. I overweight the inverse-Gordon build because a large observable dividend and buyback yield makes it more reliable for Value than for other equity sleeves (consideration 4). I underweight regime_adjusted because it conditions on expansion months while stage 1 calls late-cycle. Black-Litterman stays at 10% because its weight reflects ETF AUM, not market size. Historical ERP is kept at 20% as a check against over-trusting a zero valuation-drift assumption, and in deference to strong momentum. Sector composition (consideration 2) makes this partly a bet on bank margins and oil. Both are supported by restrictive, inflation-prone conditions but exposed to the 25-35% recession risk, which argues for a mid-range figure. The implied excess return of about 5.5% over the 4.28% T-bill, at 14.81% volatility, gives a Sharpe ratio near 0.37. That is plausible and below Value's realised history. On consideration 5, holdings overlap with us_growth through Russell's split names; this does not change the return estimate but should be noted in portfolio construction. Governing policy is config/ips.yaml, reported as ratified for this run."
+    }
+  }
+}

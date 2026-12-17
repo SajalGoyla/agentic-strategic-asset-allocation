@@ -1,0 +1,185 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-cvar-minimization",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:08:48.201396Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/hierarchical_risk_parity/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/hierarchical_risk_parity/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3987,
+        "output_tokens": 4152,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.050174800000000006,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 604956627
+  },
+  "body": {
+    "reviewer_agent_id": "cvar_minimization",
+    "reviewer_category": "non_traditional",
+    "reviewed_agent_id": "hierarchical_risk_parity",
+    "reviewed_category": "risk_structured",
+    "kind": "inter_category",
+    "strengths": [
+      "The proposal is candid about its non-compliance: volatility is 6.78% against an 8-12% band, tracking error is 6.14% against a 6.0% budget, and it does not claim to fit the ratified IPS. It also says the method has no parameter that would fix this without changing what HRP is.",
+      "The premise is clearly stated and testable. HRP needs a stable correlation structure and no return forecasts. That is a defensible choice in late cycle, when the proposal says return inputs are least reliable, and it avoids covariance inversion and corner solutions.",
+      "The concentration is explained rather than hidden. The effective number of assets is 11.5 by entropy, and HHI 0.108 checks out against the table (the weights I summed give about 0.1085). No single weight exceeds about 19%, so the method has not collapsed onto one or two names.",
+      "The proposal discloses that excluding cash and short Treasuries (decision 61) determines the result, since HRP would otherwise put 76-98% there. It also gives a concrete role for the portfolio, as a low-volatility, return-agnostic sleeve for the CIO to blend.",
+      "Ex-ante volatility (6.78%) and backtest volatility (6.79%) agree. The 0.35 versus 0.48 Sharpe difference is correctly attributed to forward CMAs versus realised history, so the reported numbers are internally consistent."
+    ],
+    "weaknesses": [
+      "The portfolio is return-agnostic in intent but not in effect. Inverse-variance splitting implicitly bets that low-volatility assets are adequately compensated. About 78% in fixed income and about 11% in equity is a large implicit view on rates and credit. The 'no CMA error' claim moves the estimation risk into the volatility ranking and the universe definition rather than removing it.",
+      "The diversification is probably less than it appears. Intermediate and long Treasuries, IG, international sovereigns and corporates, and EM debt all load on a shared rate-level factor. Putting them in 'separate clusters' with 'real budget' each gives a cluster count that overstates independent risk. A -21.28% drawdown at 6.8% volatility is the signature of one shared exposure. The effective-N of 11.5 is a weight statistic, not a risk-factor count.",
+      "The method depends on stock-bond correlation staying negative or low. The backtest window (1993+) contains little positive-correlation history beyond 2022. In an inflation or rate shock, the bond ballast and the diversification fail together while equity is too small to offset it. The drawdown is only 3.7 points inside the -25% limit, so that headroom is thin.",
+      "Variance-based budgeting understates tail risk in the credit sleeves. About 39% is in credit (IG, HY, international corporates, USD EM debt), and these assets have low volatility in calm periods but behave like equity beta in growth shocks (2008, 2020). Splitting risk by variance gives them generous budgets in late cycle, when spreads are likely tight and the left tail is fat.",
+      "The result is highly sensitive to construction choices. Single-linkage chaining can reshuffle the tree after small correlation changes. The cash and short-Treasury exclusion alone moves the portfolio from 76-98% cash-like to 78% bonds. The weights therefore reflect the universe design as much as the market structure, which weakens the claim that the output is 'the method working as designed'.",
+      "The IPS breaches are structural, not marginal. Volatility is 1.2 points under the floor, and tracking error is over budget mainly because of the 57.8-point US large cap underweight (total equity about 48.7 points under). Because the proposal gets its compliance from blending, its value depends entirely on what the other sleeves hold in duration, spread and equity. A bond-heavy blend partner would make the rate and credit concentration worse, not better.",
+      "Realised beta of about 0.55 means the portfolio forgoes the equity premium in a late-cycle market that may still be rising. The proposal's own 'invalidated if' conditions (reliable CMAs, persistent positive stock-bond correlation) are plausible enough in the current regime that the premise is not strongly supported by it."
+    ],
+    "technical_errors": [
+      "The stated assumption of 'equal-ish risk budgeting across clusters' and the phrase 'splits risk budget down the tree' misdescribe HRP. Recursive bisection allocates between clusters in inverse proportion to cluster variance, which is not equal risk contribution. The resulting risk is concentrated in rates and credit (~78% bonds, ~11% equity), which is the opposite of equal risk budgets. This is a description error rather than a calculation error, but it affects how the portfolio's diversification is read."
+    ],
+    "score": 0.5,
+    "rationale": "As a stand-alone proposal it is competently built and unusually honest. The numbers are consistent, the concentration metrics check out, and it says plainly that it fails two hard IPS limits. Failing those limits is not what lowers my score, because they bind only on the final portfolio. The score is held near the middle because of the premise. HRP is presented as sidestepping forecasting, but it carries an implicit view that low-volatility, rate-and-credit-heavy assets are the right place for risk budget, and it relies on a stock-bond correlation regime that late cycle does not clearly support. The CRO's drawdown of -21.28%, the thin 3.7-point headroom against the limit, and the shared rate-factor exposure show that the 11.5 effective assets overstate real diversification. Variance-based splitting also treats credit as defensive when its tail behaves like equity. Reviewers who share the proposer's framework may judge the clustering mechanics; my concern is whether the regime supports the premise. Its value to the CIO is conditional: it is useful as ballast only if the other sleeves bring equity and do not add more duration and spread. I do not see an error that invalidates the construction, so I score it as a moderate-quality proposal with a debatable premise."
+  }
+}

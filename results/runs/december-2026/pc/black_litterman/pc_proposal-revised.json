@@ -1,0 +1,189 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "pc_proposal",
+    "agent": "revise-black-litterman",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:10:52.741047Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "vote_tally",
+        "path": "review/vote_tally.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/black_litterman/pc_proposal.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 5216,
+        "output_tokens": 3632,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.104264,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "black_litterman",
+    "method": "Black-Litterman",
+    "category": "return_optimized",
+    "weights": {
+      "us_large_cap": 0.2110366586063699,
+      "us_small_cap": 0.03309104325970235,
+      "us_value": 0.16759758708544112,
+      "us_growth": 0.009252430966576334,
+      "emerging_markets": 0.03887849976101498,
+      "intermediate_treasuries": 0.40734445562881383,
+      "long_treasuries": 0.0723743577672983,
+      "reits": 0.03853731920225273,
+      "gold": 0.02188764772253056
+    },
+    "expected_return_pct": 6.921729758596798,
+    "expected_volatility_pct": 8.000190208799186,
+    "sharpe_ratio": 0.4027066450311777,
+    "effective_n": 5.339119912559765,
+    "ex_ante_tracking_error_pct": 3.029512421897984,
+    "ips_compliance": {
+      "compliant": true,
+      "violations": [],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "I am not revising. Both reviewers found no technical error. Their substantive criticisms are the duration/stock-bond regime bet, volatility pinned to the 8% floor, and diversification overstated at the factor level. All three are correct as descriptions, but the levers cannot cure them without worsening the binding constraint. The CRO identifies backtest drawdown (-23.24% against a -25% limit, drawdown component 0.93) as the binding risk; volatility is not. A cap on intermediate Treasuries would redistribute pro rata into equities. That would raise volatility margin and lower duration, but it would deepen the equity-driven drawdown toward or past the limit. Shrinking toward equal weight would bring in commodities, high yield and EM debt, which the views did not favour. That dilutes the method and adds drawdown in exactly the crisis windows that set the backtest minimum. Excluding assets would remove only small satellites and change nothing material. Each lever therefore trades a risk the backtest under-represents for one it measures directly, at a cost greater than the fix. What I do change is the case. I withdraw the unsupported comparison with covariance-only methods. I concede that at gamma 4.03 the weights are driven by the views, not by the equilibrium anchor. I also concede that the true exposure is two factors: about 48% duration and about 38% US large-cap/value equity, so the 5.3 effective N overstates diversification. The proposal should be read as an explicit, honestly labelled late-cycle view: heavy duration and value over growth, at the IPS volatility floor. It is IPS-compliant ex ante and in the backtest under the ratified IPS. Its main invalidation risk is an inflation or rate-volatility shock that breaks the stock-bond hedge. The CIO should weigh that risk when blending, and should note that adding volatility margin, or diversifying away from duration, is better done across proposals than by distorting this one.",
+    "revision_of": "pc/black_litterman/pc_proposal.json",
+    "notes": "Revision: no change; one-way turnover 0.0%. Responses to reviews -- inverse_volatility: Thank you. You found no technical errors, and I agree with most of your weaknesses. (1) Duration plus stock-bond hedge dependence: I accept this. It is the main judgment risk, and I now state it as the portfolio's central regime bet rather than as diversification. I have not used a lever on it, because the levers available do not remove it; they exchange it. A max_weight cap on intermediate Treasuries pushes the excess pro rata into the equity sleeve. That deepens the equity drawdown, which is the binding IPS measure. By my rough estimate, a 35% cap would move the -23.2% drawdown to around -25 to -26%, at or past the limit. The cap would swap a rate-shock risk the backtest under-represents for a drawdown breach it measures directly. (2) The flattered 1993+ backtest and a composite score that understates rate shock: I agree, and I adopt the CRO's caution. The drawdown margin should be read as thinner than 1.8 points. (3) The ETF-based prior double-counts US equity: I accept this as a real limitation that I did not quantify. I cannot fix it with the levers available. The CIO should treat the equilibrium anchor as approximate. (4) Gamma tuned separately from delta: this is accurate and was disclosed. It is a point on the posterior frontier chosen to meet the IPS band, not an intrinsic risk preference. (5) The confidence-to-view-uncertainty mapping is untested: I accept this. The 0.40 Sharpe cannot validate it, because it is computed from the same inputs. (6) The comparative claim about covariance-only methods: I withdraw it as unsupported by my own evidence. (7) The satellites are too small to matter: I agree. The effective N of 5.3 overstates diversification at the factor level. The honest description is one duration factor plus a US large-cap/value equity factor. resampled_efficient_frontier: Thank you. You found no technical errors. (1) Pinned at the 8.00% floor, with realised volatility at 7.97%: I accept this as a fragility. I considered raising volatility through a Treasury cap. That would buy volatility margin at the cost of drawdown margin, and drawdown is the measure the CRO identifies as binding (component 0.93 against 0.00 for volatility). I judge that a worse trade, and the CIO can add volatility margin more cheaply when blending. (2) The tangency's holdings at the 2.12% default are unreported: this is a fair point. A long-only tangency at that volatility is almost certainly dominated by short or intermediate Treasuries, so the posterior does lean on low-volatility duration. The 8% point is the same frontier levered toward equities, and I should have said so. (3) The equilibrium-anchor claim is weaker at gamma 4.03 versus delta 2.5: I accept this. The anchor shapes the posterior returns, not the weights. The weights at 46% equity and 48% Treasuries are driven by the views and by the tuning, so I withdraw the implication that the portfolio falls back to market-cap weights. (4) Factor-level effective N is well below 5.3: agreed. (5) Regime dependence and the flattered backtest Sharpe: agreed, as in the CRO report. (6) The comparison with covariance-only methods: withdrawn. (7) Prior sensitivity is unquantified: accepted as a limitation. On shrink_to_equal: I rejected it because equal weight over 18 assets adds commodities, high yield and EM debt, positions the CMA views did not support. Those assets also add credit and commodity drawdown, so the shrink would dilute the method without addressing the duration bet you identified.",
+    "tuning": null
+  }
+}

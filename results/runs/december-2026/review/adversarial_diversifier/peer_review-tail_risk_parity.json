@@ -1,0 +1,185 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-adversarial-diversifier",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:08:48.183621Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/tail_risk_parity/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/tail_risk_parity/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3966,
+        "output_tokens": 4935,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.065792,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 604956627
+  },
+  "body": {
+    "reviewer_agent_id": "adversarial_diversifier",
+    "reviewer_category": "non_traditional",
+    "reviewed_agent_id": "tail_risk_parity",
+    "reviewed_category": "non_traditional",
+    "kind": "intra_category",
+    "strengths": [
+      "Execution is consistent with the stated method: the 16 weights sum to 100.0%, equity is 23.6%, fixed income 62.4% and real assets 14.0%. The Herfindahl of 0.077 reproduces from the table (sum of squared weights is about 0.0767). The active weights are coherent with a 60/40-style benchmark of 60% US large cap, 30% intermediate Treasuries and 10% IG.",
+      "The weight pattern is what an equal-downside-risk-contribution method should produce when it is working. Higher-downside sleeves (US large cap, small cap, growth, EM) get 3-4.4%. Lower-downside sleeves (intermediate Treasuries 14.2%, IG 10.6%) get the most. Long Treasuries get roughly half the intermediate weight, consistent with their larger downside per dollar. Nothing looks like a degenerate input (no corner solutions, no single sleeve dominating).",
+      "It handles the cash/short-Treasury problem openly. Excluding them by construction (decision 61) is disclosed, and the proposal says plainly that the zero weight is not a liquidity view. Without that exclusion the output would be a cash fund.",
+      "It is candid about its own limits: the volatility breach, the dependence on one 1993+ sample, and the joint bond/equity sell-off as its stated invalidation case. The ex-ante figures (6.55% return, 7.66% volatility, 0.37 Sharpe) are correctly described as judged CMAs applied after the fact to weights that never saw them.",
+      "The CRO's metrics (VaR 3.06%, composite 0.42) show a portfolio that is not extreme on most dimensions. Concentration is very low and the only listed IPS breach is a modest 0.34pp shortfall on the volatility floor."
+    ],
+    "weaknesses": [
+      "The headline risk is a duration-and-spread bet. About 62% is in fixed income and about 21% in HY, USD EM debt and international corporates, which fall with equities in stress. The portfolio has benchmark beta of 0.71 with only 23.6% in equity sleeves, and the -20.92% drawdown uses most of the -25% limit. In a joint rate/inflation shock the method sees little risk exactly where the portfolio is concentrated. Equal risk contribution across sleeves says little about equal exposure to a common factor, because the credit and duration sleeves share one.",
+      "The label 'tail-risk' is stronger than the estimator. A semicovariance below each asset's own mean uses roughly half the monthly observations, not the tail. It is likely to be close to ordinary covariance and so to a standard risk-parity solution. The proposal's claim to be the only method that asks which assets hurt in bad months, and the notes' remark about 'few tail months', overstate what the threshold isolates. A genuinely tail-focused version would use a lower threshold or a CVaR-based contribution, with far fewer observations and far noisier estimates.",
+      "Risk contributions computed from an asset-by-asset below-own-mean semicovariance are a proxy. They are not the contributions to the portfolio's actual downside, because the portfolio's own shortfall is not w'Σ_D w when each asset uses a different threshold. The equalisation is therefore exact on the proxy and only approximate on the quantity the proposal says it equalises (Estrada's additive form needs a common, exogenous threshold).",
+      "Weights, ex-ante volatility and backtest volatility all come from the same 402 months, so the 7.66% = 7.66% agreement and the 0.54 backtest Sharpe are not out-of-sample evidence. The 'inherits none of the CMA error' claim is true, but it swaps CMA error for covariance and semicovariance estimation error from one sample. The proposal does not address that error.",
+      "The volatility breach is small (0.34pp), yet the proposal says the method has no lever to fix it. A modest, disclosed tilt toward equity or HY, or a stated target-volatility rule within the no-leverage constraint, would cure it. The 'building block' argument relies on the CIO finding return-seeking partners that bring no offsetting problems (for example more bond/credit duration). Whether the blend lands in the band without worsening drawdown is not demonstrated.",
+      "Tracking error of 4.95% against a 6% budget, driven by a -55.6% active US large cap position, means the portfolio will lag badly in a sustained equity rally. That is the late-cycle regime's other tail, and the proposal gives it little weight.",
+      "The 'effective number of assets' of 14.4 of 18 is measured against a universe that includes two assets excluded by construction. Against the 16 eligible assets the diversification claim is less striking than presented."
+    ],
+    "technical_errors": [
+      "The notes say 'about 57% in bonds' and the rationale builds its invalidation case on that figure, but the table's fixed-income weights sum to 62.4% (14.2+7.6+10.6+8.3+8.9+7.8+5.0), which the CRO also reports as about 62%. The proposal's own number does not follow from its weights, and it understates the exposure its stated invalidation case depends on."
+    ],
+    "score": 0.58,
+    "rationale": "As an execution audit the proposal is mostly clean. The weights sum correctly and the Herfindahl and active positions are consistent. The pattern looks like an equal-downside-risk-contribution method working normally, not a degenerate input, and the cash exclusion is handled as designed. The score is held down by five things. (1) The estimator is labelled tail-risk but uses a below-own-mean threshold, so it is closer to ordinary downside risk parity and is not additive in the portfolio's true downside. (2) The result is a heavy, correlated duration-and-credit position, about 62% fixed income with about 21% equity-like credit, that the method's own risk measure underweights. Drawdown and tracking error are both near their limits. (3) All validation is in-sample. (4) The volatility floor is breached by a small margin that a small disclosed adjustment could fix, so the claim that no lever exists is not convincing. (5) The proposal misstates its own bond weight as 57% against 62.4%. It would be useful to the ensemble as a forecast-free stabilising sleeve, but the CIO should not treat it as a low-risk anchor in a late-cycle regime where bond and equity sell-offs are the main concern."
+  }
+}

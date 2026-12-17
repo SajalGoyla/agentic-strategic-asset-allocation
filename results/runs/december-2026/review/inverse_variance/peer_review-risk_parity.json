@@ -1,0 +1,184 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-inverse-variance",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:08:48.201878Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/risk_parity/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/risk_parity/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3967,
+        "output_tokens": 4557,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.054184800000000005,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 604956627
+  },
+  "body": {
+    "reviewer_agent_id": "inverse_variance",
+    "reviewer_category": "heuristic",
+    "reviewed_agent_id": "risk_parity",
+    "reviewed_category": "risk_structured",
+    "kind": "inter_category",
+    "strengths": [
+      "The method is honest about its premise: risk, not return, is what gets diversified, and the notes state that equal risk contribution implies roughly similar Sharpe ratios across assets. The key assumption and the invalidation conditions (positive stock-bond correlation, a bond volatility jump) are named explicitly.",
+      "It does not depend on the CMAs for its weights, so its weights carry no return-forecast error. That is a defensible stance in a late-cycle regime with low-confidence return views.",
+      "The portfolio is genuinely broad, with 16 of 18 assets held, 14.3 effective names, and no single position above 16.5%. The concentration in intermediate Treasuries is correctly explained as lower-volatility assets receiving more capital, not as a near-singular matrix.",
+      "Ex-ante volatility (7.56%) and backtest volatility (7.55%) agree almost exactly, so the covariance estimate is internally consistent with the realised path.",
+      "It reports the volatility-floor breach and its cause candidly, without pretending the IPS band is met. It also admits that the cash and short-Treasury exclusion is a design choice, not a view.",
+      "It carries diversifiers a late-cycle regime calls for: long Treasuries, gold and commodities."
+    ],
+    "weaknesses": [
+      "The claim that the method 'inherits none of the forecast error' is overstated. Equal risk contribution implies a return view, namely that every sleeve earns the same Sharpe ratio (and, strictly, that correlations are uniform). That puts commodities, HY, EM debt and gold on a par with Treasuries. The method also inherits all of the covariance estimation error, and the covariance is drawn from a 1993-onward sample that was benign for bond-equity diversification and omits the inflation regimes. The method is not view-free. It swaps an explicit return view for an implicit equal-Sharpe one.",
+      "The weights depend on how the universe is partitioned. Four US equity sleeves (large, small, value, growth) are highly correlated and together get about 16.5%. Seven bond sleeves, several of them rate-driven, get about 61%. Adding or splitting near-duplicate sleeves shifts the risk budget, so 'equal risk contribution' is equal per labelled asset, not per independent risk factor. The 14.3 effective assets overstates real diversification, since the rate factor and the credit/equity-beta factor are each spread across many lines.",
+      "The late-cycle risk is a positive stock-bond correlation or an inflation-and-rates shock. That is the scenario in which the 61% fixed-income weight is the main loss source and the equal-risk logic understates it. The backtest drawdown of -20.33% is about 81% of the -25% IPS limit, at only 7.5% volatility. That signals slow, correlated declines that a variance-based risk budget does not see. HY, EM debt and international corporates (about 19%) behave like equity in a risk-off episode, so the true equity-like exposure is well above the 23% the weights suggest.",
+      "The proposal calls 5.06% tracking error 'moderate', but it is about 84% of the 6% budget, and the CRO scores tracking error and drawdown above 0.8. The benign wording understates how little room remains. The realised benchmark beta of 0.69 also means a systematic lag in an equity rally.",
+      "The 'only leverage can fix the volatility shortfall' argument is too strong. The gap to the floor is small (7.56% vs 8.0%). The portfolio already depends on a universe choice (excluding cash and short Treasuries) that lowers volatility. A different universe or a cap on the lowest-volatility sleeves could close the gap without leverage. The breach is therefore partly a product of choices, not purely a property of the method.",
+      "The 'soft breach, the ensemble can repair it' argument is speculative. Raising volatility by blending in a return-seeking proposal also raises drawdown, and this portfolio is already close to the drawdown limit. The offered repair is not free, and the proposal does not quantify it.",
+      "Sharpe of 0.37 (CMA-based) and 0.56 (historical backtest) differ materially. The proposal gives no reason to trust the historical figure, which flatters it because the sample was benign for bonds. Its expected return of 6.53% is itself driven by the CMAs it claims not to read."
+    ],
+    "technical_errors": [],
+    "score": 0.55,
+    "rationale": "I am reviewing the premise, not the execution. The premise is that historical covariances are a reliable guide to forward risk and that return gaps are too uncertain to act on. That is coherent and has some support in a late-cycle regime with noisy return views. The proposal is internally consistent: the weights are plausible for equal risk contribution, the effective-N and Herfindahl figures fit together, and the 7.56% expected volatility matches the 7.55% backtest. I found no mis-specified objective or impossible number, so I list no technical errors. The score is held back for four reasons. (1) The method is less assumption-free than advertised, because it implicitly assumes equal Sharpe ratios and its output depends on how many near-duplicate sleeves the universe contains. (2) Its fixed-income-heavy risk budget is least reliable in the one regime that matters most for late cycle, an inflation or rates shock that turns stock-bond correlation positive. The -20.3% drawdown shows that exposure at only 7.5% volatility. (3) The volatility floor breach and the tracking-error and drawdown proximity to limits are described more mildly than the CRO's evidence supports. (4) The argument that the ensemble can repair the breach is untested. I credit its transparency, its breadth, and its value as a low-forecast-error ballast for the CIO, and I treat the IPS breach as evidence about what it contributes, not as grounds for dismissal. Overall it is a reasonable but not strong standalone proposal, whose usefulness depends on the ensemble partner."
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "signals",
+    "agent": "emerging-markets",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T21:58:57.608789Z",
+    "produced_by": "script",
+    "provenance": {
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      },
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "valuation/shiller_us_equity": {
+        "run_id": "20261217T215318Z",
+        "sha256": "59ecfc89a99a4b4edf39c630d2677ccb2bdb6b31c807d7dc8a665223c4a3140c"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      }
+    },
+    "inputs": [],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [],
+    "report_path": "reports/signals.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "emerging_markets",
+    "signals": [
+      {
+        "name": "momentum_12_1",
+        "category": "technical",
+        "value": 0.1623440534782583,
+        "score": 0.2128748792688089,
+        "rationale": "11-month return skipping the last 1, vs. its own history",
+        "source": "market/asset_returns_monthly"
+      },
+      {
+        "name": "trend",
+        "category": "technical",
+        "value": -0.05568882185439383,
+        "score": -0.35835867772752816,
+        "rationale": "price against its 10-month moving average",
+        "source": "market/asset_returns_monthly"
+      },
+      {
+        "name": "mean_reversion",
+        "category": "technical",
+        "value": 0.5246751278099371,
+        "score": -0.4686567092126454,
+        "rationale": "36-month return, inverted: a stretched run tends to revert",
+        "source": "market/asset_returns_monthly"
+      },
+      {
+        "name": "relative_momentum",
+        "category": "technical",
+        "value": 0.1623440534782583,
+        "score": 0.7777777777777777,
+        "rationale": "momentum rank against the other 17 asset classes",
+        "source": "market/asset_returns_monthly"
+      },
+      {
+        "name": "regime_fit",
+        "category": "macro",
+        "value": 0.0035106827095928474,
+        "score": 0.11008927825099532,
+        "rationale": "mean return in 161 past 'expansion' months vs. its unconditional mean",
+        "source": "macro/regime_history"
+      },
+      {
+        "name": "growth_alignment",
+        "category": "macro",
+        "value": -0.11573444506739207,
+        "score": -0.008257381600117452,
+        "rationale": "correlation with the growth score (-0.12) times its level today (+0.07)",
+        "source": "macro/regime_history"
+      },
+      {
+        "name": "inflation_alignment",
+        "category": "macro",
+        "value": 0.2047970907104039,
+        "score": -0.035621316699381,
+        "rationale": "correlation with the inflation score (+0.20) times its level today (-0.17)",
+        "source": "macro/regime_history"
+      },
+      {
+        "name": "monetary_policy_alignment",
+        "category": "macro",
+        "value": 0.09119965175975459,
+        "score": -0.02912488593941748,
+        "rationale": "correlation with the monetary_policy score (+0.09) times its level today (-0.32)",
+        "source": "macro/regime_history"
+      },
+      {
+        "name": "financial_conditions_alignment",
+        "category": "macro",
+        "value": 0.2935136158724617,
+        "score": -0.006137879973681599,
+        "rationale": "correlation with the financial_conditions score (+0.29) times its level today (-0.02)",
+        "source": "macro/regime_history"
+      }
+    ],
+    "composite_score": 0.08784453643916067
+  }
+}

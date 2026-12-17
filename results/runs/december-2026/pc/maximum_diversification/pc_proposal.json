@@ -1,0 +1,196 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "pc_proposal",
+    "agent": "pc-maximum-diversification",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:02:41.053143Z",
+    "produced_by": "hybrid",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 1215,
+        "output_tokens": 1282,
+        "cache_read_tokens": 7814,
+        "cost_usd": 0.0168128,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": null
+  },
+  "body": {
+    "agent_id": "maximum_diversification",
+    "method": "Maximum diversification",
+    "category": "risk_structured",
+    "weights": {
+      "us_small_cap": 0.09090341330526144,
+      "us_value": 0.016951391215946722,
+      "us_growth": 0.09755762078262116,
+      "emerging_markets": 0.0013216084872445077,
+      "intermediate_treasuries": 0.18168991819555638,
+      "long_treasuries": 0.2831524861342408,
+      "reits": 0.029306032002691326,
+      "gold": 0.1287114274825649,
+      "commodities": 0.1704061023938727
+    },
+    "expected_return_pct": 6.478307860853705,
+    "expected_volatility_pct": 7.881188543071842,
+    "sharpe_ratio": 0.3525239683925651,
+    "effective_n": 6.416814577828116,
+    "ex_ante_tracking_error_pct": 6.860207577934584,
+    "ips_compliance": {
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "objectives.volatility",
+          "severity": "hard",
+          "message": "expected volatility 7.88% outside the 8.0-12.0% band",
+          "observed": 7.881188543071842,
+          "limit": 8.0,
+          "entity": null
+        },
+        {
+          "rule": "active_risk.tracking_error",
+          "severity": "hard",
+          "message": "ex-ante tracking error 6.86% exceeds the 6.0% budget vs. 60/40 equity-bond benchmark",
+          "observed": 6.860207577934584,
+          "limit": 6.0,
+          "entity": null
+        }
+      ],
+      "not_evaluated": [
+        "objectives.max_drawdown"
+      ]
+    },
+    "rationale": "Maximum diversification maximises the ratio of the weighted-average asset volatility to portfolio volatility. It uses only the covariance matrix and ignores the CMAs, so it carries none of the estimation error in the return forecasts. Its stated Sharpe of 0.35 uses the judged CMAs only to score the result; they did not choose the weights. In a late-cycle regime, where return forecasts are least reliable and the covariance structure is more trustworthy, the paper's agents (§4.3) favoured covariance-driven methods, and this is one. Diversification here comes from correlation structure, not from spreading weight evenly. The portfolio holds 6.4 effective assets out of 18 because it sizes positions by how little each one duplicates the others. That is why it pairs long Treasuries with gold, commodities and US growth and small-cap equity, and holds almost nothing in emerging markets and value. The method sees those as highly correlated with other holdings, and the weights should be read that way. This is the method working as designed, not a covariance matrix failing. The portfolio gets there without leaning on a forecast of which asset will outperform.\n\nThe portfolio is outside the IPS as produced. Volatility is 7.88% against an 8.0% floor, a narrow miss, and tracking error is 6.86% against a 6.0% budget. The IPS is ratified. The method has no parameter that could fix either breach without turning it into a different method, so I leave both. The volatility shortfall also follows from the method's design: it was built over the universe without cash and short Treasuries (decision 61), and the near-miss is not an estimation artefact. Without that exclusion it would have been mostly cash, so zero weight in cash and short Treasuries is a design choice and says nothing about the method's view of liquidity. Its contribution to a compliant ensemble is what it adds in structure. It offers a real-asset and long-duration diversifier, with gold, commodities and long Treasuries, which the CIO can blend with higher-volatility or benchmark-hugging proposals. Blending would lift volatility into the band and pull tracking error down, while keeping the low-correlation sleeves that equal weight and the 60/40 benchmark under-represent.",
+    "revision_of": null,
+    "notes": "Key assumption: The covariance matrix, estimated on past returns, describes how the assets will co-move over the holding period, and in particular that the low correlations between long Treasuries, gold, commodities and equities will persist. Main weakness: The portfolio is leaning hard on one correlation regime: 28% in long Treasuries and 17% in commodities, with 13% in gold. If inflation-driven shocks push stock-bond correlation positive, long Treasuries stop diversifying equities and the diversification ratio the method maximises collapses. The method also ignores expected returns altogether, so it will hold a low-return diversifier if it is uncorrelated. The result is a tracking error of 6.86% against the 60/40 benchmark, outside the 6.0% budget, and a volatility below the IPS floor. Preferred when: It should be preferred when return forecasts are weak or contested, as late-cycle makes them, and when correlations are stable and the covariance estimate is trusted. It also suits a CIO who wants a diversifying real-asset and long-duration sleeve inside an ensemble, particularly one that needs to move away from an equity-heavy benchmark without betting on a macro view. Invalidated if: It would be the wrong choice if the stock-bond correlation turned persistently positive, which would remove the diversification benefit of the long Treasury position. It would also be wrong if the correlations between gold, commodities and equities rose sharply in a stress, or if the covariance estimate proved unstable between windows. Finally, if the tracking error to the 60/40 benchmark cannot be reduced by blending in other proposals, the CIO could not use it in a compliant recommendation.",
+    "tuning": null
+  }
+}

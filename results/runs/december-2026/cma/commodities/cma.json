@@ -1,0 +1,84 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:00:52.589515Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/commodities/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/commodities/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/commodities/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3665,
+        "output_tokens": 2368,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0648436,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/commodities/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "commodities",
+    "horizon_years": 3,
+    "expected_return_pct": 5.93,
+    "volatility_pct": 19.1958,
+    "method_range": [
+      4.8222,
+      6.5256
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "historical_erp",
+          "weight": 0.35
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.25
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.4
+        }
+      ],
+      "expected_return_pct": 5.93,
+      "confidence": "low",
+      "dispersion": "tight",
+      "regime_logic": "Stage 1 calls late cycle with restrictive policy and stagflationary risk, at only medium confidence (0.40), with a 25-35% recession probability. For commodities this cuts both ways. A late-cycle inflation impulse is historically the best stretch for this asset, its strongest exposure in the universe being inflation (++). A recession, by contrast, hits energy demand hard, as 2008 and 2020 showed in the -74.55% drawdown. Exhibit 4 would normally tilt toward regime-adjusted and valuation methods here, but there is a mismatch. The regime_adjusted candidate (and the regime_fit signal) conditions on past months labelled 'expansion', not late_cycle, so it is not measuring the regime the narrative describes. Its 0.72 credibility weight also already shrinks it heavily toward the unconditional premium. I therefore keep it at 25%, below its blend share of 31%, rather than up-weighting it as the late-cycle rule would suggest. It still carries the realistic point that forward 3-year commodity excess returns from mature-cycle starting points have been weak.",
+      "valuation_context": "Key consideration 5 applies directly: commodities have no yield and no earnings, so there is no valuation anchor. Inverse Gordon, implied ERP/CAPE, survey consensus and the yield building block are correctly unavailable, and I did not try to substitute a spot-price valuation for them. Key consideration 2 also bears on the inputs. The historical_erp candidate is built from the fund's spliced return history, which already includes roll yield and collateral, not from oil or copper spot appreciation. So it does not carry the spot-proxy overstatement and needs no haircut on that ground. The total return here is the 4.28% T-bill collateral rate plus spot change plus roll, as key consideration 1 notes. A 1.6-2.3pp premium over cash is plausible only if the curve is not in deep contango. We have no curve-shape or inventory data in the candidates, which is a further reason for low confidence. The strong recent run (+31.65% over 1 year, 11.95% a year over 3 years) is not a valuation signal in either direction, since there is nothing to be rich or cheap relative to.",
+      "signal_alignment": "Signals are a momentum story, not a fundamental one. Momentum_12_1 (+0.72) and relative momentum (+1.00, top of the 18 classes) are strongly bullish. Mean reversion (-0.37) flags the stretched 36-month run, and trend is flat (-0.03). The macro alignment signals are all near zero, so the measured macro sensitivities give no directional push today. Commodity momentum decays well within a 3-year horizon, and a stretched 3-year run tends to give back. Since the composite +0.25 comes almost entirely from momentum, I treat it as confirming that the estimate should not sit at the bottom of the range. I do not treat it as grounds to move to the historical top. I hedge by keeping the estimate close to the confidence-weighted centre rather than chasing the recent 1-year return.",
+      "rationale": "Dispersion is tight (1.70pp), so the choice moves the estimate little. Settling on 5.93% rather than the 5.87% auto-blend is a modest re-weighting, not a view.\n\nI weight bl_equilibrium most heavily (40%). It is regime-neutral and anchors the premium to the asset's covariance with the market. The very small 0.1% ETF market weight is a caveat, but it is still the cleanest available prior for an asset with no cash flow.\n\nHistorical_erp keeps 35%. Its input is the fund's roll-inclusive return series rather than spot prices, so key consideration 2 does not apply against it. It is held back slightly because the 1990-2026 sample includes the 2000s supercycle.\n\nRegime_adjusted gets 25%. It is trimmed because it conditions on 'expansion' months while stage 1 calls late cycle, a label mismatch the auto-blend cannot see.\n\nThe result implies an excess return of about 1.65% over the 4.28% T-bill and an ex-ante Sharpe of about 0.09 at 19.20% volatility. That is consistent with key consideration 3: this is the universe's best inflation hedge and its worst risk-adjusted return. The allocation case should therefore be argued as a hedge against the stagflationary tail flagged in stage 1, not as a return case.\n\nPer key consideration 4, the estimate is largely an oil view, and recession risk is the main downside to it. Confidence is low: no valuation anchor, no curve or inventory data, and every candidate is backward-looking or equilibrium-based. Governing policy is config/ips.yaml, which is ratified."
+    }
+  }
+}

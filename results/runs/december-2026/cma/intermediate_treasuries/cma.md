@@ -1,0 +1,31 @@
+# CMA — intermediate_treasuries
+
+**Expected return:** 4.94% (3y, nominal, arithmetic)  
+**Volatility:** 6.46%  
+**Confidence:** medium_high  
+**Selection:** custom_blend — bl_equilibrium 8%, survey_consensus 8%, yield_building_block 85%  
+**Candidate range:** 4.21% to 6.79% (tight); -0.22pp vs. the auto-blend  
+**Regime:** late_cycle
+
+## Candidates
+
+| method | estimate % | confidence | components | rationale |
+|---|---|---|---|---|
+| `historical_erp` | 6.72 | 0.30 | risk_free_pct +4.28, excess_return_pct +2.44, months +443.00 | +2.44% mean excess return over T-bills across 443 months since 1990-01, plus the 4.28% T-bill yield. |
+| `regime_adjusted` | 6.79 | 0.25 | risk_free_pct +4.28, regime_excess_return_pct +2.58, unconditional_excess_return_pct +2.34, regime_months +155.00, credibility_weight +0.72 | After the 155 past months labelled expansion, excess returns over the next 3 years averaged +2.58% a year (all months +2.34%); credibility weight 0.72, plus 4.28% T-bill. |
+| `bl_equilibrium` | 4.37 | 0.40 | risk_free_pct +4.28, implied_excess_return_pct +0.09, market_weight_pct +2.86, risk_aversion +2.50 | Equilibrium excess return +0.09% at a 2.9% market weight and risk aversion 2.50, plus 4.28% T-bill. Weights are ETF sizes (fund snapshot AUM, 2026-12-17), a proxy for asset-class size. |
+| `inverse_gordon` | – | – | – | unavailable: not applicable to fixed_income |
+| `implied_erp_cape` | – | – | – | unavailable: not applicable to fixed_income |
+| `survey_consensus` | 4.21 | 0.50 | survey_pct +4.00, variance_addback_pct +0.21 | SPF median BOND10 4.00% a year over 10 years + 0.21% variance add-back. |
+| `yield_building_block` | 5.06 | 0.80 | yield_pct +4.85, credit_loss_pct -0.00, variance_addback_pct +0.21 | 4.85% starting yield - 0.00% expected credit loss + 0.21% variance add-back (mean of DGS7, DGS10). |
+| `auto_blend` | 5.16 | 0.53 | weight:historical_erp +0.13, weight:regime_adjusted +0.11, weight:bl_equilibrium +0.18, weight:survey_consensus +0.22, weight:yield_building_block +0.36 | Confidence-weighted average of 5 methods: historical_erp 13%, regime_adjusted 11%, bl_equilibrium 18%, survey_consensus 22%, yield_building_block 36%. |
+
+## Judgment
+
+**Regime logic.** Stage 1 calls late-cycle with restrictive policy and stagflationary risk at only medium confidence (0.40), with a 25-35% recession probability. For a 7-10 year Treasury the two plausible exits from this state pull in opposite directions. A slide into recession would bring yields down and price gains, worth roughly 7% per 100bp at about 7.5 years of duration. A stagflationary turn would push yields up with no inflation protection; this is the 2022 pattern in which the equity hedge failed (Key considerations 2 and 5). With the outcomes this balanced and the regime call this uncertain, I do not make a directional yield-path bet. That points to the starting yield as the anchor. The regime_adjusted candidate (6.79%) conditions on months labelled 'expansion', which is not the late-cycle regime stage 1 identified. Its sample is also drawn from the 1990-2026 secular decline in yields. I gave it zero weight rather than letting it carry its 0.25 confidence into the blend.
+
+**Valuation context.** The valuation lens for this asset is the yield level, and at 4.85% (mean of DGS7/DGS10) it sits high against its own post-1990 history (yield_level signal +0.72). That makes yield_building_block (5.06%) the most defensible candidate: over a horizon near duration, entry yield explains most of the realised return (Key consideration 1). Three reasons justify shading slightly below it. First, the 3-year horizon is well short of the ~7.5-year duration, so yield changes are not fully washed out. Second, inflation is the asymmetric risk for a nominal bond, and the historical volatility of 6.46% should be read as a floor in an inflationary state. Third, SPF BOND10 (4.21%) and the CAPM equilibrium (4.37%) both sit below the starting yield. Each gets a small weight. Neither gets more, because SPF is a 10-year view and the equilibrium excess return of +0.09% largely reflects Treasuries' hedge role in an ETF-weighted market. historical_erp (6.72%) is excluded: its +2.44% excess return was earned during a falling-yield bull market that cannot repeat from here.
+
+**Signal alignment.** Composite +0.17, but the components disagree. Valuation (yield level +0.72) is clearly bullish and backs a CMA close to the starting yield. The technicals are negative: momentum -0.41, relative momentum -0.44, trend -0.26. They reflect the -2.24% trailing year and a rising-yield path. Those are short-horizon price signals with little predictive power for a 3-year bond return once the entry yield is known, so I do not chase them. They do argue against assuming yields fall from here, which supports not adding any expected capital gain above the starting yield. The macro alignment signals are essentially zero, consistent with the balanced recession-versus-stagflation risk. The net reading is to anchor on yield and hedge modestly downward.
+
+**Rationale.** Intermediate Treasuries are 30% of the IPS benchmark, which is ratified (Key consideration 3). An error here moves tracking error for every candidate portfolio, so I favour the most defensible building block over a confidence-weighted average. The blend puts 85% on yield_building_block (5.06%), 7.5% on survey_consensus (4.21%) and 7.5% on bl_equilibrium (4.37%), giving 4.94%. That is about 10bp below the 4.85% starting yield plus variance add-back, and within the [4.21, 6.79] range. I gave zero weight to historical_erp and regime_adjusted. Both are backward-looking and drawn from a secular decline in yields, and regime_adjusted conditions on an 'expansion' label that does not match today's late-cycle call. The auto-blend (5.16%) gives those two methods 24% combined weight and so overstates the return through structurally inapplicable inputs. The small downward shade from the pure starting yield reflects three things: a 3-year horizon shorter than duration, the asymmetric inflation risk to a nominal bond, and an external consensus below current yields. Credit loss is correctly zero for Treasuries. Volatility of 6.46% should be treated as a lower bound in an inflation shock, and the PC stage should not rely on a stable negative stock-bond correlation.

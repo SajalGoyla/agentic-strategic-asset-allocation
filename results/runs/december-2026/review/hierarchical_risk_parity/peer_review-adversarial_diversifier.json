@@ -1,0 +1,183 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-hierarchical-risk-parity",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:08:48.197803Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/adversarial_diversifier/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/adversarial_diversifier/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3689,
+        "output_tokens": 3250,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.040558800000000006,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 604956627
+  },
+  "body": {
+    "reviewer_agent_id": "hierarchical_risk_parity",
+    "reviewer_category": "risk_structured",
+    "reviewed_agent_id": "adversarial_diversifier",
+    "reviewed_category": "non_traditional",
+    "kind": "inter_category",
+    "strengths": [
+      "It is candid about what it is. It calls itself a diagnostic rather than a holding, names all three hard IPS breaches, and says the breach binds on the CIO's final portfolio, not on this candidate.",
+      "The objective is coherent and does what it says. It maximises tracking variance to the centroid of the other proposals subject to a Sharpe floor, and the output is the expected corner solution. The reported figures are internally consistent: the effective number of assets of 1.6 matches an 80/20 weight entropy, and ex-ante and backtest volatility agree at 1.41%.",
+      "Its most useful content is the observation that the Sharpe floor does not force risk-taking. If near-cash assets clear 75% of the maximum Sharpe, the judged CMAs assign thin premia to equity, credit and real assets. This is a real, testable statement about the inputs that the CIO should see.",
+      "The stated invalidation conditions are specific and match the CRO's reading: falling short rates with a risk-asset rally, inflation above short yields, or CMAs that understate risk premia. It also gives a sensible use case, a small ballast or liquidity sleeve justified by drawdown protection and not by return.",
+      "Its absolute risk is very low. Volatility is 1.41%, monthly 95% VaR is 0.35%, and maximum drawdown is -4.2%, so the tail-protection claim is credible for a sleeve."
+    ],
+    "weaknesses": [
+      "The premise is fragile. The method must believe that a tiny excess return over the risk-free rate (about 0.76%, implied by 4.46% return, 1.41% volatility and Sharpe 0.54) is estimated precisely enough for a ratio-based floor to be meaningful. A 25-50bp error in the short-yield CMA or in the risk-free assumption moves the Sharpe a lot and could flip which corner is feasible. The floor is most unstable exactly where this method ends up.",
+      "The 80/20 split between short Treasuries and cash is not informative. If cash is close to the risk-free rate, blending it with short Treasuries leaves the Sharpe essentially unchanged, so the split is set by the distance objective and CMA noise, not by any view. It should not be read as a signal.",
+      "The crowding diagnosis is asserted, not demonstrated. Any risk-asset-leaning centroid will have a cash-like corner as its farthest feasible point, so a 7.26% tracking error to the centroid does not show how crowded the ensemble is, and no baseline is given for what dispersion would look like in a diversified ensemble. The late-cycle 'shared bet' framing rests on inference, not on a test.",
+      "The output depends on the other proposals. It is a function of what the other 14 agents produced and is not a portfolio with an independent economic rationale, so it may change materially if the field changes. This limits its value as a stable ensemble component.",
+      "It is one economic bet on the front end of the curve. Both holdings are nominal and short, so falling short rates (reinvestment risk) or inflation above the short-rate path hit both at once. With no real-asset or inflation-linked exposure, the real-return cushion over CPI is only about 1.63% in expectation.",
+      "It fails the return objective by a wide margin (real return 1.63% against CPI + 3.0%) and sits far below the 8-12% volatility band. Any ballast weight dilutes an ensemble whose return is already tight against the target, so its marginal value depends on a drawdown benefit that the backtest barely tests.",
+      "The backtest is nominal and does not stress the scenarios that matter here: a rate-cutting cycle, or inflation above short yields. The 0.30 composite risk score reflects proximity to loss limits and says little about IPS fitness for a near-cash portfolio."
+    ],
+    "technical_errors": [],
+    "score": 0.3,
+    "rationale": "I judge the premise, not the distance from my own approach. The method is internally consistent and honestly framed: it maximises divergence from the field under a Sharpe floor and reports the resulting corner. As a candidate it is weak. It fails three hard IPS limits, reaches only about 1.6 effective assets, and cannot earn the required return. Its Sharpe floor rests on a small excess return divided by a small volatility, which is the least robust way to use a Sharpe constraint, and the cash/short-Treasury split is essentially arbitrary. The regime does not clearly help it either: late-cycle conditions favour its drawdown and liquidity properties, but the real cost is carry and return drag against a CPI + 3% target. Its value is diagnostic. It shows that the CMAs pay little for risk over near-cash, and the CIO should test that, because an ensemble that reaches the volatility band through thin-premium assets would inherit the same sensitivity. The crowding inference is plausible but not demonstrated. I score it as a modest-quality diagnostic that suits a small ballast role and should not be treated as a core proposal. I found no outright technical errors, so the score reflects limited standalone quality and not any mistake."
+  }
+}

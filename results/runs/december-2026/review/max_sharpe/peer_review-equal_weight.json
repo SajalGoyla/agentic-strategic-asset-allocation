@@ -1,0 +1,184 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-max-sharpe",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:08:48.198300Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/equal_weight/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/equal_weight/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 4083,
+        "output_tokens": 3204,
+        "cache_read_tokens": 3404,
+        "cost_usd": 0.0408868,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 604956627
+  },
+  "body": {
+    "reviewer_agent_id": "max_sharpe",
+    "reviewer_category": "return_optimized",
+    "reviewed_agent_id": "equal_weight",
+    "reviewed_category": "heuristic",
+    "kind": "inter_category",
+    "strengths": [
+      "It needs no CMA or covariance estimate to set weights, so estimation error cannot reach the allocation. That is a legitimate and well-argued response to a late-cycle regime where forecasts are unreliable, and the proposal states plainly that the 0.38 Sharpe is only an evaluation figure.",
+      "Diversification across all 18 assets is real (18.0 effective names). No single forecast or correlation decides the outcome, and there is no optimiser to amplify a degenerate input. The CRO confirms ex-ante and backtest volatility agree at 8.40%.",
+      "The ex-ante IPS limits (return, volatility in the 8-12% band, tracking error) are met without tuning, and it does not claim full compliance given the drawdown breach.",
+      "Its own notes name its main weakness (unlike assets treated as interchangeable) and its invalidation conditions, including the drawdown breach that later occurred. That makes the case unusually checkable.",
+      "It gives the ensemble a neutral, input-free reference with a useful hedge property against forecast-dependent proposals. Cash, short Treasuries and gold act as cushions in the CRO's drawdown analysis."
+    ],
+    "weaknesses": [
+      "The premise is not 'no view'. 1/N is only optimal if all assets have equal expected Sharpe, equal volatility and equal correlations. Here cash, short Treasuries, commodities, EM equity and long Treasuries clearly differ in volatility and expected return. The method therefore silently bets that cash earns the same risk-adjusted return as US large cap, which the CMAs do not support. Its Sharpe of 0.38 is a by-product of the CMAs, not a design property.",
+      "Allocation is driven by how the universe is sliced, not by risk or return. Four overlapping US equity sleeves and eight fixed-income sleeves set the equity/bond/real-asset mix. A different ETF taxonomy would shift the portfolio with no change in view, so 'robust to estimation error' is partly traded for 'hostage to the classification'.",
+      "It is not risk-balanced. Equal capital means very unequal risk, with EM, small cap, REITs, commodities and HY likely contributing a disproportionate share of variance and drawdown. The result is the -26.65% maximum drawdown, which breaches the ratified -25% limit. The proposer's own invalidation trigger has fired.",
+      "The benchmark gap is large and unintended. US large cap is -54.4% against the 60% benchmark weight, with +16.7% in gold, commodities and REITs, none of which the benchmark holds. That uses most of the tracking-error budget without any conviction behind it, and it would lag materially in a US large-cap-led late-cycle rally.",
+      "In late cycle with possible stock-bond co-movement, about 44% in eight bond slots and 33% in equity offers little protection from a joint rate or inflation shock beyond gold, commodities and cash. The regime argument for ignoring covariance estimates is stronger than the argument that equal weights are a good answer to that regime.",
+      "The backtest Sharpe of 0.55 is well above the ex-ante 0.38. This suggests the CMAs are conservative relative to history, or that the sample flatters it. It does not show that ignoring return information is costless, and the 1993-2026 panel omits the 1970s, so the tail is probably understated."
+    ],
+    "technical_errors": [
+      "Minor internal inconsistencies in the notes. It describes 'seven equity-like slots', but there are six equity sleeves (seven only if REITs are counted). It also calls the portfolio 'deliberately cash-heavy at 5.6%', which is the same weight as every other asset and is not a deliberate cash tilt. The claim that 'no error in either can reach it' holds for the weights but not for the Sharpe, return and tracking-error figures it reports, which are computed from the CMAs and covariance."
+    ],
+    "score": 0.55,
+    "rationale": "As a premise, 'estimation error is large, so do not optimise' is reasonable in a late-cycle regime and the proposal executes it cleanly, with no mechanical errors, full diversification and a candid self-assessment. But 1/N is not an absence of assumptions. It assumes assets are interchangeable in risk and return, which the data contradict for the cash, Treasury, commodity and equity sleeves it holds in equal size. The costs show up concretely. The drawdown breaches the ratified -25% limit (-26.65%), the proposer's own invalidation condition is met, tracking error is a large unintended active bet, and the mix depends on how the universe is sliced. The breach is not disqualifying, since the limits bind on the CIO's final portfolio, and the portfolio is useful as a robust, input-free anchor and hedge against forecast-dependent candidates. Its contribution should be taken as diversification and a neutral reference, not as a drawdown-compliant allocation. I rate it as moderate quality: sound logic for its role, a real limit breach, and weaknesses the proposer already partly acknowledges."
+  }
+}

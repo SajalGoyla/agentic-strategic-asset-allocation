@@ -1,0 +1,31 @@
+# CMA — long_treasuries
+
+**Expected return:** 5.76% (3y, nominal, arithmetic)  
+**Volatility:** 12.43%  
+**Confidence:** medium  
+**Selection:** custom_blend — bl_equilibrium 20%, yield_building_block 80%  
+**Candidate range:** 4.44% to 8.47% (moderate); -0.51pp vs. the auto-blend  
+**Regime:** late_cycle
+
+## Candidates
+
+| method | estimate % | confidence | components | rationale |
+|---|---|---|---|---|
+| `historical_erp` | 7.35 | 0.30 | risk_free_pct +4.28, excess_return_pct +3.07, months +443.00 | +3.07% mean excess return over T-bills across 443 months since 1990-01, plus the 4.28% T-bill yield. |
+| `regime_adjusted` | 8.47 | 0.25 | risk_free_pct +4.28, regime_excess_return_pct +4.58, unconditional_excess_return_pct +3.20, regime_months +155.00, credibility_weight +0.72 | After the 155 past months labelled expansion, excess returns over the next 3 years averaged +4.58% a year (all months +3.20%); credibility weight 0.72, plus 4.28% T-bill. |
+| `bl_equilibrium` | 4.44 | 0.40 | risk_free_pct +4.28, implied_excess_return_pct +0.16, market_weight_pct +3.08, risk_aversion +2.50 | Equilibrium excess return +0.16% at a 3.1% market weight and risk aversion 2.50, plus 4.28% T-bill. Weights are ETF sizes (fund snapshot AUM, 2026-12-17), a proxy for asset-class size. |
+| `inverse_gordon` | – | – | – | unavailable: not applicable to fixed_income |
+| `implied_erp_cape` | – | – | – | unavailable: not applicable to fixed_income |
+| `survey_consensus` | – | – | – | unavailable: no public consensus forecast for this asset; the judge may use the macro agent's view instead (the paper's alternative) |
+| `yield_building_block` | 6.09 | 0.80 | yield_pct +5.32, credit_loss_pct -0.00, variance_addback_pct +0.77 | 5.31% starting yield - 0.00% expected credit loss + 0.77% variance add-back (mean of DGS20, DGS30). |
+| `auto_blend` | 6.27 | 0.54 | weight:historical_erp +0.17, weight:regime_adjusted +0.14, weight:bl_equilibrium +0.23, weight:yield_building_block +0.46 | Confidence-weighted average of 4 methods: historical_erp 17%, regime_adjusted 14%, bl_equilibrium 23%, yield_building_block 46%. |
+
+## Judgment
+
+**Regime logic.** Stage 1 calls late-cycle with restrictive policy and stagflationary risk, at only medium confidence (0.40), with recession odds of 25-35%. For the longest-duration asset in the universe, that is a two-sided bet. A deflationary growth shock would produce large convex gains. An upward inflation surprise would produce the largest nominal-duration loss in the universe. Exhibit 4 tilts late-cycle judgments toward valuation and regime methods. Here the valuation method is the starting yield. The regime_adjusted candidate cannot serve as the regime method: it conditions on past 'expansion' months, which does not match today's late-cycle label. Its 8.47% also rests on forward windows drawn mostly from the 1990-2020 secular fall in yields. I give it zero weight. Restrictive policy (monetary score -0.32) argues against assuming large near-term yield declines, so I do not lean toward the upper end of the range.
+
+**Valuation context.** The yield level is the primary lens, and it is attractive against history: the DGS30 yield_level signal is +0.72, and the DGS20/DGS30 starting yield is 5.31%. The building block converts that into 6.09% arithmetic, which includes a 0.77pp variance add-back. With T-bills at 4.28%, the curve offers about 1pp of term spread. My term-premium assumption is modest and positive, roughly 0.5-1.0pp over the expected average short rate. That is higher than the near-zero or negative estimates of the past decade, but not enough to justify the historical 3pp excess. This term premium is what separates this sleeve from intermediate Treasuries. One caveat weakens the yield anchor: the 3-year horizon is far shorter than the roughly 16-17 year duration. Realised return over the horizon will therefore be dominated by yield changes rather than carry, since a 100bp move is worth about 16% of price. Convexity adds a positive skew that the symmetric covariance volatility of 12.43% does not capture. I treat that as a hedge property, not as an addition to the mean.
+
+**Signal alignment.** The signals conflict along their usual axis. Valuation is clearly bullish (yield_level +0.72), and mean reversion is mildly positive (+0.20) after a 5-year return of -8.4%. The technicals are bearish: relative momentum -0.78, momentum -0.32, trend -0.18. The macro alignment signals are all close to zero, which confirms that the measured factor exposures carry little information today. The composite is +0.19. Starting yield is the dominant predictor of bond returns at multi-year horizons, and momentum has a weak record at that horizon. So I confirm the direction of the yield anchor rather than overriding it. I use the negative momentum and the restrictive-policy backdrop as the reason to hedge modestly below it, not above.
+
+**Rationale.** I anchor on yield_building_block (80%), as the shared guidance prescribes for fixed income. Its inputs (DGS20/DGS30) are current and asset-specific, with no credit loss to double count. I blend in 20% bl_equilibrium as a deliberate haircut, for three reasons. First, the 3-year horizon is much shorter than duration, so carry is a noisier predictor of return here than for intermediate bonds. Second, policy remains restrictive while stagflation risk is non-trivial, and this sleeve is the worst inflation hedge in the universe. Third, BL's near-zero equilibrium premium reflects the asset's role as an equity hedge; I treat it as a floor on the term premium, not a forecast. I exclude historical_erp (7.35%) and regime_adjusted (8.47%). Both are inflated by the 1990-2026 secular decline in yields, which cannot repeat from today's level. regime_adjusted also conditions on the wrong regime label. The result, 0.8 x 6.09 + 0.2 x 4.44 = 5.76%, sits inside [4.44, 8.47] and slightly below the 6.27% auto-blend. It implies about 1.5pp of arithmetic excess over T-bills, or a Sharpe ratio near 0.12 at 12.43% volatility. Long Treasuries are not a low-risk holding: their 10-year maximum drawdown was -47.6%, and the IPS -25% portfolio drawdown limit binds on any portfolio holding them. Their value lies in convex deflation-shock protection, not in a high expected return. The governing IPS (config/ips.yaml) is ratified.

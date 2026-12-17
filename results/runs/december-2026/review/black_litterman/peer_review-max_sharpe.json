@@ -1,0 +1,188 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "peer_review",
+    "agent": "review-black-litterman",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:08:48.181964Z",
+    "produced_by": "llm",
+    "provenance": {
+      "macro/fred_observations": {
+        "run_id": "20261217T215318Z",
+        "sha256": "52d3ef195aa9d402d596381866d200f9e6902c987efdc97bc9cefc715b133956"
+      },
+      "wrds/etf_market_caps": {
+        "run_id": "20261217T215318Z",
+        "sha256": "cf71c6e0d17300628ca9d1ae9932fa6fa05f615dc703ea07d342bdfb1592e10e"
+      },
+      "market/fund_snapshot": {
+        "run_id": "20261217T215318Z",
+        "sha256": "8aa9fd01818520453c33dfe8b03c3aa1f460b1724f89db1138b834a374308d3a"
+      },
+      "market/asset_returns_monthly": {
+        "run_id": "20261217T215318Z",
+        "sha256": "3a61e7e94945752b167892ebe4680880cb94447455af7c47a8532c30f36e643c"
+      }
+    },
+    "inputs": [
+      {
+        "contract": "covariance",
+        "path": "pc/covariance.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_large_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_small_cap/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_value/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/us_growth/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_developed/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/emerging_markets/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/short_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intermediate_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/long_treasuries/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/ig_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/hy_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_sovereigns/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/intl_corporates/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/usd_em_debt/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/reits/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/gold/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/commodities/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "cma",
+        "path": "cma/cash/cma.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      },
+      {
+        "contract": "pc_proposal",
+        "path": "pc/max_sharpe/pc_proposal.json",
+        "sha256": null
+      },
+      {
+        "contract": "cro_report",
+        "path": "review/max_sharpe/cro_report.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-sonnet-5-5",
+        "tier": "low_cost",
+        "effort": "high",
+        "input_tokens": 3435,
+        "output_tokens": 3308,
+        "cache_read_tokens": 0,
+        "cost_usd": 0.04846,
+        "attempts": 1
+      }
+    ],
+    "report_path": null,
+    "seed": 604956627
+  },
+  "body": {
+    "reviewer_agent_id": "black_litterman",
+    "reviewer_category": "return_optimized",
+    "reviewed_agent_id": "max_sharpe",
+    "reviewed_category": "return_optimized",
+    "kind": "intra_category",
+    "strengths": [
+      "The case is candid about what was run. It says outright that this is a frontier point at gamma = 4.734 with 8.00% volatility, not the pure tangency portfolio (1.89% vol, Sharpe 0.72), and it reports the Sharpe given up (0.72 to 0.48).",
+      "The numbers are internally consistent. The implied risk-free rate is about 3.7% from both (7.57 - 0.48x8.00) and the tangency point, and the move to a higher-risk frontier point does lower Sharpe. The risk-aversion scan stays on the long-only frontier as described.",
+      "The weights look like a working mean-variance solution, not a broken one. Four holdings, with a value-equity sleeve for return, short and long Treasuries for ballast and a small gold slice, is what a few CMA gaps plus a well-conditioned covariance matrix tend to produce. Nothing suggests a singular matrix or a stray input.",
+      "Ex-ante and backtest volatility agree (8.00% vs 7.90%), so the covariance matrix is not contradicted by the realised path.",
+      "The proposal names its own weakness, estimation-error amplification, and the conditions under which the case would fail. It does not oversell itself as robust. It also states a role for the ensemble, as the return-forecast-driven voice, and that role is a useful one.",
+      "It is compliant on the ex-ante IPS limits for return, volatility and tracking error."
+    ],
+    "weaknesses": [
+      "Concentration: 3.1 effective assets and 51.7% in us_value. The portfolio depends on one CMA spread, between us_value and the other equity assets. If that spread is overstated or carries low judged confidence, the largest position rests on weak evidence. There is no uncertainty treatment (resampling, shrinkage, position caps, confidence-weighted views) to cushion this.",
+      "The binding risk is the left tail, not volatility. The backtest drawdown of -26.63% breaches the ratified -25% limit, and that limit binds on the CIO's final portfolio. The breach is mild (about 1.6 points), so the candidate remains useful as a component, but on its own it cannot be the final book without de-risking the value sleeve.",
+      "The volatility target is imposed by the IPS and not chosen by the objective. The optimiser prefers about 1.9% volatility, and the 8% floor forces it up the frontier. The marginal risk is bought at a much worse return per unit of risk, and it all lands in one equity factor. The portfolio therefore sits exactly on the IPS floor. Backtest volatility of 7.90% is already below it, so small estimation noise could take the realised portfolio outside the band.",
+      "Hedge credit is probably too generous. The 17.4% in long Treasuries hedges value equity only in deflationary or growth shocks. In a late-cycle, inflation-driven selloff stocks and long bonds fall together, and the 1993-onward panel has little of that. Gold at 3.6% is too small to offset it.",
+      "The 4.06% tracking error with no growth, international or credit exposure means the benchmark-relative risk comes from a style and sleeve bet, not from the overall equity level.",
+      "The backtest Sharpe of 0.65 is not independent evidence. Fixed weights are tested on the same sample that informed the CMAs, so it should be read as optimistic. That it exceeds the ex-ante 0.48 suggests the CMAs are conservative relative to the history, but that is not out-of-sample confirmation."
+    ],
+    "technical_errors": [
+      "The case says this is 'the only one in the roster that uses both the judged CMAs and the full covariance matrix'. That is not accurate. Black-Litterman, and any resampled or reverse-optimised variant, also use CMA-type views and the full covariance. The proposal even names a Black-Litterman portfolio as its own falsification test two paragraphs later.",
+      "The objective does not match the label. The proposal is titled 'Maximum Sharpe ratio', but the 0.48 portfolio is a mean-variance utility maximiser at an IPS-forced gamma, not the Sharpe-maximising portfolio (0.72). The text discloses this, so it is a labeling and objective-specification problem, not hidden. Downstream readers should treat it as 'mean-variance at gamma = 4.73', not as the tangency portfolio.",
+      "The claim that the risk-aversion tuning leaves the concentration 'inherited from the tangency solution' is imprecise. The tangency solution is mostly bonds and cash. The us_value dominance appears only as gamma is lowered along the frontier, so the concentration is produced by the volatility push and not inherited.",
+      "By its own 'invalidated if' list, the case fails. It says the portfolio is the wrong choice if the CRO backtest drawdown breaches the IPS limit, and it does (-26.63% vs -25%). The proposal does not follow through on that conclusion."
+    ],
+    "score": 0.5,
+    "rationale": "The estimator is applied competently. The weights, return, volatility and Sharpe are internally consistent, and the portfolio looks like mean-variance behaving as designed under a constraint, not like a degenerate input. The ex-ante and backtest volatility agree. The problems are mostly in the framing and in what the portfolio can be trusted for. The label 'maximum Sharpe' describes a point that gives up a third of the achievable Sharpe because the IPS volatility floor forces the optimiser up the frontier. The 'only method using CMAs and covariance' claim is wrong. By the proposal's own invalidation test, the drawdown breach (-26.63% vs the ratified -25% limit) undermines the case. The portfolio's value is as a return-forecast-driven component for a blend, not as a stand-alone final portfolio. With 3.1 effective assets and more than half in one equity sleeve, it has real left-tail risk that volatility figures understate, and a hedge that may fail in an inflationary regime. I score it as a competent but fragile, estimation-error-exposed proposal, honest about its limits, with a policy-limit breach that matters on the final book but not for an ensemble component."
+  }
+}

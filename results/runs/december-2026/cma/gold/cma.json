@@ -1,0 +1,88 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:00:52.588587Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/gold/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/gold/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/gold/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3610,
+        "output_tokens": 2609,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.06944360000000001,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/gold/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "gold",
+    "horizon_years": 3,
+    "expected_return_pct": 6.04,
+    "volatility_pct": 17.9209,
+    "method_range": [
+      5.5364,
+      8.7488
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.7
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.3
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.0
+        },
+        {
+          "method": "auto_blend",
+          "weight": 0.0
+        }
+      ],
+      "expected_return_pct": 6.04,
+      "confidence": "low",
+      "dispersion": "moderate",
+      "regime_logic": "Stage 1 classifies the environment as late-cycle with restrictive policy and stagflationary risk, at only medium confidence (0.40). Exhibit 4 says late-cycle should tilt toward regime-adjusted and valuation methods. For gold, no valuation method exists, so the tilt goes to the regime and equilibrium candidates. One caveat on regime_adjusted: its forward-return sample is built on months labelled 'expansion', not 'late_cycle'. It is therefore a partial match to today's regime, which is why it gets a minority weight rather than the lead. Its raw forward excess return after those months is only +1.48% a year, but credibility shrinkage toward the unconditional +6.64% lifts the candidate to 7.20%. That shrinkage imports the same price-trend history I discount in historical_erp, so the candidate overstates the regime-conditional view. For gold specifically, the regime cuts both ways. A restrictive monetary-policy score (-0.32) means a high real opportunity cost of holding a zero-coupon asset, which is the main headwind. Against that, the 25-35% recession probability and stagflation risk are the conditions under which gold historically earns its hedge value. Net, the regime does not justify an estimate toward the top of the range.",
+      "valuation_context": "Gold has no cash flow, so inverse_gordon and implied_erp_cape are structurally inapplicable; the pipeline correctly marks them unavailable, and I treat that as a feature, not a data gap. survey_consensus and yield_building_block also do not apply. Gold's valuation lens is real yields (DFII10), inflation expectations (T5YIFR) and the dollar. None of these yields a candidate here, so the lens is applied qualitatively. A restrictive policy stance implies an elevated real 10-year yield, the strongest single driver and a headwind. The inflation score is mildly negative (-0.17), so there is no inflation impulse to offset it. Gold's long-run real return is close to zero, less a small storage carry. With a 4.28% T-bill and inflation expectations in the low-2% range, a zero-real-return gold would compound at roughly 2.5-3% nominal, or about 4-4.5% arithmetic after adding back half of a 17.9% variance. That sits below the 5.54% floor of the candidate range. A valuation-consistent estimate therefore belongs at the bottom of the admissible range, not in the middle. Central-bank buying is price-insensitive demand that the pre-2010 history does not contain, and it argues against assuming a fully zero real return. It is the reason I do not pin the estimate at the floor.",
+      "signal_alignment": "Signals are clearly bearish (composite -0.43) and are driven almost entirely by price: trend -0.84, relative momentum -0.89, 12-1 momentum -0.46, and mean reversion -0.43 after a strong 36-month run (3y +20.7%, then 1y -14.4% with a -31% drawdown). The macro alignment signals are all near zero, so the macro data neither confirms nor contradicts a direction. Regime fit (-0.20) agrees with the low forward excess return after past 'expansion' months. The signals confirm the downward lean of the estimate toward bl_equilibrium. I do not chase them below the range floor, which the contract forbids in any case. Momentum signals also decay well inside a 3-year horizon.",
+      "rationale": "I set gold at 6.04%: 70% bl_equilibrium (5.54%) and 30% regime_adjusted (7.20%). historical_erp (8.75%) gets zero weight. Since 1990 it measures a price trend, including the 2000s bull market and the 2020s run-up, not a premium. An 8.75% arithmetic estimate would imply a sustained real return of roughly 4% compound, a regime-change claim the IPS-governed CMA should not make for an asset with no yield. The DCF candidates (inverse_gordon, implied_erp_cape) are discarded as structurally inapplicable, and the bond builders and survey do not cover gold. I reject the auto-blend (7.28%) because it gives 38% to the trend-based historical method purely on its self-stated confidence. bl_equilibrium leads because its small implied premium (+1.26% over T-bills) is closest to the near-zero real-return prior. Even so, the estimate sits in the lower third of the admissible range, because the whole range lies above what a zero-real-return view implies. The 30% regime_adjusted weight reflects two things: stagflation and recession-hedge value in a late-cycle setting, and structural central-bank demand. Diversification, not return, is gold's role in the portfolio: its correlation with US large cap is about -0.02. Risk-based portfolio-construction methods will give gold weight that this modest return does not justify, and that disagreement is expected and appropriate. Confidence is low: the three candidates are weak for a non-cash-flow asset, regime evidence is a partial match, and the 1y realised volatility (27.9%) is well above the 17.9% matrix figure. Governing IPS (config/ips.yaml) status is ratified."
+    }
+  }
+}

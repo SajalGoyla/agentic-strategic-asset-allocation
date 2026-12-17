@@ -1,0 +1,88 @@
+{
+  "header": {
+    "schema_version": "5.6.0",
+    "contract": "cma",
+    "agent": "cma-judge",
+    "pipeline_run_id": "december-2026",
+    "as_of": "2026-12-31",
+    "generated_at": "2026-12-17T22:00:52.582430Z",
+    "produced_by": "hybrid",
+    "provenance": {},
+    "inputs": [
+      {
+        "contract": "cma_methods",
+        "path": "cma/intl_sovereigns/cma_methods.json",
+        "sha256": null
+      },
+      {
+        "contract": "signals",
+        "path": "cma/intl_sovereigns/signals.json",
+        "sha256": null
+      },
+      {
+        "contract": "historical_stats",
+        "path": "cma/intl_sovereigns/historical_stats.json",
+        "sha256": null
+      },
+      {
+        "contract": "macro_view",
+        "path": "macro/macro-view.json",
+        "sha256": null
+      }
+    ],
+    "ips_version": 0.2,
+    "ips_status": "ratified",
+    "model_calls": [
+      {
+        "model": "claude-opus-5-5",
+        "tier": "flagship",
+        "effort": "high",
+        "input_tokens": 3773,
+        "output_tokens": 2547,
+        "cache_read_tokens": 7059,
+        "cost_usd": 0.0688556,
+        "attempts": 1
+      }
+    ],
+    "report_path": "cma/intl_sovereigns/cma.md",
+    "seed": null
+  },
+  "body": {
+    "asset_id": "intl_sovereigns",
+    "horizon_years": 3,
+    "expected_return_pct": 4.46,
+    "volatility_pct": 8.439,
+    "method_range": [
+      3.7957,
+      5.5547
+    ],
+    "judgment": {
+      "selection": "custom_blend",
+      "method_weights": [
+        {
+          "method": "yield_building_block",
+          "weight": 0.7
+        },
+        {
+          "method": "bl_equilibrium",
+          "weight": 0.15
+        },
+        {
+          "method": "regime_adjusted",
+          "weight": 0.15
+        },
+        {
+          "method": "historical_erp",
+          "weight": 0.0
+        }
+      ],
+      "expected_return_pct": 4.46,
+      "confidence": "low",
+      "dispersion": "tight",
+      "regime_logic": "Stage 1 calls late-cycle with restrictive policy and stagflationary risk, at only medium confidence (0.40). For an unhedged foreign sovereign basket, late-cycle usually helps the local duration leg as foreign central banks near the end of tightening. The USD leg cuts the other way: a risk-off turn or a 25-35% recession scenario tends to bid the dollar, and this asset's (--) dollar sensitivity would then dominate. Exhibit 4 tilts late-cycle toward valuation and regime-adjusted methods. Here the valuation method is the yield building block, which gets the largest weight. The regime_adjusted candidate is conditioned on past 'expansion' months, not late-cycle, so it does not match today's call. It also has the lowest confidence (0.25). I keep it at 15% only as a modest downside hedge. Its -0.84% conditional excess return is a reminder that this asset has struggled after benign-growth periods, when the dollar was firm.",
+      "valuation_context": "The starting point is the main valuation input: 4.06% on the mean of German, Japanese, UK, French and Canadian 10-year yields, plus a 0.36% variance add-back and zero credit loss for sovereigns. The yield_level signal (+0.54) says this is high against the basket's own history, which is the post-zero-rate normalisation. That supports anchoring on yield rather than history. Two caveats. First, this is an equal-weight local-yield proxy, not the capped index's own yield-to-worst, so it may not match index weights such as Japan's large, low-yielding share. Second, it is a local-currency yield on a USD-unhedged holding. My central dollar assumption is that the dollar is flat in trade-weighted terms over 3 years (a random walk, no forecast). On that assumption the unhedged USD return is roughly the local yield. If uncovered interest parity held, the dollar would weaken to offset the carry gap; I do not bank on that. Hedged-index evidence is not used anywhere.",
+      "signal_alignment": "The signals are mixed and mostly small. The macro alignment terms are near zero (-0.00 to -0.04). Valuation is positive: the yield level (+0.54) is the one forward-looking signal with real predictive record for bonds. Technicals are negative: momentum -0.25, trend -0.32, relative momentum -0.67. That reflects a -4.1% 1-year and -4.0% annualised 5-year USD return, largely the dollar's strength. The composite of +0.09 is effectively neutral. I read the technicals as currency momentum that could persist near-term. That is one reason to hold the estimate near the yield building block and not near the higher BL or historical figures. The positive yield signal argues against going below the starting yield. The two roughly offset, so the yield anchor stands.",
+      "rationale": "I anchor on yield_building_block (70%) because, for a sovereign bond held near duration, the starting yield is the best single predictor. I set historical_erp to zero weight, following key consideration 2: its 1.27% excess return was earned from 1990 onward across a long secular fall in yields, and across a decade of zero or negative yields in Japan and Europe. That cannot repeat from here, and the 10-year realised -0.72% shows how unrepresentative the long average is. BL equilibrium gets 15%. It is a CAPM-style anchor rooted in the asset's covariance with an equity-heavy ETF portfolio, which is mostly a dollar-beta effect. But it rests on a 0.08% ETF market-value weight, a thin proxy for the asset's true size, so it does not merit its 28% blend weight. Regime_adjusted gets 15% as a downside hedge, discounted because it is conditioned on 'expansion' and not today's late-cycle call. The result, 4.46% (0.7×4.41 + 0.15×5.34 + 0.15×3.80 = 4.46), sits below the 4.80% auto-blend and inside the [3.80, 5.55] range. Key consideration 1 applies directly: this is a currency position wearing a bond label. With 8.44% volatility against roughly 3-4% local-bond volatility, the dollar supplies most of the risk, and the estimate assumes a flat dollar. Key consideration 3: the implied Sharpe ratio is about (4.46-4.28)/8.44 ≈ 0.02, the weakest risk-adjusted profile in the universe. In effect the asset offers T-bill-like expected return with currency risk attached, so any case for holding it rests on dollar diversification, not return. Key consideration 5: it shares that currency leg with intl_corporates, so the two add less diversification together than two line items suggest. Confidence is low because the dominant risk, the dollar, is unforecast. The governing IPS (config/ips.yaml) is ratified."
+    }
+  }
+}
