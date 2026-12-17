@@ -190,6 +190,14 @@ _SPECS = [
         description="Final ensemble allocation and board memo (§3.6)",
     ),
     Spec(
+        name=cio.ENSEMBLES_CONTRACT,
+        filename=cio.ENSEMBLES_FILENAME,
+        body=cio.CioEnsemblesBody,
+        stage="cio",
+        produced_by=Producer.SCRIPT,
+        description="Every ensemble the CIO chose among, so the dashboard needs no data lake",
+    ),
+    Spec(
         name=evaluation.EVALUATION_CONTRACT,
         filename=evaluation.EVALUATION_FILENAME,
         body=evaluation.EvaluationBody,

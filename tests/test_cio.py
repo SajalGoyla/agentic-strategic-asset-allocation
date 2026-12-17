@@ -270,6 +270,12 @@ def test_the_free_cio_recommends_a_compliant_allocation_and_writes_the_memo(full
     # because the IPS is ratified (decision 59).
     assert not cfg.ips.needs_faculty_signoff
     assert decision.header.report_path == "reports/board_memo.md"
+    # Decision 82: every blend is saved with the run, so the dashboard needs no lake to show it.
+    saved = read("cio_ensembles", run.path("cio_ensembles")).body
+    assert not saved.reconstructed
+    assert {e.method for e in saved.ensembles} == set(result.ensembles)
+    mine = next(e for e in saved.ensembles if e.method is result.chosen)
+    assert mine.offered and mine.weights == pytest.approx(body.final_weights, abs=1e-6)
     assert (run.root / "reports" / "cio_ensembles.md").exists()
 
 

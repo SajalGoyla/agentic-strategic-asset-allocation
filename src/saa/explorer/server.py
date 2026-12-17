@@ -148,10 +148,45 @@ def export(explorer: Explorer, out: Path) -> Path:
     return out
 
 
+def backfill(runs: Path, config, only: list[str] | None = None) -> list[str]:
+    """Write ``cio/cio_ensembles.json`` for finished runs made before the CIO stage saved it.
+
+    Run once, on a machine with the full data lake, and commit the files: after that the page
+    shows those runs' blends without any lake, which is what lets a hosted build draw them.
+    """
+    from datetime import datetime
+
+    from saa.agents.cio import reconstruct_ensembles
+    from saa.agents.cli import _regime_labels
+    from saa.data.store import DataStore
+    from saa.explorer.bundle import run_summary
+    from saa.run import RunContext
+
+    store = DataStore(config)
+    done = []
+    for folder in sorted(p for p in runs.iterdir() if p.is_dir()):
+        if only and folder.name not in only:
+            continue
+        if not (folder / "cio" / "cio_decision.json").exists():
+            continue  # escalated or unfinished: no blend was offered, nothing to save
+        if (folder / "cio" / "cio_ensembles.json").exists():
+            continue
+        as_of = datetime.fromisoformat(run_summary(folder)["as_of"]).date()
+        run = RunContext.create(config, as_of=as_of, run_id=folder.name, root=folder)
+        print(f"  {folder.name} ...", flush=True)
+        reconstruct_ensembles(
+            run, store, config=config, regime_labels=_regime_labels(store, config, as_of, run)
+        )
+        done.append(folder.name)
+    return done
+
+
 def main(argv: list[str] | None = None) -> int:
     utf8_output()
     parser = argparse.ArgumentParser(prog="saa-showcase", description="The SAA Showcase")
-    parser.add_argument("command", nargs="?", default="serve", choices=["serve", "export"])
+    parser.add_argument(
+        "command", nargs="?", default="serve", choices=["serve", "export", "backfill"]
+    )
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--runs-dir", default=str(RUNS), help="folder of run folders")
@@ -162,11 +197,19 @@ def main(argv: list[str] | None = None) -> int:
         "export: ship every run, not only those marked `publish: true`",
     )
     parser.add_argument("--out", default="data/showcase-export", help="export: output folder")
+    parser.add_argument(
+        "--runs", nargs="*", help="backfill: only these run ids (default: every run missing it)"
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)-7s %(name)s: %(message)s")
     config = load_config()
     cache = Path(config.settings.data_dir) / "explorer_cache"
     explorer = Explorer(Path(args.runs_dir), cache, rule_runs=args.all_runs)
+
+    if args.command == "backfill":
+        done = backfill(Path(args.runs_dir), config, args.runs)
+        print(f"saved the CIO's ensembles for {len(done)} run(s): {', '.join(done) or 'none'}")
+        return 0
 
     if args.command == "export":
         out = export(explorer, Path(args.out))

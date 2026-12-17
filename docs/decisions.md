@@ -1588,3 +1588,29 @@ Rejected: committing the whole 177 MB lake (licence violation, and 160 MB of it 
 carrying `publish: true`; a bare string is still just a name and never publishes. The local server
 shows every run, an export ships only the published ones, and `--all-runs` overrides. So runs can
 be made freely on one machine without changing the public page.
+
+## 82. The CIO's eight blends are saved with the run, so the dashboard needs no data lake
+
+**2026-12-16.** Only the chosen blend reached `cio_decision.json`; the Showcase rebuilt the other
+seven from whatever lake the viewer had. That made the page depend on the machine: on the owner's
+laptop the December run's CIO tile read 0.764 against 0.761 in its own memo, and a hosted build,
+which may only hold the public half of the lake (decision 81), would have drawn blends from a
+history without the CRSP legs, numbers the run never produced.
+
+The CIO stage now writes `cio/cio_ensembles.json` (contract `cio_ensembles`, schema 5.6.0): every
+blend's candidate and asset weights, statistics, composite, whether it was compliant and offered,
+and any repair. The bundle reads it first and rebuilds from the lake only for a run without it.
+It holds weights and statistics, never a return series, so it may be published.
+
+Runs made before this were backfilled once with `uv run saa-showcase backfill`, each on the lake
+version its own header records (17 November for claude3, claude4 and the two past-date runs;
+19 October for claude1 and claude2; 3 December public data with the owner's WRDS extracts for
+claude5, whose history was built on the other machine). The files say `reconstructed: true` and
+the page says so under the blends. December's rebuilt choice now scores 0.761, as its memo does;
+claude3's scores 0.788 against 0.799 in its memo, because the scoring code has changed since
+October. The escalated run has no decision and so no file: its candidates' violations already say
+why nothing was offered.
+
+Rejected: re-running decision 72's figure check for the backfilled runs. Against a rebuilt prompt
+it marked 11 of claude3's 114 figures unsupported, every one of them the drift above rather than
+a figure the CIO invented. Those runs show no figure check rather than a false one.

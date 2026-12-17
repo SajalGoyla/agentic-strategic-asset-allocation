@@ -58,7 +58,10 @@ def test_a_run_bundle_carries_every_stage(runs):
     assert len(b["covariance"]["corr"]) == 18
     # Revisions are written under pc/ but belong to the committee's timing.
     assert b["timing"]["committee"]["calls"] > b["timing"]["pc"]["calls"]
-    assert b["ensembles"] is None  # needs the lake
+    # Decision 82: the blends come from the run folder, so a build with no lake still has them.
+    assert len(b["ensembles"]) == 8 and b["ensembles_source"] in ("recorded", "reconstructed")
+    chosen = next(e for e in b["ensembles"] if e["method"] == b["cio"]["method"])
+    assert chosen["offered"] and chosen["vol_pct"] == pytest.approx(b["cio"]["vol_pct"], abs=0.05)
     assert abs(sum(b["cio"]["weights"].values()) - 1) < 1e-6
 
 
